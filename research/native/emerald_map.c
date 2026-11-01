@@ -60,15 +60,16 @@ static void tile8(uint8_t* out,size_t pitch,unsigned width,unsigned height,
   memcpy(dest,palettes[(e>>12)&15][id],3);dest[3]=255;
  }
 }
-int emerald_map_render(const uint8_t*rom,size_t len,size_t layout,int cx,int cy,
- uint8_t*out,size_t pitch,unsigned w,unsigned h){
+int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,int cx,int cy,
+ uint8_t*out,size_t pitch,unsigned w,unsigned h,unsigned border_radius_metatiles){
  if(!rom||!out||len<0xC0||memcmp(rom+0xAC,"BPEI",4)!=0||!w||!h||w>4096||h>4096||
-    pitch<(size_t)w*4 || pitch>SIZE_MAX/h)return -1;
- struct Src s={rom,len};uint32_t lw,lh;size_t blocks,p,s2;
+    pitch<(size_t)w*4 || pitch>SIZE_MAX/h || border_radius_metatiles>7)return -1;
+ struct Src s={rom,len};uint32_t lw,lh;size_t blocks,p,s2,border=0;
  if(!u32(s,layout,&lw)||!u32(s,layout+4,&lh)||
     lw==0||lh==0||lw>1024||lh>1024||
     !ptr(s,layout+12,&blocks)||!ptr(s,layout+16,&p)||!ptr(s,layout+20,&s2)||
     (size_t)lw*lh>(len-blocks)/2)return -2;
+ if(border_radius_metatiles && (!ptr(s,layout+8,&border)||len-border<8))return -2;
  struct Tileset primary={0},secondary={0};int status=-3;
  if(!load_tileset(s,p,&primary)||!load_tileset(s,s2,&secondary))goto done;
  uint8_t pal[16][16][3];
@@ -88,8 +89,21 @@ int emerald_map_render(const uint8_t*rom,size_t len,size_t layout,int cx,int cy,
  int last_x=(left+(int)w-1>=0?left+(int)w-1:left+(int)w-1-15)/16;
  int last_y=(top+(int)h-1>=0?top+(int)h-1:top+(int)h-1-15)/16;
  for(int my=first_y;my<=last_y;my++)for(int mx=first_x;mx<=last_x;mx++){
-  if(my<0||mx<0||my>=(int)lh||mx>=(int)lw)continue;
-  uint16_t block;if(!u16(s,blocks+((size_t)my*lw+mx)*2,&block))goto done;
+  const int inside=(my>=0 && mx>=0 && my<(int)lh && mx<(int)lw);
+  if(!inside && (!border_radius_metatiles ||
+       mx<-(int)border_radius_metatiles || my<-(int)border_radius_metatiles ||
+       mx>=(int)lw+(int)border_radius_metatiles ||
+       my>=(int)lh+(int)border_radius_metatiles))continue;
+  uint16_t block;
+  if(inside){
+   if(!u16(s,blocks+((size_t)my*lw+mx)*2,&block))goto done;
+  }else{
+   /* pret/pokeemerald fieldmap.c GetBorderBlockAt(x,y): (x+1)&1.
+    * Layout-relative x = backup-x - MAP_OFFSET (7), so the two +1/+7
+    * offsets cancel. Use local metatile parity even for negative positions. */
+   unsigned phase=((unsigned)mx&1u)|(((unsigned)my&1u)<<1);
+   if(!u16(s,border+(size_t)phase*2,&block))goto done;
+  }
   unsigned mid=block&1023;size_t maddr=(mid<512?primary.meta:secondary.meta)+(size_t)(mid<512?mid:mid-512)*16;
   if(maddr>len||len-maddr<16)goto done;
   int base_x=mx*16-left,base_y=my*16-top;
@@ -127,6 +141,12 @@ int emerald_map_render(const uint8_t*rom,size_t len,size_t layout,int cx,int cy,
  status=0;
 done:
  free(primary.tiles);free(secondary.tiles);return status;
+}
+
+/* Preserve the historical black-outside API for all existing callers. */
+int emerald_map_render(const uint8_t*rom,size_t len,size_t layout,int cx,int cy,
+ uint8_t*out,size_t pitch,unsigned w,unsigned h){
+ return emerald_map_render_with_border(rom,len,layout,cx,cy,out,pitch,w,h,0);
 }
 
 int emerald_map_layout_for_group(const uint8_t*rom,size_t len,size_t table,
