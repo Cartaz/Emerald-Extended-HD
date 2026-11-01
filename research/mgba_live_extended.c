@@ -97,6 +97,7 @@ static int paint_map(const uint8_t*rom,size_t romlen,size_t layout,
  }
  return 0;
 }
+#ifndef SMERALDO_NO_HEADLESS_MAIN
 int main(int argc,char**argv){
  unsigned frames=7500,interval=300,shot_start=6600;
  const char *shots=NULL,*script=NULL;
@@ -174,3 +175,5 @@ int main(int argc,char**argv){
  memset(rom,0,ROM_SIZE);free(rom);free(live);free(reference);free(frame);free(scratch);free(events);
  return rendered?0:4;
 }
+
+#endif /* SMERALDO_NO_HEADLESS_MAIN */
