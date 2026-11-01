@@ -27,6 +27,8 @@
 | Transizione verso interno e cornice nera | **Verificata** | 10.300 frame, test reale, [rapporto QA](QA_AUDIT_2026_11_01.md) |
 | Telecamera per-frame e pixel art 4K | **Corretti in codice** | Match su ogni frame agganciato, integer nearest neighbor; 4K fisico non testato |
 | Renderer geografico generalizzato su mappe indicizzate | **Completato il motore statico** | 518/518 elaborazioni a 960×640; [milestone](WORLD_RENDERER_MILESTONE.md) |
+| Bordi geografici autentici 2×2 | **Implementati e testati** | Albanova/Petalipoli ROM BPEI, fascia 7 metatile, 518/518 smoke C; [report](AUTHENTIC_ROM_BORDERS_2026_11_01.md) |
+| Bordi ROM in-game a 960×640 | **Verificati ad Albanova** | 7.100 frame, 38.400/38.400 centro identico, 576.000/576.000 periferia coerente con renderer statico |
 | Supporto 960×640 generale su tutte le mappe durante il gioco | **NON completato** | Identificazione mappa disponibile; camera/effetti/sprite dinamici e transizioni su tutte le mappe da validare |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
