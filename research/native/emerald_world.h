@@ -31,6 +31,21 @@ int emerald_world_lookup(const EmeraldWorld *world,unsigned group,unsigned map);
 int emerald_world_plan(const uint8_t *rom,size_t len,const EmeraldWorld *world,
  unsigned group,unsigned map,int camera_x,int camera_y,int view_w,int view_h,
  EmeraldPlacement *out,unsigned cap,unsigned *conflicts);
+/* ORIGINAL-FIRST DEFAULT for runtime: only ACTIVE layout's 2x2 border and
+ * direct connection strips of its MapHeader, exactly in recorded order.
+ * Connected metatile IDs are rendered with the ACTIVE map's tilesets.
+ * Periphery beyond the conservative 7-tile backup margin stays black.
+ * The centered hardware 240x160 GBA display must still be overlaid by mGBA.
+ * Returns 0 on success, negative on invalid/incomplete render. */
+int emerald_world_draw_active(const uint8_t *rom,size_t len,
+ const EmeraldWorld *world,unsigned active_group,unsigned active_number,
+ int camera_x,int camera_y,unsigned view_w,unsigned view_h,
+ uint8_t *out,uint8_t *scratch);
+
+/* DIAGNOSTIC ONLY: legacy GLOBAL-ATLAS approximation. Stitches all placed
+ * maps and their own borders, which is NOT stock-game fieldmap behavior.
+ * NEVER select this mode for normal emulation or claim vanilla fidelity.
+ */
 /* Draws only original map pixels and their authentic connections into RGBA8888.
  * All pixels outside original maps remain opaque black. Active map drawn last.
  * Uses scratch of view_w*view_h*4 bytes. No additional gameplay geometry.
