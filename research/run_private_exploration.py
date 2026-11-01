@@ -15,6 +15,11 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+# Support both direct execution and unittest import from the repository root.
+if __package__ in (None, ""):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from research.save_recovery import recover_state,validate_flash
 from research.visit_audit import summarize
 
