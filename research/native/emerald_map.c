@@ -62,9 +62,10 @@ static void tile8(uint8_t* out,size_t pitch,unsigned width,unsigned height,
 }
 static int emerald_map_render_internal(const uint8_t*rom,size_t len,size_t layout,
  size_t tileset_layout,int cx,int cy,
- uint8_t*out,size_t pitch,unsigned w,unsigned h,unsigned border_radius_metatiles){
+ uint8_t*out,size_t pitch,unsigned w,unsigned h,unsigned border_radius_metatiles,
+ unsigned extra_east_metatiles){
  if(!rom||!out||len<0xC0||memcmp(rom+0xAC,"BPEI",4)!=0||!w||!h||w>4096||h>4096||
-    pitch<(size_t)w*4 || pitch>SIZE_MAX/h || border_radius_metatiles>7)return -1;
+    pitch<(size_t)w*4 || pitch>SIZE_MAX/h || border_radius_metatiles>7 || extra_east_metatiles>1)return -1;
  struct Src s={rom,len};uint32_t lw,lh;size_t blocks,p,s2,border=0;
  if(!u32(s,layout,&lw)||!u32(s,layout+4,&lh)||
     lw==0||lh==0||lw>1024||lh>1024||
@@ -93,7 +94,7 @@ static int emerald_map_render_internal(const uint8_t*rom,size_t len,size_t layou
   const int inside=(my>=0 && mx>=0 && my<(int)lh && mx<(int)lw);
   if(!inside && (!border_radius_metatiles ||
        mx<-(int)border_radius_metatiles || my<-(int)border_radius_metatiles ||
-       mx>=(int)lw+(int)border_radius_metatiles ||
+       mx>=(int)lw+(int)border_radius_metatiles+(int)extra_east_metatiles ||
        my>=(int)lh+(int)border_radius_metatiles))continue;
   uint16_t block;
   if(inside){
@@ -152,14 +153,23 @@ int emerald_map_render_in_active_tileset(const uint8_t*rom,size_t len,
  size_t connected_layout,size_t active_layout,int cx,int cy,
  uint8_t*out,size_t pitch,unsigned w,unsigned h){
  return emerald_map_render_internal(rom,len,connected_layout,active_layout,
-                                   cx,cy,out,pitch,w,h,0);
+                                   cx,cy,out,pitch,w,h,0,0);
 }
 
 int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,
  int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h,
  unsigned border_radius_metatiles){
  return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
-                                   out,pitch,w,h,border_radius_metatiles);
+                                   out,pitch,w,h,border_radius_metatiles,0);
+}
+
+/* The stock active map backup is width+15, height+14:
+ * 7 metatiles west/north/south and 8 east. This asymmetric renderer
+ * is for original fieldmap semantics only. */
+int emerald_map_render_active_backup_border(const uint8_t*rom,size_t len,
+ size_t layout,int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h){
+ return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
+                                   out,pitch,w,h,7,1);
 }
 
 /* Preserve the historical black-outside API for all existing callers. */
