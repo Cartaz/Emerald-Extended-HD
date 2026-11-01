@@ -46,6 +46,7 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 - [Interfaccia mGBA runtime: API verificate e piano di integrazione](docs/MGBA_RUNTIME_BRIDGE.md)
 - [Primo avvio reale BPEI nel core mGBA: 420 frame verificati](docs/MGBA_HEADLESS_BOOT_VERIFIED.md)
 - [Primo prototipo in-game 960×640 con finestra SDL2 e screenshot verificato](docs/INGAME_960_FIRST_MILESTONE.md)
+- [Audit runtime: transizione esterno/interno, allineamento e regressioni](docs/QA_AUDIT_2026_11_01.md)
 - [Sviluppare da telefono con GitHub Actions (Linux e Windows)](docs/REMOTE_DEVELOPMENT.md)
 - [Verifica privata AES-256-GCM della ROM BPEI](docs/PRIVATE_ROM_TEST_SETUP.md)
 - [Riferimenti tecnici](docs/SOURCES.md)
