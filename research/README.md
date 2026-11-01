@@ -5,6 +5,9 @@
 | File | Purpose |
 | --- | --- |
 | `rom_audit.py` | Read-only inspection of the Italian Emerald BPEI ROM, map groups, map types, connection graph and cycle discrepancies |
+| `emerald_render.py` | Read-only static map renderer (RGBA8888 + PNG stdlib), optional 2×2 ROM border mode |
+| `connected_render.py` | Viewport compositor using actual map connections and active-map anchoring |
+| `compare_native.py` | Private-ROM C/Python full-map pixel regression; does not save game images |
 | `validate_catalog.py` | Validate committed map metadata without a ROM |
 | `native/emerald_map.c` / `.h` | C static metatile renderer: draws one layout into a caller-provided RGBA8888 buffer; no sprite/OAM/animation support |
 
@@ -21,6 +24,16 @@ ZIP with exactly one `.gba` also works. Results are `map_inventory.csv` and `map
 **Important:** The default map group pointer `0x4832BC` is specific to the verified BPEI SHA-1 `1692db322400c3141c5de2db38469913ceb1f4d4`. The audit refuses an unrecognized ROM with default offsets. Fixture tests may override `--group-table` and `--groups`.
 
 The ROM is read-only and never copied into the repository.
+
+## Produce a private local preview
+
+```bash
+python research/emerald_render.py --rom "/private/path/Emerald-Italy.gba" --group 0 --map 0 --width 480 --height 320 --border black --output local-output/layout.png
+python research/connected_render.py --rom "/private/path/Emerald-Italy.gba" --group 0 --map 0 --width 960 --height 640 --output local-output/connected.png
+python research/compare_native.py --rom "/private/path/Emerald-Italy.gba" --output local-output/compare.json
+```
+
+These outputs are offline ROM-derived previews; do not commit game graphics. For intentionally black indoor margins, use `--border rom` with the static renderer, pending runtime validation of border phase.
 
 ## Test and compile
 
@@ -43,7 +56,7 @@ The C code is from the earlier tested prototype and is licensed under MPL-2.0 as
 
 ## Remaining work
 
-- Reconcile the original Python graphics decoder and native C renderer with known local test vectors; prefer tests that compare all pixels.
+- Static decoder parity across 518 Italian maps is now verified at 240×160; maintain this regression and extend runtime mGBA comparisons.
 - Integrate the rendering code with a forked mGBA. This does not yet happen.
 - Add camera state, layered compositing, entity sprites, dynamic map state, connected layouts, and proper user-facing display scaling.
 
