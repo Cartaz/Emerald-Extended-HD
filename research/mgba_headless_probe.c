@@ -32,6 +32,7 @@ int main(void) {
     uint8_t *rom = malloc(ROM_SIZE);
     color_t *pixels = NULL;
     struct mCore *core = NULL;
+    int config_initialized = 0;
     struct VFile *vf = NULL;
     if (!rom) { fputs("Allocation failure\n", stderr); goto end; }
     if (fread(rom, 1, ROM_SIZE, stdin) != ROM_SIZE || fgetc(stdin) != EOF) {
@@ -47,6 +48,10 @@ int main(void) {
         fputs("Failed to initialize GBA core\n", stderr); goto end;
     }
     PHASE("core-initialized");
+    mCoreInitConfig(core, "emerald-hd-headless");
+    config_initialized = 1;
+    mCoreLoadConfig(core);
+    PHASE("core-configured");
     unsigned width = 0, height = 0;
     core->desiredVideoDimensions(core, &width, &height);
     if (width != WIDTH || height != HEIGHT) {
@@ -98,7 +103,10 @@ int main(void) {
     rc = 0;
 end:
     /* The core owns its VFile after a successful loadROM. */
-    if (core) core->deinit(core);
+    if (core) {
+        if (config_initialized) mCoreConfigDeinit(&core->config);
+        core->deinit(core);
+    }
     if (vf) vf->close(vf);
     if (rom) { memset(rom, 0, ROM_SIZE); free(rom); }
     if (pixels) { memset(pixels, 0, (size_t)WIDTH * HEIGHT * sizeof(*pixels)); free(pixels); }
