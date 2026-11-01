@@ -33,7 +33,8 @@ static int cmp_event(const void*a,const void*b){
 }
 static int u32(const uint8_t*p,size_t at){return (int)(p[at]|(unsigned)p[at+1]<<8|(unsigned)p[at+2]<<16|(unsigned)p[at+3]<<24);}
 static int saved_frame(const char*prefix,unsigned frame,const uint8_t*buffer){
- if(!prefix)return 0;char path[1024];
+ if(!prefix)return 0;
+ char path[1024];
  int n=snprintf(path,sizeof path,"%s_%06u.rgba",prefix,frame);
  if(n<0||(size_t)n>=sizeof path)return -1;
  FILE*f=fopen(path,"wb");if(!f)return -1;
