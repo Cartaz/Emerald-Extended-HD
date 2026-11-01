@@ -173,3 +173,74 @@ int emerald_world_draw(const uint8_t*b,size_t len,const EmeraldWorld*w,
  }
  return 0;
 }
+
+
+/* Stock BPEI behavior: prepare one active layout and use only the direct
+ * CONNECTION_NORTH/SOUTH/WEST/EAST strips from that active MapHeader.
+ * Order matters: later connection records overwrite earlier ones.
+ *
+ * Deliberate conservative limit: output beyond the original 7-metatile
+ * backup region is UNKNOWN_BLACK, not more connected maps or guessed terrain.
+ * The original software never had a 960x640 framebuffer, therefore this
+ * function is a conservative static approximation; stock replay comparisons
+ * are still necessary for full fidelity.
+ */
+int emerald_world_draw_active(const uint8_t*b,size_t len,const EmeraldWorld*w,
+ unsigned g,unsigned n,int cx,int cy,unsigned vw,unsigned vh,
+ uint8_t*out,uint8_t*scratch){
+ if(!b||!w||!out||!scratch||!vw||!vh||vw>4096||vh>4096)return -1;
+ int index=emerald_world_lookup(w,g,n);
+ if(index<0)return -2;
+ const EmeraldWorldMap*active=&w->maps[index];
+ /* The only repeating border pattern belongs to the currently active map. */
+ if(emerald_map_render_with_border(b,len,active->layout,cx,cy,
+                                   out,(size_t)vw*4,vw,vh,7))return -3;
+ const int ox=cx-(int)vw/2,oy=cy-(int)vh/2;
+ const int mw=active->width,mh=active->height;
+ for(unsigned i=0;i<active->connection_count;i++){
+  size_t at=active->connections+(size_t)i*12;
+  if(at>len||len-at<12)return -4;
+  uint32_t dir=rd32(b,at);
+  int32_t offset=(int32_t)rd32(b,at+4);
+  if(dir<1||dir>4)continue;
+  if(offset< -2048 || offset>2048)return -5;
+  int target=emerald_world_lookup(w,b[at+8],b[at+9]);
+  if(target<0)continue;
+  const EmeraldWorldMap*other=&w->maps[target];
+  const int sw=other->width,sh=other->height;
+  /* map-relative origins of connected layout, in metatiles */
+  int px=0,py=0;
+  if(dir==1){px=offset;py=mh;}
+  if(dir==2){px=offset;py=-sh;}
+  if(dir==3){px=-sw;py=offset;}
+  if(dir==4){px=mw;py=offset;}
+  /* Exact native backup-map *strip* geometry, not full neighboring layout.
+   * West/north/south: MAP_OFFSET=7. East: MAP_OFFSET+1=8. */
+  int mx0=px,my0=py,mx1=px+sw,my1=py+sh;
+  if(dir==1){my0=mh;my1=mh+7;}
+  if(dir==2){my0=-7;my1=0;}
+  if(dir==3){mx0=-7;mx1=0;}
+  if(dir==4){mx0=mw;mx1=mw+8;}
+  if(mx0<px)mx0=px;
+  if(my0<py)my0=py;
+  if(mx1>px+sw)mx1=px+sw;
+  if(my1>py+sh)my1=py+sh;
+  /* Clamp to the active backup map (+7 in each direction; east gets
+   * one additional column), never any second-hop map. */
+  if(mx0< -7)mx0=-7;
+  if(my0< -7)my0=-7;
+  if(mx1>mw+8)mx1=mw+8;
+  if(my1>mh+7)my1=mh+7;
+  if(mx0>=mx1||my0>=my1)continue;
+  int sx0=mx0*16-ox,sy0=my0*16-oy;
+  int sx1=mx1*16-ox,sy1=my1*16-oy;
+  if(sx0>=(int)vw||sy0>=(int)vh||sx1<=0||sy1<=0)continue;
+  /* The original GBA decodes copied connection IDs against the ACTIVE
+   * tilesets/palettes, not the secondary map's own tileset. */
+  if(emerald_map_render_in_active_tileset(b,len,other->layout,active->layout,
+                                          cx-px*16,cy-py*16,
+                                          scratch,(size_t)vw*4,vw,vh))return -6;
+  copy_rect(out,scratch,sx0,sy0,sx1,sy1,vw,vh);
+ }
+ return 0;
+}
