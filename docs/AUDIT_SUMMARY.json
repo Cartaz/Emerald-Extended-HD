@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-01",
+  "rom": {
+    "game": "Pokémon Versione Smeraldo (Italy)",
+    "code": "BPEI",
+    "sha1": "1692db322400c3141c5de2db38469913ceb1f4d4",
+    "size_bytes": 16777216,
+    "rom_in_repository": false
+  },
+  "map_count": 518,
+  "group_count": 34,
+  "map_type_counts": {
+    "CITY": 9,
+    "TOWN": 7,
+    "ROUTE": 41,
+    "OCEAN_ROUTE": 11,
+    "UNDERWATER": 14,
+    "INDOOR": 307,
+    "UNDERGROUND": 105,
+    "SECRET_BASE": 24
+  },
+  "indoor": {
+    "total": 307,
+    "black_border": 295,
+    "nonblack_border": 12,
+    "preserve": 302,
+    "review_natural": 5
+  },
+  "all_action_counts": {
+    "ESTENSIONE_GEOGRAFICA": 68,
+    "ESTENSIONE_CAUTA": 94,
+    "NON_ESTENDERE": 326,
+    "VALUTARE_ESTENSIONE": 5,
+    "REVISIONE_MANUALE": 25
+  },
+  "outside": {
+    "main_connected_maps": 49,
+    "zones": 16,
+    "known_metatiles": 122580,
+    "conservative_extra_metatiles": 131280,
+    "expanded_canvas_px": [
+      13760,
+      6768
+    ]
+  },
+  "validation": {
+    "static_rom_renderer": "prototyped",
+    "runtime_mgba_hd": "not implemented",
+    "full_gameplay": "not verified"
+  },
+  "notes": [
+    "Numbers from user supplied Italian ROM analysis and previous experiments",
+    "Different map type classification than older category-by-group report",
+    "All map types sum to 518",
+    "Do not commit copyrighted ROM or extracted assets"
+  ]
+}
