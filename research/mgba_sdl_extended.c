@@ -81,6 +81,8 @@ int main(int argc,char **argv) {
  int origin_x=0,origin_y=0,score=0,tracked=0;
  int cache_x=INT_MIN,cache_y=INT_MIN;
  int show_960=1, running=1;
+ unsigned map_group=UINT_MAX,map_number=UINT_MAX;
+ int map_identity_known=0;
  while(running && (!max_frames || frame_no<max_frames)){
   SDL_Event event;
   while(SDL_PollEvent(&event)){
@@ -97,7 +99,21 @@ int main(int argc,char **argv) {
   while(next<count && events[next].frame<=frame_no){script_buttons=events[next].mask;next++;}
   core->setKeys(core,buttons|script_buttons);
   core->runFrame(core);
-  if(tracked || frame_no%6==0 || (sample_frame && frame_no==sample_frame)){
+  /* Refresh map identity frequently enough to reject stale outdoor
+   * backgrounds when a warp moves to an indoor or another map. */
+  if(frame_no%30==0 || (sample_frame && frame_no==sample_frame)){
+   struct SmeraldoMapIdentity id={0};
+   if(sm_detect_map(core,rom,ROM_SIZE,&id)){
+    if(!map_identity_known || id.group!=map_group || id.number!=map_number){
+     fprintf(stderr,"active-map-transition: frame=%u group=%u map=%u matched_bytes=%u\n",
+             frame_no,id.group,id.number,id.matched_bytes);
+     map_group=id.group;map_number=id.number;map_identity_known=1;
+     tracked=0;cache_x=INT_MIN;cache_y=INT_MIN;
+    }
+   }
+  }
+  if((!map_identity_known || (map_group==0 && map_number==9)) &&
+     (tracked || frame_no%6==0 || (sample_frame && frame_no==sample_frame))){
    int found=locate(reference,320,320,(const uint8_t*)live,
                     &origin_x,&origin_y,&score,tracked);
    if(!found&&tracked)found=locate(reference,320,320,(const uint8_t*)live,
@@ -108,15 +124,7 @@ int main(int argc,char **argv) {
     matched++;
    } else tracked=0;
   }
-  if(frame_no==7000 || (sample_frame && frame_no==sample_frame)){
-   struct SmeraldoMapIdentity id={0};
-   if(sm_detect_map(core,rom,ROM_SIZE,&id))
-    fprintf(stderr,"active-map-confirmed: group=%u map=%u verified_bytes=%u\n",
-            id.group,id.number,id.matched_bytes);
-   else
-    fprintf(stderr,"active-map-unresolved: frame=%u\n",frame_no);
-  }
-  if(show_960&&tracked){
+  if(show_960&&tracked && (!map_identity_known || (map_group==0 && map_number==9))){
    int cx=origin_x+W/2,cy=origin_y+H/2;
    if(cx!=cache_x||cy!=cache_y){
     memset(background,0,EW*EH*4);
