@@ -31,6 +31,8 @@
 | Bordi solo della mappa attiva + connessioni dirette | **Implementati, compilati, validati in un replay BPEI** | Test sintetici PASS; Albanova 7.100 frame, centro identico 38.400/38.400; [report](ACTIVE_MAP_BORDER_CORRECTION.md) |
 | Bordi ROM in-game a 960×640 | **Verificati ad Albanova** | 7.100 frame, 38.400/38.400 centro identico, 576.000/576.000 periferia coerente con renderer statico |
 | Sweep 4× di 518 mappe + 16 zone | **Completato e verificato su ROM cifrata** | 315.712 centri geometrici; 41.818 border ROM recuperati; 89.462 lacune residue conservative, [rapporto](HOENN_COMPLETE_4X_POST_BORDER_SWEEP.md). Raggiungibilità da verificare |
+| Confronto original-first 518 mappe | **Conformità geometrica ROM verificata** | 727.335 metatile statici, 134 connessioni, 0 differenze di ID; [audit 518](FULL_FIELD_MAP_COMPARISON_518.md) |
+| Buffer originale asimmetrico 7O/8E/7N/7S | **Corretto** | Prima mancava l'ottava colonna orientale. Test sintetici e compilazione riusciti |
 | Supporto 960×640 generale su tutte le mappe durante il gioco | **NON completato** | Identificazione mappa disponibile; camera/effetti/sprite dinamici e transizioni su tutte le mappe da validare |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
