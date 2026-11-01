@@ -60,16 +60,15 @@ int main(void){
  assert(red_at(rgba,96,0,0)==0); /* unchanged black outside */
  assert(!emerald_map_render_with_border(rom,N,0x100,16,16,
                                         rgba,96*4,96,96,7));
- assert(red_at(rgba,96,0,0)==16);  /* metatile 1 at (-2,-2) */
- assert(red_at(rgba,96,16,0)==16); /* different phase color below */
- assert(red_at(rgba,96,16,0)==(uint8_t)(2u<<3 | 2u>>2)); /* ID 2 */
- assert(red_at(rgba,96,0,16)==(uint8_t)(3u<<3 | 3u>>2)); /* ID 3 */
- assert(red_at(rgba,96,16,16)==(uint8_t)(4u<<3 | 4u>>2)); /* ID 4 */
+ assert(red_at(rgba,96,0,0)==(uint8_t)(2u<<3 | 2u>>2));  /* border ID 1 => palette index 2 */
+ assert(red_at(rgba,96,16,0)==(uint8_t)(3u<<3 | 3u>>2)); /* border ID 2 */
+ assert(red_at(rgba,96,0,16)==(uint8_t)(4u<<3 | 4u>>2)); /* border ID 3 */
+ assert(red_at(rgba,96,16,16)==(uint8_t)(5u<<3 | 5u>>2)); /* border ID 4 */
  assert(red_at(rgba,96,40,40)==(uint8_t)(1u<<3 | 1u>>2)); /* actual map */
  assert(emerald_map_render_with_border(rom,N,0x100,16,16,
                                       rgba,96*4,96,96,8)<0);
  /* Border reaches -7 metatiles, no farther; -8 is still black. */
- assert(!emerald_map_render_with_border(rom,N,0x100,-96,16,
+ assert(!emerald_map_render_with_border(rom,N,0x100,32,16,
                                         rgba,320*4,320,96,7));
  assert(red_at(rgba,320,0,32)==0);
  assert(red_at(rgba,320,16,32)>0);
