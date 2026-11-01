@@ -63,6 +63,7 @@ int main(int argc,char **argv) {
  struct VFile*vf=VFileFromConstMemory(rom,ROM_SIZE);
  if(!vf||!core->loadROM(core,vf))return 2;
  core->reset(core);
+ SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,"0");
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)!=0){fputs("SDL initialization failed\n",stderr);return 3;}
  SDL_Window*window=SDL_CreateWindow("Pokemon Smeraldo Extended HD - experimental",
                   SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,
@@ -72,6 +73,7 @@ int main(int argc,char **argv) {
  if(!renderer)renderer=SDL_CreateRenderer(window,-1,SDL_RENDERER_SOFTWARE);
  if(!renderer){fputs("SDL renderer unavailable\n",stderr);return 3;}
  SDL_RenderSetLogicalSize(renderer,EW,EH);
+ SDL_RenderSetIntegerScale(renderer,SDL_TRUE);
  SDL_Texture*texture=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA32,
                          SDL_TEXTUREACCESS_STREAMING,EW,EH);
  if(!texture){fputs("SDL texture unavailable\n",stderr);return 3;}
@@ -80,7 +82,7 @@ int main(int argc,char **argv) {
  unsigned frame_no=0,buttons=0,script_buttons=0,matched=0;
  int origin_x=0,origin_y=0,score=0,tracked=0;
  int cache_x=INT_MIN,cache_y=INT_MIN;
- int show_960=1, running=1;
+ int show_960=1, running=1, fullscreen=0;
  unsigned map_group=UINT_MAX,map_number=UINT_MAX;
  int map_identity_known=0;
  while(running && (!max_frames || frame_no<max_frames)){
@@ -90,6 +92,12 @@ int main(int argc,char **argv) {
    if(event.type==SDL_KEYDOWN && !event.key.repeat){
     if(event.key.keysym.sym==SDLK_ESCAPE){running=0;break;}
     if(event.key.keysym.sym==SDLK_F1){show_960=!show_960;continue;}
+    if(event.key.keysym.sym==SDLK_F11){
+     fullscreen=!fullscreen;
+     if(SDL_SetWindowFullscreen(window,fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0)!=0)
+      fprintf(stderr,"SDL fullscreen toggle failed: %s\n",SDL_GetError());
+     continue;
+    }
     buttons |= sdl_key(event.key.keysym.sym);
    }
    if(event.type==SDL_KEYUP)buttons &= ~sdl_key(event.key.keysym.sym);
