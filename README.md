@@ -45,6 +45,7 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 - [518 mappe verificate e renderer a mappe collegate](docs/ALL_MAPS_RENDER_VALIDATION.md)
 - [Interfaccia mGBA runtime: API verificate e piano di integrazione](docs/MGBA_RUNTIME_BRIDGE.md)
 - [Sviluppare da telefono con GitHub Actions (Linux e Windows)](docs/REMOTE_DEVELOPMENT.md)
+- [Verifica privata AES-256-GCM della ROM BPEI](docs/PRIVATE_ROM_TEST_SETUP.md)
 - [Riferimenti tecnici](docs/SOURCES.md)
 - [Inventario numerico machine-readable](docs/AUDIT_SUMMARY.json)
 
