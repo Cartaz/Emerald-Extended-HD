@@ -59,12 +59,25 @@ def audit(encrypted: Path) -> dict:
     count = sum(len(x['connections']) for x in maps)
     if len(maps) != 518 or count != 134 or invalid:
         raise ValueError('Map regression detected')
+    # Pure geometry, authenticated BPEI bytes stay in RAM. Do not export tile
+    # graphics or player saves in the metadata report.
+    from hoenn_4x_sweep import sweep as geometric_sweep
+    _, coverage = geometric_sweep(memory)
+    main = coverage['main_geographic_component']
+    if not (coverage['total_maps'] == 518
+            and coverage['camera_centers_checked'] == 315712
+            and main['maps'] == 49
+            and main['layout_metatiles'] == 122580
+            and main['rom_border_metatiles'] == 41818
+            and main['unresolved_metatiles'] == 89462):
+        raise ValueError('Hoenn 4x geometric coverage regression')
     return {
         'rom_code': 'BPEI', 'rom_sha1': ROM_SHA1,
         'map_count': len(maps), 'connection_count': count,
         'component_sizes': graph['components'],
         'cycle_discrepancies': len(graph['cycle_discrepancies']),
         'static_render_samples': samples,
+        'hoenn_4x_coverage': coverage,
         'note': 'ROM data audited in memory; NOT a runtime mGBA test',
     }
 
