@@ -56,6 +56,12 @@ Lo scaling 4K resta nearest-neighbor e intero: un framebuffer 960×640 può esse
 - Se la ROM non viene riconosciuta, verificare che sia la versione italiana **BPEI** e che il file sia una ROM 16 MiB non compressa.
 
 
+## Bordi ROM ripristinati (Albanova e Petalipoli)
+
+Le build `mgba_sdl_world` (Linux) e `SmeraldoHD_World.exe` (Windows) disegnano ora, dove mancano mappe autentiche collegate, i quattro metatile originali di `MapLayout.border`. La fascia decorativa è limitata a **7 metatile (112 pixel)** e non cambia le collisioni. I percorsi realmente connessi prevalgono sempre sul pattern del bordo. Il nuovo rendering è stato verificato in-game ad Albanova con mGBA su Linux headless; la verifica su Windows reale e la continuità del lago a Petalipoli sono ancora aperte.
+
+Dettagli: [AUTHENTIC_ROM_BORDERS_2026_11_01.md](AUTHENTIC_ROM_BORDERS_2026_11_01.md).
+
 ## Nuovo motore geografico (518 mappe)
 
 - Linux: eseguire `mgba_sdl_world`; `mgba_sdl_extended` è il vecchio prototipo Albanova.
