@@ -51,14 +51,19 @@ def run(encrypted: Path, executable: Path) -> dict:
             "PATH", "HOME", "LANG", "LC_ALL", "LD_LIBRARY_PATH", "TZ", "XDG_CONFIG_HOME"
         )}
         result = subprocess.run([str(executable.resolve())], input=raw,
-                                capture_output=True, timeout=120, env=env, check=False)
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                                timeout=120, env=env, check=False)
         if result.returncode != 0:
             # Don't expose stdout/stderr from a failing process that had access to ROM bytes.
             markers = [line.strip() for line in result.stderr.decode("utf-8", "replace").splitlines() if line.startswith("probe-stage:")][:16]
             raise RuntimeError(f"Headless mGBA exit code {result.returncode}; safe markers: {markers}")
-        if len(result.stdout) > 10000:
-            raise RuntimeError("Unexpected emulator output volume")
-        report = json.loads(result.stdout)
+        # Never print raw emulator log streams: select only the strict, tagged JSON line.
+        tagged = [line[len("probe-result:"):] for line in
+                  result.stderr.decode("utf-8", "replace").splitlines()
+                  if line.startswith("probe-result:")]
+        if len(tagged) != 1 or len(tagged[0]) > 4096:
+            raise RuntimeError("No unique, bounded sanitized frame report")
+        report = json.loads(tagged[0])
         if (report.get("platform") != "GBA" or report.get("game_code") != "BPEI"
             or report.get("resolution") != [240, 160]
             or len(report.get("frame_samples", [])) != 4):
