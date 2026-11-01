@@ -46,6 +46,7 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 - [Interfaccia mGBA runtime: API verificate e piano di integrazione](docs/MGBA_RUNTIME_BRIDGE.md)
 - [Primo avvio reale BPEI nel core mGBA: 420 frame verificati](docs/MGBA_HEADLESS_BOOT_VERIFIED.md)
 - [Primo prototipo in-game 960×640 con finestra SDL2 e screenshot verificato](docs/INGAME_960_FIRST_MILESTONE.md)
+- [Confronto con fieldmap originale su tutte le 518 mappe (727.335 metatile, 0 differenze)](docs/FULL_FIELD_MAP_COMPARISON_518.md)
 - [Correzione original-first: mappa attiva e connessioni dirette, non atlante globale](docs/ACTIVE_MAP_BORDER_CORRECTION.md)
 - [Ripristino dei border blocks originali (studio storico, superato dalla correzione)](docs/AUTHENTIC_ROM_BORDERS_2026_11_01.md)
 - [Sweep Hoenn 4×: 518 mappe e 16 zone dopo il bordo ROM](docs/HOENN_COMPLETE_4X_POST_BORDER_SWEEP.md)
