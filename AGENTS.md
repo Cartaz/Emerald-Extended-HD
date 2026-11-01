@@ -8,6 +8,25 @@ Create a **fork of mGBA** that renders the Italian `Pokémon Versione Smeraldo` 
 
 **Never modify or distribute the proprietary ROM, game assets, BIOS or save files.** The user supplies their personal dump locally. Supported SHA-1: `1692db322400c3141c5de2db38469913ceb1f4d4`. Do not download game ROMs.
 
+## INVIOLABLE PRIORITY: exact original-game fidelity (mandatory gate for every change)
+
+**Faithfulness to the unmodified Italian Pokémon Emerald BPEI ROM running in stock mGBA is priority #1; scope, visual coverage, HD aesthetics, speed and convenience are subordinate.** The expanded 480×320/960×640 area is an additional view, **never a change to the emulated GBA hardware or gameplay**. Always retain the option of viewing the unmodified 240×160 output. Treat *"100% faithful"* as a non-negotiable target, **not a claim of achievement without comprehensive evidence**.
+
+### Original-first workflow — REQUIRED before modifying ANY code, maps, rendering policy or tests
+
+1. **Identify the exact behavior in the original software first.** Consult `pret/pokeemerald` original implementation (specific functions/conditions; cite file/revision), inspect the relevant structures in the user's verified Italian BPEI ROM where needed, and observe stock mGBA 0.10.5 using an identical replay/save/frame wherever runtime behavior matters. English decompilation is a behavioral reference, **not proof that addresses/constants match BPEI**.
+2. **Write an evidence-backed baseline BEFORE a fix** in a small `docs/` audit entry or issue: what the original does, how that was verified, differences in our current implementation, known uncertainties, and one test that fails or demonstrates the defect. If actual reference behavior is unknown, label the case `UNVERIFIED`; do not infer it solely from plausible scenery.
+3. **Only then implement the minimal, isolated change.** Do not edit original ROM, collision, scripts, warp destinations, game RNG, timing, NPC positions, SRAM or audio. Preserve provenance for every HD-region pixel: `LIVE_GBA`, `ROM_LAYOUT`, `DIRECT_CONNECTION`, `ACTIVE_MAP_BORDER`, `UNKNOWN_BLACK`; never substitute pixels guessed from another map. Non-ROM decorative extension is disabled by default and never described as vanilla.
+4. **Regressions are mandatory:** build/test with ROM-free synthetic fixtures and, when relevant, private BPEI / stock mGBA replay in the same frame/state. Verify the 240×160 crop pixel-for-pixel. Compare border parity, loading/connection priority, active-map changes, camera behavior and interior black. Report exact pass/fail; a C/Python cross-comparison **alone is not a comparison with the game**.
+5. **Stop on uncertainty and fail closed.** If the active map, current camera, dynamic state, palette/tileset, border behavior or connection is not verified, show the authentic central mGBA frame with **black/unresolved peripheral pixels** rather than an aesthetically plausible but wrong extension. Never claim vanilla fidelity for a stitched global atlas.
+6. **Report honestly:** distinguish verified in stock gameplay, derived from original code, ROM-static, synthetic test, and experimental interpretation. Record provenance, known limits, evidence links and exact test invocations in PR/commit documentation. Do not declare a 518-map runtime pass on the basis of a 518-map *static* rendering sweep.
+
+### Particular warning: map borders and connections
+
+`pret/pokeemerald/src/fieldmap.c` initializes **one active map** into `gBackupMapLayout`, then fills **direct** connection strips via `InitBackupMapLayoutConnections` / `Fill{North,South,East,West}Connection`; `MapGridGetMetatileIdAt` falls back to the **active map's** 2×2 border when a map-grid entry is `MAPGRID_UNDEFINED` or outside the backup buffer. It does **not** permanently combine every neighboring map's personal 7-metatile border into a shared global image. An atlas-wide 2×2-border overlay is **diagnostic only**, not proof of in-game rendering. The `MAP_OFFSET=7` ring in our 960×640 compositor is a **conservative experimental visibility cap**, not a verified camera limit across all directions and states.
+
+**Absolute source priority:** original stock mGBA frame on verified BPEI state > behavioral implementation in matching original `pret/pokeemerald` code + validated Italian ROM data > isolated static ROM decode > synthetic-only extrapolation. Conflicts must be resolved before release.
+
 ## Implemented and verified
 
 - `research/rom_audit.py` validates the Italian dump, inventories 518 maps/34 groups, and parses 134 cardinal map connections.
@@ -37,12 +56,12 @@ Python 3.12+ required. GCC available for native C tests; pure-Python renderer us
 2. Specify and implement a versioned C bridge, with real frame updates and timing (no polling from an offline PNG CLI).
 3. Preserve the exact 240×160 central mGBA rendering and composite only offscreen surroundings; verify exact pixels on real mGBA screenshots/save states.
 4. Add NPC sprites, shadows/reflections, animated palettes/tiles, scripts and map-state invalidation. Leave gameplay, collision, warps and save data untouched.
-5. Apply geography-aware extra terrain ONLY where actually renderable and ONLY as non-interactive backdrop. Keep `MapLayout.border` intact for intentional artificial interiors. Verify underwater and dungeons separately.
+5. Do NOT implement any geography-aware extra terrain until stock-game visibility has been proven; guessed backdrop must be optional, provenance-marked, and disabled by default. Keep `MapLayout.border` intact for intentional artificial interiors. Verify underwater and dungeons separately.
 6. Run end-to-end on the user's BPEI ROM before claiming a playable HD build.
 
 ## Review and safety requirements
 
-- Clear provenance: `ROM`, `CONNECTED_ROM`, `ROM_BORDER`, `SYNTHETIC_BACKGROUND`, `UNRESOLVED`.
+- Clear provenance: `LIVE_GBA`, `ROM_LAYOUT`, `DIRECT_CONNECTION`, `ACTIVE_MAP_BORDER`, `UNKNOWN_BLACK`; mark any optional extrapolation `SYNTHETIC_BACKGROUND`, never original.
 - Never present generated or guessed artwork as a screenshot from mGBA.
 - Any implementation claim must link a commit, a runnable test and, where relevant, actual runtime evidence.
 - Keep GitHub issues updated: #1 renderer migration, #2 connected seams, #3 reachable-viewport mask and borders, #4 mGBA integration.
