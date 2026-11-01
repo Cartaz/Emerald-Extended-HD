@@ -26,7 +26,8 @@
 | Identità di mappa durante emulazione | **Verificata su 3 ambienti** | RAM MapHeader completo 28 byte; intro 25:40, Albanova 0:9, casa 1:0 |
 | Transizione verso interno e cornice nera | **Verificata** | 10.300 frame, test reale, [rapporto QA](QA_AUDIT_2026_11_01.md) |
 | Telecamera per-frame e pixel art 4K | **Corretti in codice** | Match su ogni frame agganciato, integer nearest neighbor; 4K fisico non testato |
-| Supporto 960×640 generale su tutte le mappe | **NON completato** | Manca selezione mappa/stato RAM, sprite fuori dalla visuale centrale e altri ambienti |
+| Renderer geografico generalizzato su mappe indicizzate | **Completato il motore statico** | 518/518 elaborazioni a 960×640; [milestone](WORLD_RENDERER_MILESTONE.md) |
+| Supporto 960×640 generale su tutte le mappe durante il gioco | **NON completato** | Identificazione mappa disponibile; camera/effetti/sprite dinamici e transizioni su tutte le mappe da validare |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
 
