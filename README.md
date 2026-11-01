@@ -39,6 +39,9 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 - [Stato verificato e limiti](docs/STATUS.md)
 - [Decisioni sugli interni artificiali e casi eccezionali](docs/INTERNALS_POLICY.md)
 - [Roadmap tecnica e condizioni di accettazione](docs/ROADMAP.md)
+- [Audit dei raccordi (4 coppie, 32px)](docs/CONNECTION_AUDIT.md)
+- [Sorgenti e comandi di test](research/README.md)
+- [Validazione pixel della ROM italiana](docs/PIXEL_VALIDATION.md)
 - [Riferimenti tecnici](docs/SOURCES.md)
 - [Inventario numerico machine-readable](docs/AUDIT_SUMMARY.json)
 
