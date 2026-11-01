@@ -17,6 +17,18 @@ extern "C" {
 int emerald_map_render(const uint8_t* rom, size_t rom_size,
         size_t layout_offset, int center_x, int center_y,
         uint8_t* output, size_t output_stride, unsigned width, unsigned height);
+/* Draw original 2x2 MapLayout.border metatiles in a finite band outside
+ * a map. border_radius_metatiles = 0 gives the original black-outside
+ * behavior. 7 is the vanilla MAP_OFFSET, the maximum supported band here.
+ * Coordinates are layout-local; in the original backup map, +MAP_OFFSET
+ * and the +1 phase in GetBorderBlockAt cancel (MAP_OFFSET=7).
+ * This is decorative only; never changes collision, scripts or warps.
+ */
+int emerald_map_render_with_border(const uint8_t* rom, size_t rom_size,
+        size_t layout_offset, int center_x, int center_y,
+        uint8_t* output, size_t output_stride, unsigned width, unsigned height,
+        unsigned border_radius_metatiles);
+
 /* Resolve a MapHeader layout from the ROM map group table.
  * For the verified original BPEI SHA-1, the table is ROM-relative 0x4832BC.
  */
