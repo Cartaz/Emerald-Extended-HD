@@ -114,17 +114,52 @@ int emerald_world_plan(const uint8_t*b,size_t len,const EmeraldWorld*w,
  if(conflicts)*conflicts=conflicts_count;
  return (int)used;
 }
+/* Copy a rectangle from a pre-rendered RGBA viewport, clipping to screen. */
+static void copy_rect(uint8_t *dest,const uint8_t *src,int x0,int y0,int x1,int y1,
+                      unsigned w,unsigned h){
+ if(x0<0)x0=0;
+ if(y0<0)y0=0;
+ if(x1>(int)w)x1=(int)w;
+ if(y1>(int)h)y1=(int)h;
+ if(x0>=x1||y0>=y1)return;
+ for(int y=y0;y<y1;y++){
+  size_t off=((size_t)y*w+(unsigned)x0)*4;
+  memcpy(dest+off,src+off,(size_t)(x1-x0)*4);
+ }
+}
 int emerald_world_draw(const uint8_t*b,size_t len,const EmeraldWorld*w,
  const EmeraldPlacement*placed,unsigned count,int cx,int cy,
  unsigned vw,unsigned vh,uint8_t*out,uint8_t*scratch){
  if(!b||!w||!placed||!count||count>EM_WORLD_PLACEMENTS||!out||!scratch||
     !vw||!vh||vw>4096||vh>4096)return -1;
- size_t stride=(size_t)vw*4;
+ const size_t stride=(size_t)vw*4;
  for(size_t i=0;i<(size_t)vw*vh;i++){
-  out[i*4]=out[i*4+1]=out[i*4+2]=0;out[i*4+3]=255;
+  out[i*4]=out[i*4+1]=out[i*4+2]=0;
+  out[i*4+3]=255;
  }
  const int origin_x=cx-(int)vw/2,origin_y=cy-(int)vh/2;
- /* Reverse BFS: the active map is painted last to preserve its own pixels. */
+ const int border_px=7*16; /* original MAP_OFFSET: finite vanilla border band */
+ /* Background pass: copy only each map's ORIGINAL 2x2 border, under every
+  * real layout. Never let decorative border cover connected map data.
+  * The current map has the last say where two border patterns overlap. */
+ for(int i=(int)count-1;i>=0;i--){
+  EmeraldPlacement p=placed[i];
+  if(p.index>=EM_WORLD_MAPS)return -2;
+  const EmeraldWorldMap*m=&w->maps[p.index];
+  int left=p.x-origin_x,top=p.y-origin_y;
+  int right=left+(int)m->width*16,bottom=top+(int)m->height*16;
+  if(right+border_px<=0||bottom+border_px<=0||
+     left-border_px>=(int)vw||top-border_px>=(int)vh)continue;
+  if(emerald_map_render_with_border(b,len,m->layout,cx-p.x,cy-p.y,
+                                    scratch,stride,vw,vh,7))return -3;
+  int x0=left-border_px,x1=right+border_px;
+  int y0=top-border_px,y1=bottom+border_px;
+  copy_rect(out,scratch,x0,y0,x1,top,vw,vh);
+  copy_rect(out,scratch,x0,bottom,x1,y1,vw,vh);
+  copy_rect(out,scratch,x0,top,left,bottom,vw,vh);
+  copy_rect(out,scratch,right,top,x1,bottom,vw,vh);
+ }
+ /* Terrain pass: real connected layout tiles always override decoration. */
  for(int i=(int)count-1;i>=0;i--){
   EmeraldPlacement p=placed[i];
   if(p.index>=EM_WORLD_MAPS)return -2;
@@ -133,15 +168,8 @@ int emerald_world_draw(const uint8_t*b,size_t len,const EmeraldWorld*w,
   int right=left+(int)m->width*16,bottom=top+(int)m->height*16;
   if(right<=0||bottom<=0||left>=(int)vw||top>=(int)vh)continue;
   if(emerald_map_render(b,len,m->layout,cx-p.x,cy-p.y,
-                         scratch,stride,vw,vh))return -3;
-  if(left<0)left=0;
-  if(top<0)top=0;
-  if(right>(int)vw)right=(int)vw;
-  if(bottom>(int)vh)bottom=(int)vh;
-  for(int y=top;y<bottom;y++){
-   size_t off=((size_t)y*vw+(unsigned)left)*4;
-   memcpy(out+off,scratch+off,(size_t)(right-left)*4);
-  }
+                         scratch,stride,vw,vh))return -4;
+  copy_rect(out,scratch,left,top,right,bottom,vw,vh);
  }
  return 0;
 }
