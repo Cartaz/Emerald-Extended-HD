@@ -10,6 +10,7 @@
 #define SMERALDO_NO_HEADLESS_MAIN 1
 #include "mgba_live_extended.c"
 #include <SDL.h>
+#include "active_map_probe.h"
 
 static unsigned sdl_key(int key) {
  switch(key) {
@@ -96,7 +97,7 @@ int main(int argc,char **argv) {
   while(next<count && events[next].frame<=frame_no){script_buttons=events[next].mask;next++;}
   core->setKeys(core,buttons|script_buttons);
   core->runFrame(core);
-  if(frame_no%6==0 || (sample_frame && frame_no==sample_frame)){
+  if(tracked || frame_no%6==0 || (sample_frame && frame_no==sample_frame)){
    int found=locate(reference,320,320,(const uint8_t*)live,
                     &origin_x,&origin_y,&score,tracked);
    if(!found&&tracked)found=locate(reference,320,320,(const uint8_t*)live,
@@ -106,6 +107,14 @@ int main(int argc,char **argv) {
     if(!matched)fprintf(stderr,"SDL overworld camera registered at frame %u\n",frame_no);
     matched++;
    } else tracked=0;
+  }
+  if(frame_no==7000 || (sample_frame && frame_no==sample_frame)){
+   struct SmeraldoMapIdentity id={0};
+   if(sm_detect_map(core,rom,ROM_SIZE,&id))
+    fprintf(stderr,"active-map-confirmed: group=%u map=%u verified_bytes=%u\n",
+            id.group,id.number,id.matched_bytes);
+   else
+    fprintf(stderr,"active-map-unresolved: frame=%u\n",frame_no);
   }
   if(show_960&&tracked){
    int cx=origin_x+W/2,cy=origin_y+H/2;
