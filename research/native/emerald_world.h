@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * BPEI ROM world geometry. No Nintendo assets embedded.
+ * All positions are map-relative 16px metatiles, NEVER global world coords.
+ */
+#ifndef EMERALD_WORLD_H
+#define EMERALD_WORLD_H
+#include <stddef.h>
+#include <stdint.h>
+#define EM_WORLD_MAPS 518
+#define EM_WORLD_GROUPS 34
+#define EM_WORLD_PLACEMENTS 64
+typedef struct {
+ uint16_t group,number;
+ uint8_t map_type;
+ uint16_t width,height;
+ size_t header,layout,connections;
+ uint32_t connection_count;
+} EmeraldWorldMap;
+typedef struct {
+ EmeraldWorldMap maps[EM_WORLD_MAPS];
+ uint16_t group_start[EM_WORLD_GROUPS],group_count[EM_WORLD_GROUPS];
+} EmeraldWorld;
+typedef struct {
+ uint16_t index;
+ int32_t x,y; /* top-left of layout, relative to currently active map; pixels */
+ uint8_t depth;
+} EmeraldPlacement;
+/* Parse and validate known BPEI map table. 0 success, negative invalid. */
+int emerald_world_init(const uint8_t *rom,size_t len,EmeraldWorld *world);
+int emerald_world_lookup(const EmeraldWorld *world,unsigned group,unsigned map);
+int emerald_world_plan(const uint8_t *rom,size_t len,const EmeraldWorld *world,
+ unsigned group,unsigned map,int camera_x,int camera_y,int view_w,int view_h,
+ EmeraldPlacement *out,unsigned cap,unsigned *conflicts);
+/* Draws only original map pixels and their authentic connections into RGBA8888.
+ * All pixels outside original maps remain opaque black. Active map drawn last.
+ * Uses scratch of view_w*view_h*4 bytes. No additional gameplay geometry.
+ */
+int emerald_world_draw(const uint8_t *rom,size_t len,const EmeraldWorld *world,
+ const EmeraldPlacement *placed,unsigned count,int camera_x,int camera_y,
+ unsigned view_w,unsigned view_h,uint8_t *out,uint8_t *scratch);
+#endif
