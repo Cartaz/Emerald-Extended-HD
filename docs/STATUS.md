@@ -17,6 +17,9 @@
 | Regola finale sugli interni | Decisione di prodotto | 302 non estendere, 5 da valutare |
 | Parser ROM e grafo (repository) | **Importato e testato** | `research/rom_audit.py` su BPEI: 518 mappe, 134 raccordi, 8 segnalazioni |
 | Renderer C metatile (repository) | **Importato, compilato localmente** | `research/native/emerald_map.c/.h`; test di input non validi |
+| Decoder Python standalone | **Importato, verificato** | `research/emerald_render.py`; buffer RGBA e PNG con sola stdlib |
+| Confronto C/Python ROM BPEI | **518/518 mappe identiche** | 240×160, camera (+3,+7), 0 byte differenti; non è prova mGBA |
+| Renderer mappe collegate | **Offline funzionante** | `research/connected_render.py`; offset locali e precedenza mappa attiva |
 | CI GitHub (sintetica) | **Attiva** | 6 test Python, validazione CSV, GCC build + C smoke test |
 | Rendering 960×640 in tempo reale dentro mGBA | **NON completato** | Nessuna build giocabile validata |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
@@ -41,6 +44,7 @@
 ## Stato delle prove versionate
 
 - [Audit connessioni e comportamento dei cicli](CONNECTION_AUDIT.md)
+- [Confronto dei 518 layout e collegamenti](ALL_MAPS_RENDER_VALIDATION.md)
 - [Sorgenti C e Python](../research/README.md)
 - [Suite CI](../.github/workflows/research.yml)
 - I test di GitHub **non** eseguono la ROM commerciale; il controllo BPEI è stato eseguito in locale.
