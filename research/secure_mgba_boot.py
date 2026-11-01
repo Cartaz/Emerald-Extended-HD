@@ -54,7 +54,8 @@ def run(encrypted: Path, executable: Path) -> dict:
                                 capture_output=True, timeout=120, env=env, check=False)
         if result.returncode != 0:
             # Don't expose stdout/stderr from a failing process that had access to ROM bytes.
-            raise RuntimeError(f"Headless mGBA returned exit code {result.returncode}")
+            markers = [line.strip() for line in result.stderr.decode("utf-8", "replace").splitlines() if line.startswith("probe-stage:")][:16]
+            raise RuntimeError(f"Headless mGBA exit code {result.returncode}; safe markers: {markers}")
         if len(result.stdout) > 10000:
             raise RuntimeError("Unexpected emulator output volume")
         report = json.loads(result.stdout)
