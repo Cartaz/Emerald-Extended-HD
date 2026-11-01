@@ -27,7 +27,8 @@
 | Transizione verso interno e cornice nera | **Verificata** | 10.300 frame, test reale, [rapporto QA](QA_AUDIT_2026_11_01.md) |
 | Telecamera per-frame e pixel art 4K | **Corretti in codice** | Match su ogni frame agganciato, integer nearest neighbor; 4K fisico non testato |
 | Renderer geografico generalizzato su mappe indicizzate | **Completato il motore statico** | 518/518 elaborazioni a 960×640; [milestone](WORLD_RENDERER_MILESTONE.md) |
-| Bordi geografici autentici 2×2 | **Implementati e testati** | Albanova/Petalipoli ROM BPEI, fascia 7 metatile, 518/518 smoke C; [report](AUTHENTIC_ROM_BORDERS_2026_11_01.md) |
+| Bordi geografici autentici 2×2 | **Pattern ROM decodificato; vecchio atlas globale deprecato** | Il vecchio modello sovrapponeva impropriamente i bordi di più mappe; [correzione](ACTIVE_MAP_BORDER_CORRECTION.md) |
+| Bordi solo della mappa attiva + connessioni dirette | **Implementati, compilati, validati in un replay BPEI** | Test sintetici PASS; Albanova 7.100 frame, centro identico 38.400/38.400; [report](ACTIVE_MAP_BORDER_CORRECTION.md) |
 | Bordi ROM in-game a 960×640 | **Verificati ad Albanova** | 7.100 frame, 38.400/38.400 centro identico, 576.000/576.000 periferia coerente con renderer statico |
 | Sweep 4× di 518 mappe + 16 zone | **Completato e verificato su ROM cifrata** | 315.712 centri geometrici; 41.818 border ROM recuperati; 89.462 lacune residue conservative, [rapporto](HOENN_COMPLETE_4X_POST_BORDER_SWEEP.md). Raggiungibilità da verificare |
 | Supporto 960×640 generale su tutte le mappe durante il gioco | **NON completato** | Identificazione mappa disponibile; camera/effetti/sprite dinamici e transizioni su tutte le mappe da validare |
