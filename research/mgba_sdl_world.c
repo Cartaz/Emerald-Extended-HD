@@ -1,0 +1,216 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Experimental general-purpose 960x640 BPEI viewport, backed by live mGBA.
+ * No ROM, save, sprites or game artwork is part of this source.
+ *
+ * Unlike the introductory prototype, this program uses the active MapHeader
+ * plus the ROM's actual connection graph to compose any detectable scene.
+ * Natural/outdoor map types are rendered from ROM; artificial INDOOR/SECRET_BASE
+ * keeps the central mGBA viewport on black until border reproduction is verified.
+ *
+ * Static ROM imagery only outside original GBA viewport; no extra NPC sprites,
+ * weather, camera scripts, animated tiles or native audio. Experimental.
+ */
+#define SMERALDO_NO_HEADLESS_MAIN 1
+#include "mgba_live_extended.c" /* registration, original framebuffer helpers */
+#include "active_map_probe.h"
+#include "emerald_world.h"
+#include <SDL.h>
+
+static unsigned key_mask(int key) {
+ switch(key){
+  case SDLK_z:return 1;
+  case SDLK_x:return 2;
+  case SDLK_BACKSPACE:return 4;
+  case SDLK_RETURN:return 8;
+  case SDLK_RIGHT:return 16;
+  case SDLK_LEFT:return 32;
+  case SDLK_UP:return 64;
+  case SDLK_DOWN:return 128;
+  default:return 0;
+ }
+}
+static int drawable_type(unsigned type) {
+ /* Town, city, route, underground, underwater and ocean routes. Original
+  * ROM terrain only; no artificial extension outside map geometry. */
+ return type>=1 && type<=6;
+}
+int main(int argc,char**argv){
+ const char *rom_path=NULL,*script=NULL,*snapshot=NULL;
+ unsigned max_frames=0,snapshot_frame=0;
+ for(int i=1;i<argc;i++){
+  if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
+  else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
+  else if(!strcmp(argv[i],"--script")&&i+1<argc)script=argv[++i];
+  else if(!strcmp(argv[i],"--snapshot")&&i+1<argc)snapshot=argv[++i];
+  else if(!strcmp(argv[i],"--snapshot-frame")&&i+1<argc)snapshot_frame=(unsigned)strtoul(argv[++i],NULL,10);
+  else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N]\n");return 2;}
+ }
+ struct Event*events=calloc(8192,sizeof(*events));
+ size_t event_count=0,event_cursor=0;
+ if(script){
+  FILE*f=fopen(script,"r");if(!f){perror("replay file");return 2;}
+  while(event_count<8192&&fscanf(f,"%u %u",&events[event_count].frame,
+                                 &events[event_count].mask)==2)event_count++;
+  fclose(f);qsort(events,event_count,sizeof(*events),cmp_event);
+ }
+ uint8_t*rom=malloc(ROM_SIZE),*frame=malloc(EW*EH*4),
+         *background=malloc(EW*EH*4),*scratch=malloc(EW*EH*4);
+ color_t*live=calloc(W*H,sizeof(*live));
+ EmeraldWorld*world=malloc(sizeof(*world));
+ if(!rom||!frame||!background||!scratch||!live||!world){
+  fputs("Out of memory\n",stderr);return 3;
+ }
+ FILE*input=rom_path?fopen(rom_path,"rb"):stdin;
+ if(!input){fputs("Cannot open private ROM\n",stderr);return 3;}
+ int ok=fread(rom,1,ROM_SIZE,input)==ROM_SIZE && fgetc(input)==EOF;
+ if(rom_path)fclose(input);
+ if(!ok || memcmp(rom+0xac,"BPEI",4)){
+  fputs("Expected a 16MiB Italian BPEI ROM\n",stderr);return 3;
+ }
+ int world_status=emerald_world_init(rom,ROM_SIZE,world);
+ if(world_status){
+  fprintf(stderr,"ROM world index rejected (%d)\n",world_status);return 3;
+ }
+ struct mCore*core=mCoreCreate(mPLATFORM_GBA);
+ if(!core||!core->init(core))return 3;
+ mCoreInitConfig(core,"smeraldo-hd-world");mCoreLoadConfig(core);
+ core->setVideoBuffer(core,live,W);
+ struct VFile*vf=VFileFromConstMemory(rom,ROM_SIZE);
+ if(!vf||!core->loadROM(core,vf)){fputs("mGBA ROM load error\n",stderr);return 3;}
+ core->reset(core);
+ SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,"0");
+ if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)!=0){
+  fprintf(stderr,"SDL init failed: %s\n",SDL_GetError());return 3;
+ }
+ SDL_Window*win=SDL_CreateWindow("Smeraldo HD experimental - connected world",
+                  SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,EW,EH,
+                  SDL_WINDOW_RESIZABLE|SDL_WINDOW_ALLOW_HIGHDPI);
+ if(!win)return 3;
+ SDL_Renderer*rend=SDL_CreateRenderer(win,-1,SDL_RENDERER_ACCELERATED);
+ if(!rend)rend=SDL_CreateRenderer(win,-1,SDL_RENDERER_SOFTWARE);
+ if(!rend)return 3;
+ SDL_RenderSetLogicalSize(rend,EW,EH);
+ SDL_RenderSetIntegerScale(rend,SDL_TRUE);
+ SDL_Texture*tex=SDL_CreateTexture(rend,SDL_PIXELFORMAT_RGBA32,
+                                  SDL_TEXTUREACCESS_STREAMING,EW,EH);
+ if(!tex)return 3;
+ int throttle=strcmp(SDL_GetCurrentVideoDriver(),"dummy")!=0;
+ uint8_t*ref=NULL;
+ unsigned rw=0,rh=0;
+ int map_index=-1,registered=0,origin_x=0,origin_y=0,score=0;
+ int cache_x=INT_MIN,cache_y=INT_MIN,cache_map=-1,render_extended=1;
+ int running=1,fullscreen=0;
+ unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
+ while(running&&(!max_frames||frame_no<max_frames)){
+  SDL_Event e;
+  while(SDL_PollEvent(&e)){
+   if(e.type==SDL_QUIT){running=0;break;}
+   if(e.type==SDL_KEYDOWN&&!e.key.repeat){
+    if(e.key.keysym.sym==SDLK_ESCAPE){running=0;break;}
+    if(e.key.keysym.sym==SDLK_F1){render_extended=!render_extended;continue;}
+    if(e.key.keysym.sym==SDLK_F11){
+     fullscreen=!fullscreen;
+     SDL_SetWindowFullscreen(win,fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0);
+     continue;
+    }
+    held|=key_mask(e.key.keysym.sym);
+   }
+   if(e.type==SDL_KEYUP)held&=~key_mask(e.key.keysym.sym);
+  }
+  if(!running)break;
+  frame_no++;
+  while(event_cursor<event_count&&events[event_cursor].frame<=frame_no){
+   script_keys=events[event_cursor].mask;event_cursor++;
+  }
+  core->setKeys(core,held|script_keys);
+  core->runFrame(core);
+  /* Read-only active MapHeader detection every 30 frames and on snapshots.
+   * A warp invalidates all cached artwork even if a transition fades out. */
+  if(frame_no%30==0 || (snapshot_frame&&snapshot_frame==frame_no)){
+   struct SmeraldoMapIdentity id={0};
+   if(sm_detect_map(core,rom,ROM_SIZE,&id)){
+    int next_index=emerald_world_lookup(world,id.group,id.number);
+    if(next_index>=0 && next_index!=map_index){
+     map_index=next_index;registered=0;
+     cache_map=-1;cache_x=INT_MIN;cache_y=INT_MIN;
+     transitions++;
+     const EmeraldWorldMap*m=&world->maps[map_index];
+     fprintf(stderr,"world-map-change:%u:%u frame=%u type=%u\n",
+             m->group,m->number,frame_no,m->map_type);
+     /* Only build a reference for scenes where it is meaningful to extend
+      * ROM terrain. Black indoor space is an intentional original border. */
+     if(drawable_type(m->map_type)){
+      rw=(unsigned)m->width*16;rh=(unsigned)m->height*16;
+      if(rw && rh && (size_t)rw*rh<=SIZE_MAX/4){
+       uint8_t*new_ref=realloc(ref,(size_t)rw*rh*4);
+       if(!new_ref){fputs("Reference allocation failed\n",stderr);break;}
+       ref=new_ref;
+       if(emerald_map_render(rom,ROM_SIZE,m->layout,(int)rw/2,(int)rh/2,
+                             ref,(size_t)rw*4,rw,rh)){
+        fprintf(stderr,"ROM reference unavailable: %u:%u\n",m->group,m->number);
+        rw=rh=0;
+       }
+      }
+     } else {rw=rh=0;}
+    }
+   }
+  }
+  if(map_index>=0&&rw&&rh && (registered||frame_no%6==0||
+                               (snapshot_frame&&snapshot_frame==frame_no))){
+   int found=locate(ref,(int)rw,(int)rh,(const uint8_t*)live,
+                    &origin_x,&origin_y,&score,registered);
+   if(!found&&registered)
+    found=locate(ref,(int)rw,(int)rh,(const uint8_t*)live,
+                 &origin_x,&origin_y,&score,0);
+   if(found){
+    registered=1;matched++;
+   }else registered=0;
+  }
+  int use_world=render_extended&&registered&&map_index>=0&&rw&&rh;
+  if(use_world){
+   int cx=origin_x+W/2,cy=origin_y+H/2;
+   if(cx!=cache_x||cy!=cache_y||map_index!=cache_map){
+    const EmeraldWorldMap*m=&world->maps[map_index];
+    EmeraldPlacement placements[EM_WORLD_PLACEMENTS];
+    unsigned conflicts=0;
+    int count=emerald_world_plan(rom,ROM_SIZE,world,m->group,m->number,cx,cy,
+                                EW,EH,placements,EM_WORLD_PLACEMENTS,&conflicts);
+    if(count<=0 || emerald_world_draw(rom,ROM_SIZE,world,placements,(unsigned)count,
+                                      cx,cy,EW,EH,background,scratch)){
+     fprintf(stderr,"world-layout-render-failed: frame=%u\n",frame_no);
+     registered=0;use_world=0;
+    }else{
+     cache_x=cx;cache_y=cy;cache_map=map_index;
+     if(conflicts&&frame_no%120==0)
+      fprintf(stderr,"world-cycle-conflicts:%u\n",conflicts);
+    }
+   }
+  }
+  if(use_world)memcpy(frame,background,EW*EH*4);
+  else{
+   memset(frame,0,EW*EH*4);
+   for(size_t i=0;i<(size_t)EW*EH;i++)frame[4*i+3]=255;
+  }
+  for(unsigned y=0;y<H;y++)for(unsigned x=0;x<W;x++){
+   const uint8_t*src=(const uint8_t*)&live[y*W+x];
+   uint8_t*dst=frame+(((size_t)(y+(EH-H)/2)*EW)+(x+(EW-W)/2))*4;
+   memcpy(dst,src,3);dst[3]=255;
+  }
+  SDL_UpdateTexture(tex,NULL,frame,EW*4);
+  SDL_RenderClear(rend);SDL_RenderCopy(rend,tex,NULL,NULL);
+  SDL_RenderPresent(rend);
+  if(snapshot&&frame_no==snapshot_frame){
+   if(saved_frame(snapshot,frame_no,frame))fputs("Snapshot error\n",stderr);
+   fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d\n",
+           frame_no,map_index,use_world,registered);
+  }
+  if(throttle)SDL_Delay(16);
+ }
+ fprintf(stderr,"world-runtime-finished frames=%u active_map_index=%d matched=%u transitions=%u\n",
+         frame_no,map_index,matched,transitions);
+ SDL_DestroyTexture(tex);SDL_DestroyRenderer(rend);SDL_DestroyWindow(win);SDL_Quit();
+ mCoreConfigDeinit(&core->config);core->deinit(core);
+ memset(rom,0,ROM_SIZE);free(rom);
+ free(frame);free(background);free(scratch);free(live);free(ref);free(world);free(events);
+ return 0;
+}
