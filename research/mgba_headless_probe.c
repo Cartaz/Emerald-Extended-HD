@@ -82,25 +82,36 @@ int main(void) {
         fputs("GBA core reported incorrect game code\n", stderr);
         goto end;
     }
-    printf("{\"platform\":\"GBA\",\"game_code\":\"BPEI\",\"resolution\":[240,160],"
-           "\"frame_samples\":[");
+    char report[2048];
+    size_t report_pos = 0;
+    int written = snprintf(report, sizeof report,
+        "{\"platform\":\"GBA\",\"game_code\":\"BPEI\",\"resolution\":[240,160],\"frame_samples\":[");
+    if (written < 0 || (size_t)written >= sizeof report) goto end;
+    report_pos = (size_t)written;
     const unsigned samples[] = {1, 60, 180, 420};
     size_t next = 0;
     PHASE("frames-start");
     for (unsigned i = 1; i <= FRAMES; ++i) {
         core->runFrame(core);
         if (next < sizeof samples / sizeof *samples && samples[next] == i) {
-            if (next) putchar(',');
-            printf("{\"requested_frame\":%u,\"emulator_frame_counter\":%u,"
-                   "\"rgba_frame_fnv64\":\"%016" PRIx64 "\"}",
-                   i, core->frameCounter(core),
-                   fnv64(pixels, (size_t)WIDTH * HEIGHT * sizeof *pixels));
+            written = snprintf(report + report_pos, sizeof report - report_pos,
+                "%s{\"requested_frame\":%u,\"emulator_frame_counter\":%u,"
+                "\"native_frame_fnv64\":\"%016" PRIx64 "\"}",
+                next ? "," : "", i, core->frameCounter(core),
+                fnv64(pixels, (size_t)WIDTH * HEIGHT * sizeof *pixels));
+            if (written < 0 || (size_t)written >= sizeof report - report_pos) goto end;
+            report_pos += (size_t)written;
             ++next;
         }
     }
     PHASE("frames-complete");
-    puts("],\"rom_written_to_disk\":false,\"pixel_dumped\":false,"
-         "\"note\":\"Headless mGBA boot only; no overworld camera position yet\"}");
+    written = snprintf(report + report_pos, sizeof report - report_pos,
+        "],\"rom_written_to_disk\":false,\"pixel_dumped\":false,"
+        "\"note\":\"Headless mGBA boot only; no overworld camera position yet\"}");
+    if (written < 0 || (size_t)written >= sizeof report - report_pos) goto end;
+    /* A single, tagged line survives arbitrary mGBA stdout logging. */
+    fprintf(stderr, "probe-result:%s\n", report);
+    fflush(stderr);
     rc = 0;
 end:
     /* The core owns its VFile after a successful loadROM. */
