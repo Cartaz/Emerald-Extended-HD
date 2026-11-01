@@ -30,3 +30,8 @@ __pycache__/
 .env
 .cache/
 .DS_Store
+
+# Private Actions secrets and cryptographic keys
+EMERALD_ROM_AES256_KEY_B64.txt
+*.key
+*.secret
