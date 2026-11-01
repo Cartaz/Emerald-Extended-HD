@@ -1,0 +1,519 @@
+group,number,category,group_name,width_metatiles,height_metatiles,width_px,height_px,layout_offset,object_event_templates,warp_events,connections,dive_emerge_connections
+0,0,Esterni di Hoenn,Esterni citta e percorsi,30,30,480,480,0x3DD268,9,6,2,0
+0,1,Esterni di Hoenn,Esterni citta e percorsi,40,60,640,960,0x3DE548,35,11,3,0
+0,2,Esterni di Hoenn,Esterni citta e percorsi,40,20,640,320,0x3DEBA8,11,7,4,0
+0,3,Esterni di Hoenn,Esterni citta e percorsi,40,60,640,960,0x3DFE88,16,12,3,0
+0,4,Esterni di Hoenn,Esterni citta e percorsi,40,20,640,320,0x3E04E8,7,9,2,0
+0,5,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x3E1E08,22,14,2,0
+0,6,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x3E3728,17,10,3,0
+0,7,Esterni di Hoenn,Esterni citta e percorsi,60,60,960,960,0x3E5368,18,13,0,0
+0,8,Esterni di Hoenn,Esterni citta e percorsi,40,80,640,1280,0x3E6C88,0,4,1,0
+0,9,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E6FC8,8,3,1,0
+0,10,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E7308,4,4,3,0
+0,11,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E7648,5,5,2,0
+0,12,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E7988,9,6,1,0
+0,13,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E7CC8,4,5,2,0
+0,14,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E8008,4,7,2,0
+0,15,Esterni di Hoenn,Esterni citta e percorsi,20,40,320,640,0x3E8668,3,6,2,0
+0,16,Esterni di Hoenn,Esterni citta e percorsi,20,20,320,320,0x3E89A8,6,0,2,0
+0,17,Esterni di Hoenn,Esterni citta e percorsi,50,20,800,320,0x3E9198,9,0,2,0
+0,18,Esterni di Hoenn,Esterni citta e percorsi,80,22,1280,352,0x3E9F78,20,1,2,0
+0,19,Esterni di Hoenn,Esterni citta e percorsi,40,80,640,1280,0x3EB898,34,8,3,0
+0,20,Esterni di Hoenn,Esterni citta e percorsi,40,80,640,1280,0x3ED1B8,8,1,3,1
+0,21,Esterni di Hoenn,Esterni citta e percorsi,80,20,1280,320,0x3EDE58,5,1,2,0
+0,22,Esterni di Hoenn,Esterni citta e percorsi,60,20,960,320,0x3EE7D8,7,0,2,0
+0,23,Esterni di Hoenn,Esterni citta e percorsi,60,20,960,320,0x3EF158,7,1,2,0
+0,24,Esterni di Hoenn,Esterni citta e percorsi,40,63,640,1008,0x3F0528,24,1,2,0
+0,25,Esterni di Hoenn,Esterni citta e percorsi,40,100,640,1600,0x3F2488,36,6,3,0
+0,26,Esterni di Hoenn,Esterni citta e percorsi,40,140,640,2240,0x3F5068,46,5,3,0
+0,27,Esterni di Hoenn,Esterni citta e percorsi,40,60,640,960,0x3F6348,14,6,3,0
+0,28,Esterni di Hoenn,Esterni citta e percorsi,100,20,1600,320,0x3F7308,16,3,3,0
+0,29,Esterni di Hoenn,Esterni citta e percorsi,40,80,640,1280,0x3F8C28,27,5,2,0
+0,30,Esterni di Hoenn,Esterni citta e percorsi,40,80,640,1280,0x3FA548,23,3,2,0
+0,31,Esterni di Hoenn,Esterni citta e percorsi,100,20,1600,320,0x3FB508,28,5,2,0
+0,32,Esterni di Hoenn,Esterni citta e percorsi,60,20,960,320,0x3FBE88,24,1,2,0
+0,33,Esterni di Hoenn,Esterni citta e percorsi,80,20,1280,320,0x3FCB28,21,2,3,0
+0,34,Esterni di Hoenn,Esterni citta e percorsi,40,140,640,2240,0x3FF708,43,2,2,0
+0,35,Esterni di Hoenn,Esterni citta e percorsi,40,100,640,1600,0x401668,44,2,2,0
+0,36,Esterni di Hoenn,Esterni citta e percorsi,80,20,1280,320,0x402308,29,1,3,0
+0,37,Esterni di Hoenn,Esterni citta e percorsi,40,40,640,640,0x402FA8,0,1,2,0
+0,38,Esterni di Hoenn,Esterni citta e percorsi,140,20,2240,320,0x4045A8,43,1,2,0
+0,39,Esterni di Hoenn,Esterni citta e percorsi,80,80,1280,1280,0x4077C8,12,1,5,1
+0,40,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x4090E8,10,1,3,1
+0,41,Esterni di Hoenn,Esterni citta e percorsi,80,80,1280,1280,0x40C308,9,0,3,1
+0,42,Esterni di Hoenn,Esterni citta e percorsi,80,80,1280,1280,0x40F528,11,0,4,1
+0,43,Esterni di Hoenn,Esterni citta e percorsi,120,40,1920,640,0x411AC8,10,0,4,1
+0,44,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x4133E8,5,0,3,1
+0,45,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x447B8C,4,0,2,0
+0,46,Esterni di Hoenn,Esterni citta e percorsi,60,40,960,640,0x415FE8,8,1,2,0
+0,47,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x417908,10,0,2,0
+0,48,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x419228,10,0,2,0
+0,49,Esterni di Hoenn,Esterni citta e percorsi,80,40,1280,640,0x41AB48,11,0,2,0
+0,50,Aree subacquee,Esterni citta e percorsi,80,80,1280,1280,0x44D924,0,0,2,1
+0,51,Aree subacquee,Esterni citta e percorsi,80,80,1280,1280,0x41DD68,0,1,3,1
+0,52,Aree subacquee,Esterni citta e percorsi,80,80,1280,1280,0x420F88,0,2,3,1
+0,53,Aree subacquee,Esterni citta e percorsi,120,40,1920,640,0x423528,0,1,2,1
+0,54,Aree subacquee,Esterni citta e percorsi,80,40,1280,640,0x478A5C,0,2,1,1
+0,55,Aree subacquee,Esterni citta e percorsi,40,80,640,1280,0x47581C,0,2,1,1
+0,56,Aree subacquee,Esterni citta e percorsi,80,40,1280,640,0x47713C,0,2,1,1
+1,0,Interni e locali,Interni Albanova,11,9,176,144,0x423610,7,3,0,0
+1,1,Interni e locali,Interni Albanova,9,8,144,128,0x4236C0,16,1,0,0
+1,2,Interni e locali,Interni Albanova,11,9,176,144,0x4237A8,7,3,0,0
+1,3,Interni e locali,Interni Albanova,9,8,144,128,0x423858,16,1,0,0
+1,4,Interni e locali,Interni Albanova,13,13,208,208,0x4239CC,6,2,0,0
+2,0,Interni e locali,Interni Solarosa,10,9,160,144,0x423AA0,1,2,0,0
+2,1,Interni e locali,Interni Solarosa,11,8,176,128,0x423B70,2,2,0,0
+2,2,Interni e locali,Interni Solarosa,14,9,224,144,0x423C8C,4,3,0,0
+2,3,Interni e locali,Interni Solarosa,14,10,224,160,0x423DC4,4,3,0,0
+2,4,Interni e locali,Interni Solarosa,11,8,176,128,0x423E94,3,2,0,0
+3,0,Interni e locali,Interni Bluruvia,10,8,160,128,0x423F54,3,2,0,0
+3,1,Interni e locali,Interni Bluruvia,14,9,224,144,0x423C8C,3,3,0,0
+3,2,Interni e locali,Interni Bluruvia,14,10,224,160,0x423DC4,4,3,0,0
+3,3,Interni e locali,Interni Bluruvia,18,28,288,448,0x424364,8,2,0,0
+3,4,Interni e locali,Interni Bluruvia,17,9,272,144,0x4244B8,9,2,0,0
+3,5,Interni e locali,Interni Bluruvia,10,9,160,144,0x42458C,2,2,0,0
+4,0,Interni e locali,Interni Cuordilava,11,8,176,128,0x42465C,3,2,0,0
+4,1,Interni e locali,Interni Cuordilava,17,19,272,304,0x424904,6,26,0,0
+4,2,Interni e locali,Interni Cuordilava,17,19,272,304,0x424BAC,4,24,0,0
+4,3,Interni e locali,Interni Cuordilava,10,8,160,128,0x423F54,3,2,0,0
+4,4,Interni e locali,Interni Cuordilava,11,8,176,128,0x423E94,3,2,0,0
+4,5,Interni e locali,Interni Cuordilava,14,9,224,144,0x424CC8,4,4,0,0
+4,6,Interni e locali,Interni Cuordilava,14,10,224,160,0x423DC4,4,3,0,0
+5,0,Interni e locali,Interni Brunifoglia,11,8,176,128,0x423E94,5,2,0,0
+5,1,Interni e locali,Interni Brunifoglia,13,10,208,160,0x468D48,5,2,0,0
+5,2,Interni e locali,Interni Brunifoglia,5,8,80,128,0x468DB8,1,0,0,0
+5,3,Interni e locali,Interni Brunifoglia,10,9,160,144,0x468E8C,3,0,0,0
+5,4,Interni e locali,Interni Brunifoglia,14,9,224,144,0x423C8C,4,3,0,0
+5,5,Interni e locali,Interni Brunifoglia,14,10,224,160,0x423DC4,4,3,0,0
+5,6,Interni e locali,Interni Brunifoglia,10,9,160,144,0x423AA0,2,2,0,0
+5,7,Interni e locali,Interni Brunifoglia,11,8,176,128,0x423B70,1,2,0,0
+6,0,Interni e locali,Interni Mentania,13,10,208,160,0x468D48,6,2,0,0
+6,1,Interni e locali,Interni Mentania,5,8,80,128,0x468DB8,1,0,0,0
+6,2,Interni e locali,Interni Mentania,13,9,208,144,0x468F98,3,0,0,0
+6,3,Interni e locali,Interni Mentania,11,8,176,128,0x423E94,4,2,0,0
+6,4,Interni e locali,Interni Mentania,14,9,224,144,0x423C8C,4,3,0,0
+6,5,Interni e locali,Interni Mentania,14,10,224,160,0x423DC4,4,3,0,0
+6,6,Interni e locali,Interni Mentania,17,8,272,128,0x4252C4,5,2,0,0
+6,7,Interni e locali,Interni Mentania,11,8,176,128,0x423B70,2,2,0,0
+6,8,Interni e locali,Interni Mentania,10,9,160,144,0x423AA0,2,2,0,0
+7,0,Interni e locali,Interni Orocea,14,9,224,144,0x423C8C,5,3,0,0
+7,1,Interni e locali,Interni Orocea,14,10,224,160,0x423DC4,4,3,0,0
+7,2,Interni e locali,Interni Orocea,10,9,160,144,0x425398,2,2,0,0
+7,3,Interni e locali,Interni Orocea,10,9,160,144,0x42546C,3,2,0,0
+7,4,Interni e locali,Interni Orocea,10,9,160,144,0x425398,2,2,0,0
+7,5,Interni e locali,Interni Orocea,10,9,160,144,0x42546C,3,2,0,0
+7,6,Interni e locali,Interni Orocea,10,9,160,144,0x425398,2,2,0,0
+8,0,Interni e locali,Interni Petalburgo,11,8,176,128,0x423B70,2,2,0,0
+8,1,Interni e locali,Interni Petalburgo,9,112,144,1792,0x425C6C,11,38,0,0
+8,2,Interni e locali,Interni Petalburgo,10,9,160,144,0x423AA0,2,2,0,0
+8,3,Interni e locali,Interni Petalburgo,10,8,160,128,0x425D2C,2,2,0,0
+8,4,Interni e locali,Interni Petalburgo,14,9,224,144,0x423C8C,5,3,0,0
+8,5,Interni e locali,Interni Petalburgo,14,10,224,160,0x423DC4,4,3,0,0
+8,6,Interni e locali,Interni Petalburgo,11,8,176,128,0x423E94,4,2,0,0
+9,0,Interni e locali,Interni Porto Selcepoli,21,15,336,240,0x425FC4,4,3,0,0
+9,1,Interni e locali,Interni Porto Selcepoli,17,15,272,240,0x4261E4,3,1,0,0
+9,2,Interni e locali,Interni Porto Selcepoli,13,10,208,160,0x468D48,5,2,0,0
+9,3,Interni e locali,Interni Porto Selcepoli,5,8,80,128,0x468DB8,1,0,0,0
+9,4,Interni e locali,Interni Porto Selcepoli,10,9,160,144,0x468E8C,3,0,0,0
+9,5,Interni e locali,Interni Porto Selcepoli,10,8,160,128,0x425D2C,1,2,0,0
+9,6,Interni e locali,Interni Porto Selcepoli,14,11,224,176,0x426380,9,2,0,0
+9,7,Interni e locali,Interni Porto Selcepoli,20,9,320,144,0x426508,14,3,0,0
+9,8,Interni e locali,Interni Porto Selcepoli,20,9,320,144,0x426690,7,1,0,0
+9,9,Interni e locali,Interni Porto Selcepoli,24,15,384,240,0x426980,8,4,0,0
+9,10,Interni e locali,Interni Porto Selcepoli,11,8,176,128,0x423B70,2,2,0,0
+9,11,Interni e locali,Interni Porto Selcepoli,14,9,224,144,0x423C8C,3,3,0,0
+9,12,Interni e locali,Interni Porto Selcepoli,14,10,224,160,0x423DC4,4,3,0,0
+9,13,Interni e locali,Interni Porto Selcepoli,11,8,176,128,0x423E94,3,2,0,0
+10,0,Interni e locali,Interni Ciclamipoli,10,21,160,336,0x426B44,7,2,0,0
+10,1,Interni e locali,Interni Ciclamipoli,12,9,192,144,0x426C3C,2,2,0,0
+10,2,Interni e locali,Interni Ciclamipoli,11,8,176,128,0x423B70,1,2,0,0
+10,3,Interni e locali,Interni Ciclamipoli,22,11,352,176,0x426E40,12,2,0,0
+10,4,Interni e locali,Interni Ciclamipoli,10,9,160,144,0x423AA0,1,2,0,0
+10,5,Interni e locali,Interni Ciclamipoli,14,9,224,144,0x423C8C,5,3,0,0
+10,6,Interni e locali,Interni Ciclamipoli,14,10,224,160,0x423DC4,5,3,0,0
+10,7,Interni e locali,Interni Ciclamipoli,11,8,176,128,0x423E94,3,2,0,0
+11,0,Interni e locali,Interni Ferrugipoli,19,9,304,144,0x426FB8,3,3,0,0
+11,1,Interni e locali,Interni Ferrugipoli,19,9,304,144,0x427130,6,2,0,0
+11,2,Interni e locali,Interni Ferrugipoli,19,9,304,144,0x44A0C0,3,1,0,0
+11,3,Interni e locali,Interni Ferrugipoli,11,20,176,320,0x427308,5,2,0,0
+11,4,Interni e locali,Interni Ferrugipoli,12,11,192,176,0x427430,7,2,0,0
+11,5,Interni e locali,Interni Ferrugipoli,14,9,224,144,0x423C8C,4,3,0,0
+11,6,Interni e locali,Interni Ferrugipoli,14,10,224,160,0x423DC4,4,3,0,0
+11,7,Interni e locali,Interni Ferrugipoli,11,8,176,128,0x423E94,4,2,0,0
+11,8,Interni e locali,Interni Ferrugipoli,14,8,224,128,0x4571D8,2,3,0,0
+11,9,Interni e locali,Interni Ferrugipoli,14,8,224,128,0x4572D8,8,1,0,0
+11,10,Interni e locali,Interni Ferrugipoli,13,8,208,128,0x427618,2,2,0,0
+11,11,Interni e locali,Interni Ferrugipoli,11,9,176,144,0x427700,2,2,0,0
+11,12,Interni e locali,Interni Ferrugipoli,12,9,192,144,0x427528,2,2,0,0
+11,13,Interni e locali,Interni Ferrugipoli,14,9,224,144,0x453900,2,3,0,0
+11,14,Interni e locali,Interni Ferrugipoli,14,9,224,144,0x453A1C,2,2,0,0
+11,15,Interni e locali,Interni Ferrugipoli,14,9,224,144,0x453B38,2,1,0,0
+11,16,Interni e locali,Interni Ferrugipoli,12,9,192,144,0x427528,3,2,0,0
+12,0,Interni e locali,Interni Forestopoli,8,6,128,96,0x427780,3,2,0,0
+12,1,Interni e locali,Interni Forestopoli,20,25,320,400,0x427B88,8,2,0,0
+12,2,Interni e locali,Interni Forestopoli,14,9,224,144,0x423C8C,4,3,0,0
+12,3,Interni e locali,Interni Forestopoli,14,10,224,160,0x423DC4,4,3,0,0
+12,4,Interni e locali,Interni Forestopoli,11,8,176,128,0x423E94,4,2,0,0
+12,5,Interni e locali,Interni Forestopoli,8,6,128,96,0x427C08,2,2,0,0
+12,6,Interni e locali,Interni Forestopoli,8,6,128,96,0x427780,2,2,0,0
+12,7,Interni e locali,Interni Forestopoli,8,6,128,96,0x427C08,3,2,0,0
+12,8,Interni e locali,Interni Forestopoli,8,6,128,96,0x427780,3,2,0,0
+12,9,Interni e locali,Interni Forestopoli,8,6,128,96,0x445988,4,2,0,0
+13,0,Interni e locali,Interni Porto Alghepoli,12,9,192,144,0x453EE0,1,3,0,0
+13,1,Interni e locali,Interni Porto Alghepoli,12,9,192,144,0x453FD8,7,1,0,0
+13,2,Interni e locali,Interni Porto Alghepoli,21,14,336,224,0x427F6C,10,3,0,0
+13,3,Interni e locali,Interni Porto Alghepoli,22,13,352,208,0x4281C8,4,1,0,0
+13,4,Interni e locali,Interni Porto Alghepoli,31,12,496,192,0x4284D0,25,4,0,0
+13,5,Interni e locali,Interni Porto Alghepoli,51,33,816,528,0x429218,32,4,0,0
+13,6,Interni e locali,Interni Porto Alghepoli,14,9,224,144,0x423C8C,5,3,0,0
+13,7,Interni e locali,Interni Porto Alghepoli,14,10,224,160,0x423DC4,4,3,0,0
+13,8,Interni e locali,Interni Porto Alghepoli,11,8,176,128,0x423E94,0,2,0,0
+13,9,Interni e locali,Interni Porto Alghepoli,12,14,192,224,0x429388,9,2,0,0
+13,10,Interni e locali,Interni Porto Alghepoli,24,15,384,240,0x426980,5,2,0,0
+13,11,Interni e locali,Interni Porto Alghepoli,11,8,176,128,0x423B70,1,2,0,0
+13,12,Interni e locali,Interni Porto Alghepoli,10,9,160,144,0x423AA0,2,2,0,0
+13,13,Interni e locali,Interni Porto Alghepoli,8,8,128,128,0x425170,1,2,0,0
+13,14,Interni e locali,Interni Porto Alghepoli,11,8,176,128,0x423B70,6,2,0,0
+13,15,Interni e locali,Interni Porto Alghepoli,10,9,160,144,0x423AA0,2,2,0,0
+13,16,Interni e locali,Interni Porto Alghepoli,18,8,288,128,0x445B9C,6,4,0,0
+13,17,Interni e locali,Interni Porto Alghepoli,18,8,288,128,0x445CDC,5,3,0,0
+13,18,Interni e locali,Interni Porto Alghepoli,18,8,288,128,0x445E1C,5,3,0,0
+13,19,Interni e locali,Interni Porto Alghepoli,18,8,288,128,0x445F5C,5,3,0,0
+13,20,Interni e locali,Interni Porto Alghepoli,18,8,288,128,0x44609C,7,3,0,0
+13,21,Interni e locali,Interni Porto Alghepoli,18,12,288,192,0x44626C,4,1,0,0
+13,22,Interni e locali,Interni Porto Alghepoli,5,6,80,96,0x44A704,1,2,0,0
+14,0,Interni e locali,Interni Verdeazzupoli,26,36,416,576,0x429AF8,36,14,0,0
+14,1,Interni e locali,Interni Verdeazzupoli,11,8,176,128,0x423B70,2,2,0,0
+14,2,Interni e locali,Interni Verdeazzupoli,10,9,160,144,0x423AA0,3,2,0,0
+14,3,Interni e locali,Interni Verdeazzupoli,14,9,224,144,0x423C8C,3,3,0,0
+14,4,Interni e locali,Interni Verdeazzupoli,14,10,224,160,0x423DC4,5,3,0,0
+14,5,Interni e locali,Interni Verdeazzupoli,11,8,176,128,0x423E94,4,2,0,0
+14,6,Interni e locali,Interni Verdeazzupoli,11,8,176,128,0x423B70,1,2,0,0
+14,7,Interni e locali,Interni Verdeazzupoli,11,8,176,128,0x45BAC8,3,2,0,0
+14,8,Interni e locali,Interni Verdeazzupoli,10,8,160,128,0x425D2C,3,2,0,0
+14,9,Interni e locali,Interni Verdeazzupoli,16,10,256,160,0x44DA84,11,3,0,0
+14,10,Interni e locali,Interni Verdeazzupoli,16,10,256,160,0x44DBE4,9,1,0,0
+14,11,Interni e locali,Interni Verdeazzupoli,12,10,192,160,0x45637C,2,3,0,0
+14,12,Interni e locali,Interni Verdeazzupoli,12,9,192,144,0x456474,1,1,0,0
+15,0,Interni e locali,Interni Ceneride,17,26,272,416,0x429E8C,2,3,0,0
+15,1,Interni e locali,Interni Ceneride,17,26,272,416,0x42A220,10,1,0,0
+15,2,Interni e locali,Interni Ceneride,14,9,224,144,0x423C8C,4,3,0,0
+15,3,Interni e locali,Interni Ceneride,14,10,224,160,0x423DC4,4,3,0,0
+15,4,Interni e locali,Interni Ceneride,11,8,176,128,0x423E94,3,2,0,0
+15,5,Interni e locali,Interni Ceneride,8,7,128,112,0x456504,2,2,0,0
+15,6,Interni e locali,Interni Ceneride,8,7,128,112,0x456594,1,2,0,0
+15,7,Interni e locali,Interni Ceneride,8,7,128,112,0x456624,2,2,0,0
+15,8,Interni e locali,Interni Ceneride,8,7,128,112,0x456504,3,2,0,0
+15,9,Interni e locali,Interni Ceneride,8,7,128,112,0x456594,2,2,0,0
+15,10,Interni e locali,Interni Ceneride,8,7,128,112,0x456624,1,2,0,0
+15,11,Interni e locali,Interni Ceneride,8,7,128,112,0x456504,2,2,0,0
+15,12,Interni e locali,Interni Ceneride,8,7,128,112,0x453BC8,2,2,0,0
+15,13,Interni e locali,Interni Ceneride,11,8,176,128,0x47E938,1,3,0,0
+15,14,Interni e locali,Interni Ceneride,12,9,192,144,0x47EA30,1,1,0,0
+16,0,Interni e locali,Interni Iridopoli,13,14,208,224,0x42A3AC,1,2,0,0
+16,1,Interni e locali,Interni Iridopoli,13,14,208,224,0x42A538,1,2,0,0
+16,2,Interni e locali,Interni Iridopoli,13,14,208,224,0x42A6C4,1,2,0,0
+16,3,Interni e locali,Interni Iridopoli,13,14,208,224,0x42A850,1,2,0,0
+16,4,Interni e locali,Interni Iridopoli,13,13,208,208,0x42A9C4,3,2,0,0
+16,5,Interni e locali,Interni Iridopoli,11,13,176,208,0x42AB04,0,4,0,0
+16,6,Interni e locali,Interni Iridopoli,11,13,176,208,0x42AB04,0,4,0,0
+16,7,Interni e locali,Interni Iridopoli,11,13,176,208,0x42AB04,0,4,0,0
+16,8,Interni e locali,Interni Iridopoli,11,34,176,544,0x4575E4,0,2,0,0
+16,9,Interni e locali,Interni Iridopoli,11,13,176,208,0x42AB04,0,4,0,0
+16,10,Interni e locali,Interni Iridopoli,19,12,304,192,0x44A2A8,4,5,0,0
+16,11,Interni e locali,Interni Iridopoli,15,17,240,272,0x453DE8,1,1,0,0
+16,12,Interni e locali,Interni Iridopoli,14,9,224,144,0x423C8C,4,3,0,0
+16,13,Interni e locali,Interni Iridopoli,14,10,224,160,0x423DC4,4,3,0,0
+16,14,Interni e locali,Interni Iridopoli,14,10,224,160,0x423DC4,4,3,0,0
+17,0,Interni e locali,Interni Percorso 104,12,9,192,144,0x427D00,2,2,0,0
+17,1,Interni e locali,Interni Percorso 104,15,9,240,144,0x42AC34,3,2,0,0
+18,0,Interni e locali,Interni Percorso 111,11,8,176,128,0x423B70,4,2,0,0
+18,1,Interni e locali,Interni Percorso 111,10,8,160,128,0x423F54,1,2,0,0
+19,0,Interni e locali,Interni Percorso 112,13,12,208,192,0x42AD8C,2,2,0,0
+19,1,Interni e locali,Interni Percorso 112,13,12,208,192,0x42AD8C,2,2,0,0
+20,0,Interni e locali,Interni Percorso 114,10,8,160,128,0x42AE4C,1,3,0,0
+20,1,Interni e locali,Interni Percorso 114,13,26,208,416,0x42B110,1,3,0,0
+20,2,Interni e locali,Interni Percorso 114,11,8,176,128,0x42B1E0,1,2,0,0
+21,0,Interni e locali,Interni Percorso 116,10,9,160,144,0x42B2B4,3,2,0,0
+22,0,Interni e locali,Interni Percorso 117,12,9,192,144,0x42B3AC,1,2,0,0
+23,0,Interni e locali,Interni Percorso 121,18,14,288,224,0x42B5C4,3,4,0,0
+24,0,"Dungeon, grotte e livelli",Grotte e dungeon,30,42,480,672,0x42BFBC,10,6,0,0
+24,1,"Dungeon, grotte e livelli",Grotte e dungeon,30,32,480,512,0x42C75C,3,4,0,0
+24,2,"Dungeon, grotte e livelli",Grotte e dungeon,29,38,464,608,0x42D018,0,6,0,0
+24,3,"Dungeon, grotte e livelli",Grotte e dungeon,11,18,176,288,0x42D1C4,1,1,0,0
+24,4,"Dungeon, grotte e livelli",Grotte e dungeon,36,24,576,384,0x42D8A4,10,3,0,0
+24,5,"Dungeon, grotte e livelli",Grotte e dungeon,20,10,320,160,0x42DA54,0,2,0,0
+24,6,"Dungeon, grotte e livelli",Grotte e dungeon,17,33,272,528,0x42DED8,1,3,0,0
+24,7,"Dungeon, grotte e livelli",Grotte e dungeon,42,15,672,240,0x42E3E4,2,4,0,0
+24,8,"Dungeon, grotte e livelli",Grotte e dungeon,32,26,512,416,0x42EA84,1,7,0,0
+24,9,"Dungeon, grotte e livelli",Grotte e dungeon,32,26,512,416,0x42F124,9,5,0,0
+24,10,"Dungeon, grotte e livelli",Grotte e dungeon,15,14,240,224,0x45142C,1,1,0,0
+24,11,"Dungeon, grotte e livelli",Grotte e dungeon,48,44,768,704,0x4301C4,13,6,0,0
+24,12,"Dungeon, grotte e livelli",Grotte e dungeon,40,47,640,752,0x431094,30,4,0,0
+24,13,"Dungeon, grotte e livelli",Grotte e dungeon,30,46,480,736,0x452D60,7,5,0,0
+24,14,"Dungeon, grotte e livelli",Grotte e dungeon,35,38,560,608,0x4537E4,8,2,0,0
+24,15,"Dungeon, grotte e livelli",Grotte e dungeon,22,19,352,304,0x4313F8,3,6,0,0
+24,16,"Dungeon, grotte e livelli",Grotte e dungeon,13,13,208,208,0x43156C,8,5,0,0
+24,17,"Dungeon, grotte e livelli",Grotte e dungeon,13,13,208,208,0x4316E0,4,6,0,0
+24,18,"Dungeon, grotte e livelli",Grotte e dungeon,13,13,208,208,0x431854,2,6,0,0
+24,19,"Dungeon, grotte e livelli",Grotte e dungeon,13,13,208,208,0x4319C8,2,5,0,0
+24,20,"Dungeon, grotte e livelli",Grotte e dungeon,13,13,208,208,0x431B3C,3,2,0,0
+24,21,"Dungeon, grotte e livelli",Grotte e dungeon,38,51,608,816,0x454FF0,2,3,0,0
+24,22,"Dungeon, grotte e livelli",Grotte e dungeon,50,37,800,592,0x455E84,8,3,0,0
+24,23,"Dungeon, grotte e livelli",Grotte e dungeon,28,30,448,480,0x4321EC,3,3,0,0
+24,24,"Dungeon, grotte e livelli",Grotte e dungeon,51,24,816,384,0x432B9C,9,25,0,0
+24,25,"Dungeon, grotte e livelli",Grotte e dungeon,34,24,544,384,0x43321C,6,10,0,0
+24,26,"Dungeon, grotte e livelli",Grotte e dungeon,14,9,224,144,0x433338,4,1,0,0
+24,27,"Dungeon, grotte e livelli",Grotte e dungeon,20,20,320,320,0x433678,1,2,0,0
+24,28,"Dungeon, grotte e livelli",Grotte e dungeon,20,21,320,336,0x4339E0,5,3,0,0
+24,29,"Dungeon, grotte e livelli",Grotte e dungeon,18,12,288,192,0x433BB0,8,4,0,0
+24,30,"Dungeon, grotte e livelli",Grotte e dungeon,16,17,256,272,0x433DF0,9,3,0,0
+24,31,"Dungeon, grotte e livelli",Grotte e dungeon,18,19,288,304,0x4340BC,2,4,0,0
+24,32,"Dungeon, grotte e livelli",Grotte e dungeon,20,20,320,320,0x4343FC,6,3,0,0
+24,33,"Dungeon, grotte e livelli",Grotte e dungeon,24,23,384,368,0x43486C,0,3,0,0
+24,34,"Dungeon, grotte e livelli",Grotte e dungeon,23,25,368,400,0x434D0C,0,2,0,0
+24,35,"Dungeon, grotte e livelli",Grotte e dungeon,11,14,176,224,0x434E60,12,2,0,0
+24,36,"Dungeon, grotte e livelli",Grotte e dungeon,27,46,432,736,0x435834,7,1,0,0
+24,37,"Dungeon, grotte e livelli",Grotte e dungeon,19,26,304,416,0x435C30,0,2,0,0
+24,38,"Dungeon, grotte e livelli",Grotte e dungeon,23,23,368,368,0x436074,0,2,0,0
+24,39,"Dungeon, grotte e livelli",Grotte e dungeon,23,23,368,368,0x4364B8,0,2,0,0
+24,40,"Dungeon, grotte e livelli",Grotte e dungeon,21,21,336,336,0x43684C,0,2,0,0
+24,41,"Dungeon, grotte e livelli",Grotte e dungeon,19,21,304,336,0x436B8C,0,2,0,0
+24,42,"Dungeon, grotte e livelli",Grotte e dungeon,19,19,304,304,0x436E80,1,1,0,0
+24,43,"Dungeon, grotte e livelli",Grotte e dungeon,46,45,736,720,0x437ECC,9,5,0,0
+24,44,"Dungeon, grotte e livelli",Grotte e dungeon,46,31,736,496,0x450700,21,7,0,0
+24,45,"Dungeon, grotte e livelli",Grotte e dungeon,46,31,736,496,0x451244,7,4,0,0
+24,46,"Dungeon, grotte e livelli",Grotte e dungeon,35,35,560,560,0x438880,2,4,0,0
+24,47,"Dungeon, grotte e livelli",Grotte e dungeon,46,38,736,608,0x439648,1,8,0,0
+24,48,"Dungeon, grotte e livelli",Grotte e dungeon,21,15,336,240,0x4398E0,1,2,0,0
+24,49,"Dungeon, grotte e livelli",Grotte e dungeon,31,14,496,224,0x439C64,2,4,0,0
+24,50,"Dungeon, grotte e livelli",Grotte e dungeon,35,35,560,560,0x43A618,0,0,0,0
+24,51,"Dungeon, grotte e livelli",Grotte e dungeon,46,38,736,608,0x43B3E0,0,0,0,0
+24,52,"Dungeon, grotte e livelli",Grotte e dungeon,9,9,144,144,0x43B69C,0,2,0,0
+24,53,"Dungeon, grotte e livelli",Grotte e dungeon,41,41,656,656,0x43C3E0,8,1,0,0
+24,54,"Dungeon, grotte e livelli",Grotte e dungeon,23,21,368,336,0x43C7C8,0,5,0,0
+24,55,"Dungeon, grotte e livelli",Grotte e dungeon,18,12,288,192,0x43C998,2,12,0,0
+24,56,"Dungeon, grotte e livelli",Grotte e dungeon,18,17,288,272,0x43CC1C,4,6,0,0
+24,57,"Dungeon, grotte e livelli",Grotte e dungeon,13,10,208,160,0x43CD40,2,8,0,0
+24,58,"Dungeon, grotte e livelli",Grotte e dungeon,27,8,432,128,0x43CF10,2,3,0,0
+24,59,"Dungeon, grotte e livelli",Grotte e dungeon,18,8,288,128,0x43D050,2,4,0,0
+24,60,"Dungeon, grotte e livelli",Grotte e dungeon,8,8,128,128,0x43D0F0,0,2,0,0
+24,61,"Dungeon, grotte e livelli",Grotte e dungeon,9,8,144,128,0x43D1A0,1,2,0,0
+24,62,"Dungeon, grotte e livelli",Grotte e dungeon,9,17,144,272,0x43D2F4,5,3,0,0
+24,63,"Dungeon, grotte e livelli",Grotte e dungeon,9,7,144,112,0x43D394,2,2,0,0
+24,64,"Dungeon, grotte e livelli",Grotte e dungeon,21,7,336,112,0x43D4DC,0,1,0,0
+24,65,"Dungeon, grotte e livelli",Grotte e dungeon,13,11,208,176,0x45156C,0,6,0,0
+24,66,"Dungeon, grotte e livelli",Grotte e dungeon,44,15,704,240,0x456B6C,4,9,0,0
+24,67,"Dungeon, grotte e livelli",Grotte e dungeon,17,33,272,528,0x44E968,1,3,0,0
+24,68,"Dungeon, grotte e livelli",Grotte e dungeon,17,33,272,528,0x44EDEC,1,3,0,0
+24,69,"Dungeon, grotte e livelli",Grotte e dungeon,18,10,288,160,0x44EF74,0,1,0,0
+24,70,"Dungeon, grotte e livelli",Grotte e dungeon,22,48,352,768,0x44F7D4,0,1,0,0
+24,71,"Dungeon, grotte e livelli",Grotte e dungeon,21,23,336,368,0x44FBBC,0,1,0,0
+24,72,"Dungeon, grotte e livelli",Grotte e dungeon,21,23,336,368,0x45626C,0,1,0,0
+24,73,"Dungeon, grotte e livelli",Grotte e dungeon,15,20,240,320,0x456DE4,1,1,0,0
+24,74,"Dungeon, grotte e livelli",Grotte e dungeon,28,30,448,480,0x457C94,0,0,0,0
+24,75,"Dungeon, grotte e livelli",Grotte e dungeon,62,24,992,384,0x458854,0,0,0,0
+24,76,"Dungeon, grotte e livelli",Grotte e dungeon,34,24,544,384,0x458ED4,0,0,0,0
+24,77,"Dungeon, grotte e livelli",Grotte e dungeon,18,18,288,288,0x45A45C,0,2,0,0
+24,78,"Dungeon, grotte e livelli",Grotte e dungeon,28,23,448,368,0x45A984,1,2,0,0
+24,79,"Dungeon, grotte e livelli",Grotte e dungeon,14,14,224,224,0x45AB2C,0,3,0,0
+24,80,"Dungeon, grotte e livelli",Grotte e dungeon,14,14,224,224,0x45ACD4,0,2,0,0
+24,81,"Dungeon, grotte e livelli",Grotte e dungeon,14,14,224,224,0x45AE7C,0,3,0,0
+24,82,"Dungeon, grotte e livelli",Grotte e dungeon,14,14,224,224,0x45B024,0,3,0,0
+24,83,"Dungeon, grotte e livelli",Grotte e dungeon,20,30,320,480,0x45BF98,2,1,0,0
+24,84,"Dungeon, grotte e livelli",Grotte e dungeon,14,14,224,224,0x45C214,0,2,0,0
+24,85,"Dungeon, grotte e livelli",Grotte e dungeon,27,24,432,384,0x45C744,2,1,0,0
+24,86,"Dungeon, grotte e livelli",Grotte e dungeon,37,38,592,608,0x45DAB0,6,4,0,0
+24,87,"Dungeon, grotte e livelli",Grotte e dungeon,33,39,528,624,0x45E4E0,4,3,0,0
+24,88,"Dungeon, grotte e livelli",Grotte e dungeon,49,28,784,448,0x45EFB8,6,2,0,0
+24,89,"Dungeon, grotte e livelli",Grotte e dungeon,28,24,448,384,0x45F518,3,3,0,0
+24,90,"Dungeon, grotte e livelli",Grotte e dungeon,24,17,384,272,0x45F868,2,1,0,0
+24,91,"Dungeon, grotte e livelli",Grotte e dungeon,59,28,944,448,0x460570,8,2,0,0
+24,92,"Dungeon, grotte e livelli",Grotte e dungeon,33,24,528,384,0x467A58,1,2,0,0
+24,93,"Dungeon, grotte e livelli",Grotte e dungeon,60,19,960,304,0x468360,0,2,0,0
+24,94,"Dungeon, grotte e livelli",Grotte e dungeon,21,17,336,272,0x46864C,0,2,0,0
+24,95,"Dungeon, grotte e livelli",Grotte e dungeon,21,17,336,272,0x468938,0,2,0,0
+24,96,"Dungeon, grotte e livelli",Grotte e dungeon,21,17,336,272,0x468C24,2,2,0,0
+24,97,"Dungeon, grotte e livelli",Grotte e dungeon,13,10,208,160,0x4690BC,3,1,0,0
+24,98,"Dungeon, grotte e livelli",Grotte e dungeon,139,23,2224,368,0x46A9D8,1,1,0,0
+24,99,"Dungeon, grotte e livelli",Grotte e dungeon,46,54,736,864,0x47113C,1,2,0,0
+24,100,"Dungeon, grotte e livelli",Grotte e dungeon,21,22,336,352,0x4714F8,1,2,0,0
+24,101,"Dungeon, grotte e livelli",Grotte e dungeon,20,10,320,160,0x473208,0,1,0,0
+24,102,"Dungeon, grotte e livelli",Grotte e dungeon,20,20,320,320,0x473548,0,1,0,0
+24,103,"Dungeon, grotte e livelli",Grotte e dungeon,27,30,432,480,0x4790D0,1,1,0,0
+24,104,"Dungeon, grotte e livelli",Grotte e dungeon,20,20,320,320,0x473888,0,2,0,0
+24,105,"Dungeon, grotte e livelli",Grotte e dungeon,27,30,432,480,0x473EFC,1,1,0,0
+24,106,"Dungeon, grotte e livelli",Grotte e dungeon,32,24,512,384,0x47A7D8,0,1,0,0
+24,107,"Dungeon, grotte e livelli",Grotte e dungeon,30,32,480,512,0x47D97C,1,1,0,0
+25,0,Mappe dinamiche,Mappe dinamiche e basi segrete,11,9,176,144,0x43D5C4,15,1,0,0
+25,1,Mappe dinamiche,Mappe dinamiche e basi segrete,11,9,176,144,0x43D6AC,15,1,0,0
+25,2,Mappe dinamiche,Mappe dinamiche e basi segrete,11,9,176,144,0x43D794,15,1,0,0
+25,3,Mappe dinamiche,Mappe dinamiche e basi segrete,11,9,176,144,0x43D87C,15,1,0,0
+25,4,Mappe dinamiche,Mappe dinamiche e basi segrete,11,9,176,144,0x43D964,15,1,0,0
+25,5,Mappe dinamiche,Mappe dinamiche e basi segrete,11,9,176,144,0x43DA4C,15,1,0,0
+25,6,Mappe dinamiche,Mappe dinamiche e basi segrete,7,16,112,256,0x43DB4C,15,1,0,0
+25,7,Mappe dinamiche,Mappe dinamiche e basi segrete,14,9,224,144,0x43DC68,15,1,0,0
+25,8,Mappe dinamiche,Mappe dinamiche e basi segrete,15,7,240,112,0x43DD5C,15,1,0,0
+25,9,Mappe dinamiche,Mappe dinamiche e basi segrete,14,9,224,144,0x43DE78,15,1,0,0
+25,10,Mappe dinamiche,Mappe dinamiche e basi segrete,7,16,112,256,0x43DF78,15,1,0,0
+25,11,Mappe dinamiche,Mappe dinamiche e basi segrete,15,7,240,112,0x43E06C,15,1,0,0
+25,12,Mappe dinamiche,Mappe dinamiche e basi segrete,15,8,240,128,0x43E17C,15,1,0,0
+25,13,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43E2E8,15,1,0,0
+25,14,Mappe dinamiche,Mappe dinamiche e basi segrete,10,17,160,272,0x43E45C,15,1,0,0
+25,15,Mappe dinamiche,Mappe dinamiche e basi segrete,12,11,192,176,0x43E584,15,1,0,0
+25,16,Mappe dinamiche,Mappe dinamiche e basi segrete,17,8,272,128,0x43E6B4,15,1,0,0
+25,17,Mappe dinamiche,Mappe dinamiche e basi segrete,13,11,208,176,0x43E7F4,15,1,0,0
+25,18,Mappe dinamiche,Mappe dinamiche e basi segrete,9,15,144,240,0x43E924,15,1,0,0
+25,19,Mappe dinamiche,Mappe dinamiche e basi segrete,14,12,224,192,0x43EA94,15,1,0,0
+25,20,Mappe dinamiche,Mappe dinamiche e basi segrete,9,17,144,272,0x43EBE8,15,1,0,0
+25,21,Mappe dinamiche,Mappe dinamiche e basi segrete,13,14,208,224,0x43ED74,15,1,0,0
+25,22,Mappe dinamiche,Mappe dinamiche e basi segrete,14,14,224,224,0x43EF1C,15,1,0,0
+25,23,Mappe dinamiche,Mappe dinamiche e basi segrete,14,11,224,176,0x43F070,15,1,0,0
+25,24,Mappe dinamiche,Mappe dinamiche e basi segrete,14,9,224,144,0x43F18C,1,2,0,0
+25,25,Mappe dinamiche,Mappe dinamiche e basi segrete,12,9,192,144,0x43F284,1,2,0,0
+25,26,Mappe dinamiche,Mappe dinamiche e basi segrete,20,10,320,160,0x43F434,1,4,0,0
+25,27,Mappe dinamiche,Mappe dinamiche e basi segrete,14,9,224,144,0x43F550,0,4,0,0
+25,28,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43F6BC,15,0,0,0
+25,29,Mappe dinamiche,Mappe dinamiche e basi segrete,1,1,16,16,0x43F6E0,15,0,0,0
+25,30,Mappe dinamiche,Mappe dinamiche e basi segrete,1,1,16,16,0x43F704,15,0,0,0
+25,31,Mappe dinamiche,Mappe dinamiche e basi segrete,1,1,16,16,0x43F728,15,0,0,0
+25,32,Mappe dinamiche,Mappe dinamiche e basi segrete,1,1,16,16,0x43F74C,15,0,0,0
+25,33,Mappe dinamiche,Mappe dinamiche e basi segrete,1,1,16,16,0x43F770,15,0,0,0
+25,34,Mappe dinamiche,Mappe dinamiche e basi segrete,1,1,16,16,0x43F794,15,0,0,0
+25,35,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43F900,15,0,0,0
+25,36,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43FA6C,15,0,0,0
+25,37,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43FBD8,15,0,0,0
+25,38,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43FD44,15,0,0,0
+25,39,Mappe dinamiche,Mappe dinamiche e basi segrete,15,11,240,176,0x43FEB0,15,0,0,0
+25,40,Mappe dinamiche,Mappe dinamiche e basi segrete,5,5,80,80,0x43FF04,3,3,0,0
+25,41,Mappe dinamiche,Mappe dinamiche e basi segrete,18,13,288,208,0x44DDD8,5,9,0,0
+25,42,Mappe dinamiche,Mappe dinamiche e basi segrete,17,13,272,208,0x44DFB4,2,1,0,0
+25,43,Mappe dinamiche,Mappe dinamiche e basi segrete,36,18,576,288,0x44E4E4,8,12,0,0
+25,44,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x46646C,7,0,0,0
+25,45,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x46650C,7,0,0,0
+25,46,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x4665AC,7,0,0,0
+25,47,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x46664C,7,0,0,0
+25,48,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x4666EC,7,0,0,0
+25,49,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x46678C,7,0,0,0
+25,50,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x46682C,7,0,0,0
+25,51,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x4668CC,7,0,0,0
+25,52,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x46696C,7,0,0,0
+25,53,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466A0C,7,0,0,0
+25,54,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466AAC,7,0,0,0
+25,55,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466B4C,7,0,0,0
+25,56,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466BEC,7,0,0,0
+25,57,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466C8C,7,0,0,0
+25,58,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466D2C,7,0,0,0
+25,59,Mappe dinamiche,Mappe dinamiche e basi segrete,8,8,128,128,0x466DCC,7,0,0,0
+25,60,Mappe dinamiche,Mappe dinamiche e basi segrete,15,12,240,192,0x46DAA4,9,2,0,0
+26,0,Aree speciali,Zone speciali e Parco Lotta,40,40,640,640,0x440BA4,2,0,2,0
+26,1,Aree speciali,Zone speciali e Parco Lotta,40,40,640,640,0x441844,9,0,3,0
+26,2,Aree speciali,Zone speciali e Parco Lotta,40,40,640,640,0x4424E4,2,1,2,0
+26,3,Aree speciali,Zone speciali e Parco Lotta,40,40,640,640,0x443184,6,1,3,0
+26,4,Aree speciali,Zone speciali e Parco Lotta,56,72,896,1152,0x449D40,24,11,1,0
+26,5,Aree speciali,Zone speciali e Parco Lotta,25,10,400,160,0x447DA0,9,3,0,0
+26,6,Aree speciali,Zone speciali e Parco Lotta,5,7,80,112,0x449DA8,1,0,0,0
+26,7,Aree speciali,Zone speciali e Parco Lotta,17,5,272,80,0x449E74,1,0,0,0
+26,8,Aree speciali,Zone speciali e Parco Lotta,10,9,160,144,0x449F48,3,2,0,0
+26,9,Aree speciali,Zone speciali e Parco Lotta,33,30,528,480,0x451D48,2,2,0,0
+26,10,Aree speciali,Zone speciali e Parco Lotta,27,24,432,384,0x452278,2,2,0,0
+26,11,Aree speciali,Zone speciali e Parco Lotta,10,9,160,144,0x45C06C,3,2,0,0
+26,12,Aree speciali,Zone speciali e Parco Lotta,40,40,640,640,0x46E744,9,0,2,0
+26,13,Aree speciali,Zone speciali e Parco Lotta,40,40,640,640,0x46F3E4,5,0,2,0
+26,14,Aree speciali,Zone speciali e Parco Lotta,72,72,1152,1152,0x4633D0,26,14,1,0
+26,15,Aree speciali,Zone speciali e Parco Lotta,21,15,336,240,0x46AC70,9,0,0,0
+26,16,Aree speciali,Zone speciali e Parco Lotta,17,5,272,80,0x46AD3C,4,0,0,0
+26,17,Aree speciali,Zone speciali e Parco Lotta,10,9,160,144,0x449F48,6,0,0,0
+26,18,Aree speciali,Zone speciali e Parco Lotta,23,17,368,272,0x45CA74,6,2,0,0
+26,19,Aree speciali,Zone speciali e Parco Lotta,48,7,768,112,0x45CD34,1,2,0,0
+26,20,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x45CDE4,1,2,0,0
+26,21,Aree speciali,Zone speciali e Parco Lotta,20,10,320,160,0x45CF94,15,0,0,0
+26,22,Aree speciali,Zone speciali e Parco Lotta,25,12,400,192,0x4607E8,6,3,0,0
+26,23,Aree speciali,Zone speciali e Parco Lotta,17,14,272,224,0x4609E4,7,4,0,0
+26,24,Aree speciali,Zone speciali e Parco Lotta,15,10,240,160,0x460B30,5,2,0,0
+26,25,Aree speciali,Zone speciali e Parco Lotta,15,18,240,288,0x46632C,4,1,0,0
+26,26,Aree speciali,Zone speciali e Parco Lotta,8,8,128,128,0x4663CC,16,0,0,0
+26,27,Aree speciali,Zone speciali e Parco Lotta,34,23,544,368,0x467408,2,0,0,0
+26,28,Aree speciali,Zone speciali e Parco Lotta,16,13,256,208,0x463F6C,5,1,0,0
+26,29,Aree speciali,Zone speciali e Parco Lotta,18,14,288,224,0x464184,1,0,0,0
+26,30,Aree speciali,Zone speciali e Parco Lotta,16,11,256,176,0x464304,9,0,0,0
+26,31,Aree speciali,Zone speciali e Parco Lotta,19,12,304,192,0x4635B8,6,2,0,0
+26,32,Aree speciali,Zone speciali e Parco Lotta,17,14,272,224,0x4637B4,1,0,0,0
+26,33,Aree speciali,Zone speciali e Parco Lotta,13,12,208,192,0x46390C,8,0,0,0
+26,34,Aree speciali,Zone speciali e Parco Lotta,11,13,176,208,0x463A4C,4,3,0,0
+26,35,Aree speciali,Zone speciali e Parco Lotta,14,8,224,128,0x463B4C,1,0,0,0
+26,36,Aree speciali,Zone speciali e Parco Lotta,13,11,208,176,0x463C8C,2,0,0,0
+26,37,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x463D3C,2,0,0,0
+26,38,Aree speciali,Zone speciali e Parco Lotta,5,8,80,128,0x463DAC,1,0,0,0
+26,39,Aree speciali,Zone speciali e Parco Lotta,9,20,144,320,0x4660CC,0,0,0,0
+26,40,Aree speciali,Zone speciali e Parco Lotta,53,15,848,240,0x46FA3C,3,2,0,0
+26,41,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,3,1,0,0
+26,42,Aree speciali,Zone speciali e Parco Lotta,15,11,240,176,0x46FC98,9,3,0,0
+26,43,Aree speciali,Zone speciali e Parco Lotta,13,8,208,128,0x46FB2C,5,2,0,0
+26,44,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,5,1,0,0
+26,45,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,3,1,0,0
+26,46,Aree speciali,Zone speciali e Parco Lotta,6,8,96,128,0x47D1DC,1,2,0,0
+26,47,Aree speciali,Zone speciali e Parco Lotta,13,8,208,128,0x46FB2C,4,2,0,0
+26,48,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,1,1,0,0
+26,49,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,4,1,0,0
+26,50,Aree speciali,Zone speciali e Parco Lotta,9,14,144,224,0x46FDB4,5,2,0,0
+26,51,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,3,1,0,0
+26,52,Aree speciali,Zone speciali e Parco Lotta,9,10,144,160,0x47D15C,1,2,0,0
+26,53,Aree speciali,Zone speciali e Parco Lotta,14,9,224,144,0x423C8C,5,3,0,0
+26,54,Aree speciali,Zone speciali e Parco Lotta,14,10,224,160,0x423DC4,4,3,0,0
+26,55,Aree speciali,Zone speciali e Parco Lotta,11,8,176,128,0x423E94,4,2,0,0
+26,56,Aree speciali,Zone speciali e Parco Lotta,34,46,544,736,0x472150,2,2,0,0
+26,57,Aree speciali,Zone speciali e Parco Lotta,29,26,464,416,0x472754,1,2,0,0
+26,58,Aree speciali,Zone speciali e Parco Lotta,30,30,480,480,0x472E7C,2,1,0,0
+26,59,Aree speciali,Zone speciali e Parco Lotta,17,13,272,208,0x473058,2,1,0,0
+26,60,Aree speciali,Zone speciali e Parco Lotta,19,17,304,272,0x479378,5,3,0,0
+26,61,Aree speciali,Zone speciali e Parco Lotta,16,21,256,336,0x479638,0,2,0,0
+26,62,Aree speciali,Zone speciali e Parco Lotta,16,21,256,336,0x4798F8,0,2,0,0
+26,63,Aree speciali,Zone speciali e Parco Lotta,16,21,256,336,0x479BB8,0,2,0,0
+26,64,Aree speciali,Zone speciali e Parco Lotta,16,21,256,336,0x479E78,0,2,0,0
+26,65,Aree speciali,Zone speciali e Parco Lotta,25,16,400,256,0x47A1B8,1,2,0,0
+26,66,Aree speciali,Zone speciali e Parco Lotta,21,24,336,384,0x47ABE8,0,2,0,0
+26,67,Aree speciali,Zone speciali e Parco Lotta,17,13,272,208,0x473058,2,1,0,0
+26,68,Aree speciali,Zone speciali e Parco Lotta,21,32,336,512,0x47B148,0,2,0,0
+26,69,Aree speciali,Zone speciali e Parco Lotta,23,11,368,176,0x47BE44,0,2,0,0
+26,70,Aree speciali,Zone speciali e Parco Lotta,27,86,432,1376,0x47D088,0,3,0,0
+26,71,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,72,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,73,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,74,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,75,Aree speciali,Zone speciali e Parco Lotta,25,28,400,448,0x47B6E0,1,1,0,0
+26,76,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,77,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,78,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,79,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,80,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,81,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,82,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,83,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,84,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,85,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BC28,0,2,0,0
+26,86,Aree speciali,Zone speciali e Parco Lotta,9,8,144,128,0x47BB78,0,2,0,0
+26,87,Aree speciali,Zone speciali e Parco Lotta,22,22,352,352,0x47BAC8,1,1,0,0
+26,88,Aree speciali,Zone speciali e Parco Lotta,5,7,80,112,0x449DA8,1,2,0,0
+27,0,Interni e locali,Prototipo Percorso 104,1,1,16,16,0x451268,0,0,0,0
+27,1,Interni e locali,Prototipo Percorso 104,15,9,240,144,0x42AC34,0,0,0,0
+28,0,Interni e locali,Interni Percorso 109,15,10,240,160,0x443EB8,4,2,0,0
+29,0,Interni e locali,Interni Percorso 110,12,8,192,128,0x443F98,1,3,0,0
+29,1,Interni e locali,Interni Percorso 110,12,8,192,128,0x444078,1,2,0,0
+29,2,Interni e locali,Interni Percorso 110,15,24,240,384,0x444368,0,4,0,0
+29,3,Interni e locali,Interni Percorso 110,15,22,240,352,0x44461C,15,3,0,0
+29,4,Interni e locali,Interni Percorso 110,15,22,240,352,0x4448D0,5,3,0,0
+29,5,Interni e locali,Interni Percorso 110,15,22,240,352,0x444B84,7,3,0,0
+29,6,Interni e locali,Interni Percorso 110,15,22,240,352,0x444E38,14,3,0,0
+29,7,Interni e locali,Interni Percorso 110,15,22,240,352,0x4450EC,5,3,0,0
+29,8,Interni e locali,Interni Percorso 110,15,22,240,352,0x4453A0,4,3,0,0
+29,9,Interni e locali,Interni Percorso 110,15,22,240,352,0x445654,9,13,0,0
+29,10,Interni e locali,Interni Percorso 110,15,22,240,352,0x445908,4,3,0,0
+29,11,Interni e locali,Interni Percorso 110,15,6,240,96,0x445A5C,1,4,0,0
+29,12,Interni e locali,Interni Percorso 110,15,6,240,96,0x445A5C,1,4,0,0
+30,0,Interni e locali,Interni Percorso 113,10,9,160,144,0x42458C,2,2,0,0
+31,0,Interni e locali,Interni Percorso 123,11,8,176,128,0x423B70,2,2,0,0
+32,0,Interni e locali,Interni Percorso 119,20,13,320,208,0x44A4D0,5,3,0,0
+32,1,Interni e locali,Interni Percorso 119,20,11,320,176,0x44A6A8,8,1,0,0
+32,2,Interni e locali,Interni Percorso 119,10,9,160,144,0x423AA0,7,2,0,0
+33,0,Interni e locali,Interni Percorso 124,10,9,160,144,0x4540AC,1,2,0,0
