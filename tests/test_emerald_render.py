@@ -74,6 +74,19 @@ class TestEmeraldRender(unittest.TestCase):
         self.assertEqual(pixel(1,1),bytes((0,0,255,255)))
         self.assertEqual(pixel(16,16),bytes((0,255,0,255)))
 
+    def test_bounded_original_border_and_phase(self):
+        """At metatile -7 render the ROM border; at -8 leave black."""
+        renderer=self.renderer
+        layout=self.layout
+        rgba=renderer.render(layout,width=320,height=64,center_x=32,
+                             center_y=16,border='rom')
+        def px(x,y):
+            return rgba[(y*320+x)*4:(y*320+x+1)*4]
+        self.assertEqual(px(0,20),bytes((0,0,0,255)))  # -8
+        self.assertEqual(px(16,20),bytes((0,0,255,255)))  # -7, ROM border
+        with self.assertRaises(ValueError):
+            renderer.render(layout,border='rom',border_radius_metatiles=8)
+
     def test_invalid_dimensions_and_border_mode(self):
         for kwargs in ({'width':0},{'height':0},{'width':4097},{'border':'extend-anyway'}):
             with self.assertRaises(ValueError):
