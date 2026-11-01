@@ -15,6 +15,9 @@
 | Catalogo tutte le mappe | Inventariato | 518 mappe; gruppi, dimensioni, warp, connessioni |
 | Bordi INDOOR | Verificati dal dump | 307 `INDOOR`, 295 neri, 12 non neri |
 | Regola finale sugli interni | Decisione di prodotto | 302 non estendere, 5 da valutare |
+| Parser ROM e grafo (repository) | **Importato e testato** | `research/rom_audit.py` su BPEI: 518 mappe, 134 raccordi, 8 segnalazioni |
+| Renderer C metatile (repository) | **Importato, compilato localmente** | `research/native/emerald_map.c/.h`; test di input non validi |
+| CI GitHub (sintetica) | **Attiva** | 6 test Python, validazione CSV, GCC build + C smoke test |
 | Rendering 960×640 in tempo reale dentro mGBA | **NON completato** | Nessuna build giocabile validata |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
@@ -34,6 +37,13 @@
 - **Renderer offline:** immagini ricavate dai metatile originali; non sono screenshot catturati dal gameplay.
 - **Filler precedente:** riempimento euristico indiscriminato; produceva artefatti a strisce; non è soluzione approvata.
 - **Renderer mGBA:** è l'obiettivo, non va descritto come completato.
+
+## Stato delle prove versionate
+
+- [Audit connessioni e comportamento dei cicli](CONNECTION_AUDIT.md)
+- [Sorgenti C e Python](../research/README.md)
+- [Suite CI](../.github/workflows/research.yml)
+- I test di GitHub **non** eseguono la ROM commerciale; il controllo BPEI è stato eseguito in locale.
 
 ## Prossimo risultato richiesto
 
