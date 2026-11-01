@@ -43,6 +43,19 @@ Il nuovo file HTML usa una **tela 814×397 metatile**, con un margine di sette s
 
 Il file HTML autonomo si trova nella conversazione (asset privato generato dalla ROM dell'utente); **non è stato inserito nel repository**, coerentemente con la policy di non distribuire grafica del gioco.
 
+## Test runtime BPEI successivo alla correzione
+
+Un replay riproducibile (`research/intro_input.py`) è stato eseguito su Linux headless con mGBA 0.10.5 e il nuovo `mgba_sdl_world`, caricando la ROM personale italiana tramite stdin (nessun dump o salvataggio aggiunto alla repository).
+
+- **7.100 frame eseguiti**, nessun crash, mappa attiva `0:9` (Albanova).
+- **Frame 7000 a 960×640**: SHA256 del buffer RGBA `2f6dbba15620697833a227167f79c327f5b1693ee2985380c5d0fe969497f7b0`.
+- **38.400 / 38.400 pixel centrali identici** all'immagine mGBA di riferimento precedente dello stesso frame/replay.
+- **162.816 pixel complessivi cambiati** rispetto alla precedente composizione allargata, esclusivamente fuori dal centro originale.
+
+Questa verifica prova l'invarianza della schermata hardware centrale e l'assenza di crash nel test; **non prova ancora** l'esattezza di ogni metatile aggiunto presso i confini in tutte le scene vanilla. Le prove stock mGBA ai confini restano obbligatorie.
+
+La nuova versione privata dell'HTML (non committata perché contiene immagini estratte dalla ROM) ha due modalità: `Original-first · mappa attiva` e `Atlante globale · diagnostico`. La seconda recupera il margine occidentale prima ritagliato, ma **non** rappresenta il buffer della mappa attiva del gioco.
+
 ## Prossimi controlli obbligatori
 
 1. Confronto stock mGBA 240×160 su stati reali BPEI ai bordi ovest/est/nord/sud di Albanova, Petalipoli e Percorsi 105/106/118.
