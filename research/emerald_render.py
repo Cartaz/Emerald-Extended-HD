@@ -123,17 +123,20 @@ class EmeraldRenderer:
 
     def render(self, layout: Layout, *, width: int = 480, height: int = 320,
                center_x: int | None = None, center_y: int | None = None,
-               border: str = 'black') -> bytes:
+               border: str = 'black', border_radius_metatiles: int = 7) -> bytes:
         """Return a tightly packed RGBA framebuffer (alpha 255 everywhere).
 
         border='black' is byte-comparable with the existing C renderer.
-        border='rom' repeats MapLayout's 2x2 border metatile pattern outside
-        the map. Border appearance must still be validated against runtime mGBA.
+        border='rom' repeats MapLayout's 2x2 pattern only within the original
+        MAP_OFFSET band of 7 metatiles, not an infinite tiled landscape.
+        Gameplay parity still requires validation against runtime mGBA.
         """
         if not (0 < width <= 4096 and 0 < height <= 4096):
             raise ValueError('Invalid framebuffer dimensions')
         if border not in ('black', 'rom'):
             raise ValueError('border must be black or rom')
+        if not isinstance(border_radius_metatiles, int) or not 0 <= border_radius_metatiles <= 7:
+            raise ValueError('border radius must be 0..7 metatiles')
         if center_x is None: center_x=layout.width*8
         if center_y is None: center_y=layout.height*8
         a,b=self._tileset(layout.primary),self._tileset(layout.secondary)
@@ -184,7 +187,10 @@ class EmeraldRenderer:
         for my in range(top,bottom+1):
             for mx in range(left,right+1):
                 inside=0 <= mx < layout.width and 0 <= my < layout.height
-                if not inside and border=='black': continue
+                if not inside and (border=='black' or
+                                   mx < -border_radius_metatiles or my < -border_radius_metatiles or
+                                   mx >= layout.width+border_radius_metatiles or
+                                   my >= layout.height+border_radius_metatiles): continue
                 if inside:
                     mid=self.rom.u16(layout.blocks+2*(my*layout.width+mx))&1023
                 else:
@@ -230,12 +236,14 @@ def main(argv=None) -> int:
     p.add_argument('--center-x',type=int)
     p.add_argument('--center-y',type=int)
     p.add_argument('--border',choices=('black','rom'),default='black')
+    p.add_argument('--border-radius',type=int,default=7,help='ROM border width in metatiles, 0..7')
     p.add_argument('--output',type=Path,required=True)
     args=p.parse_args(argv)
     renderer=EmeraldRenderer(load_rom(args.rom))
     lay=renderer.layout_for(args.group,args.map_number)
     pixels=renderer.render(lay,width=args.width,height=args.height,center_x=args.center_x,
-                           center_y=args.center_y,border=args.border)
+                           center_y=args.center_y,border=args.border,
+                           border_radius_metatiles=args.border_radius)
     save_png_rgba(args.output,args.width,args.height,pixels)
     print(f'Saved {args.output} ({args.width}x{args.height}) from BPEI map {args.group}:{args.map_number}; static ROM data only')
     return 0
