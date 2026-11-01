@@ -72,6 +72,14 @@ int main(void){
                                         rgba,320*4,320,96,7));
  assert(red_at(rgba,320,0,32)==0);
  assert(red_at(rgba,320,16,32)>0);
+ /* Original backup width=layout width+15: seven west, EIGHT east.
+  * The historical symmetric 7-band helper intentionally stays unchanged. */
+ assert(!emerald_map_render_with_border(rom,N,0x100,145,16,
+                                        rgba,160*4,160,64,7));
+ assert(red_at(rgba,160,80,32)==0); /* east column x=+7 beyond map */
+ assert(!emerald_map_render_active_backup_border(rom,N,0x100,145,16,
+                                                 rgba,160*4,160,64));
+ assert(red_at(rgba,160,80,32)==(uint8_t)(5u<<3 | 5u>>2)); /* east +7 original */
  /* Real adjacent map must beat the original border of active map. */
  world->maps[0]=(EmeraldWorldMap){.width=2,.height=2,.layout=0x100};
  world->maps[1]=(EmeraldWorldMap){.width=2,.height=2,.layout=0x120};
