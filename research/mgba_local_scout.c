@@ -12,6 +12,7 @@
 #include <mgba/core/core.h>
 #include <mgba-util/vfs.h>
 #include <mgba/internal/gba/input.h>
+#include "active_map_probe.h"
 #include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -19,6 +20,7 @@
 #include <string.h>
 
 #define ROM_SIZE (16u * 1024u * 1024u)
+#define FLASH_SIZE (128u * 1024u)
 #define W 240u
 #define H 160u
 struct KeyEvent { unsigned frame,mask; };
@@ -39,7 +41,8 @@ static void screenshot(const char*base,unsigned frame,const color_t *pixels) {
 int main(int argc,char**argv) {
     unsigned frames=6000,interval=600,start_shots=0;
     const char *prefix=NULL,*script=NULL;
-    unsigned auto_a_period=0;
+    unsigned auto_a_period=0,trace_map_every=0;
+    const char *save_path=NULL;
     for(int a=1;a<argc;a++){
         if(!strcmp(argv[a],"--frames")&&a+1<argc)frames=(unsigned)strtoul(argv[++a],NULL,10);
         else if(!strcmp(argv[a],"--every")&&a+1<argc)interval=(unsigned)strtoul(argv[++a],NULL,10);
@@ -47,9 +50,11 @@ int main(int argc,char**argv) {
         else if(!strcmp(argv[a],"--shots")&&a+1<argc)prefix=argv[++a];
         else if(!strcmp(argv[a],"--script")&&a+1<argc)script=argv[++a];
         else if(!strcmp(argv[a],"--auto-a")&&a+1<argc)auto_a_period=(unsigned)strtoul(argv[++a],NULL,10);
-        else {fputs("Usage: scout --frames N [--every N] [--start-shots N] [--shots PREFIX] [--script FILE] [--auto-a PERIOD]\n",stderr);return 2;}
+        else if(!strcmp(argv[a],"--save")&&a+1<argc)save_path=argv[++a];
+        else if(!strcmp(argv[a],"--trace-map")&&a+1<argc)trace_map_every=(unsigned)strtoul(argv[++a],NULL,10);
+        else {fputs("Usage: scout --frames N [--every N] [--start-shots N] [--shots PREFIX] [--script FILE] [--auto-a PERIOD] [--save PRIVATE.sav] [--trace-map N]\n",stderr);return 2;}
     }
-    if(frames>500000 || !frames || (prefix && !interval))return 2;
+    if(frames>500000 || !frames || (prefix && !interval) || trace_map_every>500000)return 2;
     struct KeyEvent *events=NULL;size_t event_count=0;
     if(script){
         FILE*f=fopen(script,"r");if(!f){perror("script");return 2;}
@@ -71,15 +76,52 @@ int main(int argc,char**argv) {
     core->setVideoBuffer(core,pixels,W);
     struct VFile*vf=VFileFromConstMemory(rom,ROM_SIZE);
     if(!vf||!core->loadROM(core,vf)){fputs("ROM load failed\n",stderr);return 1;}
+    /* Load a private Flash128 save through an in-memory VFile. This is a
+     * temporary mask of emulated SRAM: never writes to the source file. */
+    if(save_path){
+        FILE*sf=fopen(save_path,"rb");
+        if(!sf){perror("save");return 2;}
+        uint8_t *buf=malloc(FLASH_SIZE);
+        if(!buf){fclose(sf);return 2;}
+        int valid=fread(buf,1,FLASH_SIZE,sf)==FLASH_SIZE && fgetc(sf)==EOF;
+        fclose(sf);
+        if(!valid){
+            fputs("Expected exactly 128KiB private Flash save\n",stderr);
+            free(buf);return 2;
+        }
+        struct VFile*save_vf=VFileMemChunk(buf,FLASH_SIZE);
+        memset(buf,0,FLASH_SIZE);free(buf);
+        if(!save_vf || !core->loadTemporarySave(core,save_vf)){
+            if(save_vf)save_vf->close(save_vf);
+            fputs("Temporary save load failed\n",stderr);return 2;
+        }
+        fprintf(stderr,"Private Flash128 loaded into temporary mGBA storage\n");
+    }
     core->reset(core);
     size_t next=0;
-    unsigned mask=0;
+    unsigned mask=0,prev_group=~0u,prev_number=~0u;
+    int map_known=0;
     for(unsigned frame=1;frame<=frames;frame++){
         while(next<event_count && events[next].frame<=frame){mask=events[next].mask;next++;}
         unsigned effective=mask;
         if(!script && auto_a_period)effective=((frame%auto_a_period)<5)?1:0;
         core->setKeys(core,effective);
         core->runFrame(core);
+        if(trace_map_every && (frame==1 || frame%trace_map_every==0)){
+            struct SmeraldoMapIdentity id={0};
+            if(sm_detect_map(core,rom,ROM_SIZE,&id)){
+                if(!map_known || id.group!=prev_group || id.number!=prev_number){
+                    printf("MAP frame=%u group=%u number=%u matched=%u\n",
+                           frame,id.group,id.number,id.matched_bytes);
+                    fflush(stdout);
+                    prev_group=id.group;prev_number=id.number;
+                }
+                map_known=1;
+            }else if(map_known){
+                printf("MAP frame=%u unverified=1\n",frame);fflush(stdout);
+                map_known=0;
+            }
+        }
         if(frame>=start_shots&&prefix&&(frame%interval==0||frame==frames))
             screenshot(prefix,frame,pixels);
     }
