@@ -193,8 +193,8 @@ int emerald_world_draw_active(const uint8_t*b,size_t len,const EmeraldWorld*w,
  if(index<0)return -2;
  const EmeraldWorldMap*active=&w->maps[index];
  /* The only repeating border pattern belongs to the currently active map. */
- if(emerald_map_render_with_border(b,len,active->layout,cx,cy,
-                                   out,(size_t)vw*4,vw,vh,7))return -3;
+ if(emerald_map_render_active_backup_border(b,len,active->layout,cx,cy,
+                                           out,(size_t)vw*4,vw,vh))return -3;
  const int ox=cx-(int)vw/2,oy=cy-(int)vh/2;
  const int mw=active->width,mh=active->height;
  for(unsigned i=0;i<active->connection_count;i++){
