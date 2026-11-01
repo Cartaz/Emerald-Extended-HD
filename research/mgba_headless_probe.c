@@ -75,9 +75,10 @@ int main(void) {
     vf = NULL;
     core->reset(core);
     PHASE("core-reset");
-    char game_code[5] = {0};
+    char game_code[9] = {0};
     core->getGameCode(core, game_code);
-    if (memcmp(game_code, "BPEI", 4) != 0) {
+    PHASE("game-code-fetched");
+    if (memcmp(game_code, "AGB-BPEI", 8) != 0) {
         fputs("GBA core reported incorrect game code\n", stderr);
         goto end;
     }
