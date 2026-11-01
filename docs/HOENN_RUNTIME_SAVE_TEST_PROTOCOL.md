@@ -1,6 +1,47 @@
 # Hoenn — original-first gameplay exploration with advanced saves
 
-Date: 2026-11-01. Status: **preflight completed; runtime traversal NOT performed**.
+Date: 2026-11-01. Status: **one private save recovered and validated; ROM-free Linux/Windows builds PASS; runtime traversal NOT performed**.
+
+## Selected single save for exploration
+
+User selected whichever save was easiest. Use only `Pokemon - Versione Smeraldo (Italy).st2.gz` (the uploaded GBASTATE archive). It contains an unambiguous embedded 128KiB Flash image at decompressed byte offset **396590**; read-only extraction produced `smeraldo_st2_flash128_recovered.sav` with two complete sector generations, counter **481** (latest) and **480** (previous), both 14/14 checksums valid. The original .st2.gz and save remain private, outside GitHub. `Angelo - Pokemon Smeraldo.zip` is not used.
+
+### Actual reproducible executable commands
+
+Build Linux or Windows binaries from GitHub Actions, or compile mGBA 0.10.5 plus the local scout according to `.github/workflows/build-local-scout.yml`. The sample commands below are Linux, run from the repository root, with the user's own verified Italian BPEI dump.
+
+```bash
+# Static save recovery, without ROM. Script writes to a private folder.
+python3 research/save_recovery.py \
+  --state-gz "/private/Pokemon - Versione Smeraldo (Italy).st2.gz" \
+  --out-dir local-output/private-save
+
+# First controlled 10,000-frame playthrough with map-change tracing.
+# All ROM data is supplied to the program through stdin in local memory.
+python3 research/run_private_exploration.py \
+  --rom "/private/Pokemon - Versione Smeraldo (Italy).gba" \
+  --save local-output/private-save/smeraldo_st2_flash128_recovered.sav \
+  --binary ./dist/mgba_local_scout --frames 10000 \
+  --output local-output/headless-run
+
+# Interactive experiment, including keyboard movement. Press Esc to close.
+python3 research/run_private_exploration.py \
+  --rom "/private/Pokemon - Versione Smeraldo (Italy).gba" \
+  --state "/private/Pokemon - Versione Smeraldo (Italy).st2.gz" \
+  --binary ./dist/mgba_sdl_world --frames 0 \
+  --output local-output/interactive-run
+```
+
+Controls: arrows = directions; `Z` = A, `X` = B, Enter = Start, Backspace = Select. The HTML/HD mode is still experimental: stock mGBA renders the canonical central 240×160 framebuffer. The expanded periphery lacks sprites and various dynamic effects, so never call this validated 960×640 gameplay.
+
+The launcher checks the entire BPEI ROM SHA-1 `1692db322400c3141c5de2db38469913ceb1f4d4`, validates the private Flash save, temporarily loads it in mGBA, and generates `map_coverage.json` and `mGBA_private_run.log` locally. Map observations alone do not certify reachability or camera/pixel parity.
+
+### CI status
+
+- Linux scout + SDL world build **PASS**: [Actions run 41350690337](https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41350690337).
+- Windows HD SDL build **PASS**: [Actions run 41350518801](https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41350518801).
+- Research Python and synthetic tests **PASS**: [Actions run 41350839491](https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41350839491).
+- **NOT RUN**: actual BPEI + recovered save traversal, surf/dive/waterfall, flight, and bike scenarios. No private commercial ROM is included in this local runtime environment. No 518-map gameplay completion claim.
 
 ## Private save intake (no save files committed)
 
