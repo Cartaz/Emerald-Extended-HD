@@ -1,0 +1,32 @@
+# Original copyrighted material and sensitive personal saves
+*.gba
+*.gbc
+*.sav
+*.srm
+*.state
+*.ss*
+*.bios
+*.rom
+roms/
+bios/
+private/
+user-data/
+# Generated binary graphics and data (may reproduce game assets)
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+*.bin
+*.zip
+*.7z
+*.rar
+# Local builds/caches
+build/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.env
+.cache/
+.DS_Store
