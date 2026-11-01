@@ -42,6 +42,7 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 - [Audit dei raccordi (4 coppie, 32px)](docs/CONNECTION_AUDIT.md)
 - [Sorgenti e comandi di test](research/README.md)
 - [Validazione pixel della ROM italiana](docs/PIXEL_VALIDATION.md)
+- [518 mappe verificate e renderer a mappe collegate](docs/ALL_MAPS_RENDER_VALIDATION.md)
 - [Riferimenti tecnici](docs/SOURCES.md)
 - [Inventario numerico machine-readable](docs/AUDIT_SUMMARY.json)
 
