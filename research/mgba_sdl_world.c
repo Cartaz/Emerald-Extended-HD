@@ -171,18 +171,14 @@ int main(int argc,char**argv){
    int cx=origin_x+W/2,cy=origin_y+H/2;
    if(cx!=cache_x||cy!=cache_y||map_index!=cache_map){
     const EmeraldWorldMap*m=&world->maps[map_index];
-    EmeraldPlacement placements[EM_WORLD_PLACEMENTS];
-    unsigned conflicts=0;
-    int count=emerald_world_plan(rom,ROM_SIZE,world,m->group,m->number,cx,cy,
-                                EW,EH,placements,EM_WORLD_PLACEMENTS,&conflicts);
-    if(count<=0 || emerald_world_draw(rom,ROM_SIZE,world,placements,(unsigned)count,
-                                      cx,cy,EW,EH,background,scratch)){
-     fprintf(stderr,"world-layout-render-failed: frame=%u\n",frame_no);
+    /* Stock fieldmap behavior: draw only the active border and its direct
+     * connection strips. Never stitch neighbor borders or second-hop maps. */
+    if(emerald_world_draw_active(rom,ROM_SIZE,world,m->group,m->number,
+                                 cx,cy,EW,EH,background,scratch)){
+     fprintf(stderr,"world-active-map-render-failed: frame=%u\n",frame_no);
      registered=0;use_world=0;
     }else{
      cache_x=cx;cache_y=cy;cache_map=map_index;
-     if(conflicts&&frame_no%120==0)
-      fprintf(stderr,"world-cycle-conflicts:%u\n",conflicts);
     }
    }
   }
