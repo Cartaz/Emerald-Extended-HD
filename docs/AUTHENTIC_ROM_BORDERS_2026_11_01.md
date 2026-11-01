@@ -41,10 +41,23 @@ Fonti:
 
 Dati e anteprime private: `SmeraldoHD_Confronto_Bordi_ROM_Albanova_Petalipoli.zip` consegnato in chat.
 
+## Validazione in-game aggiuntiva (mGBA 0.10.5)
+
+L'eseguibile Linux aggiornato, compilato da GitHub Actions [run 41311338589](https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41311338589), è stato eseguito su ROM BPEI personale:
+
+- Replay riproducibile di **7.100 frame**, Albanova a frame **7000**, mappa `0:9`.
+- Screenshot reale del **nuovo compositor SDL2 a 960×640** ottenuto con `SDL_VIDEODRIVER=dummy`.
+- **0 differenze su 38.400 pixel** nel centro 240×160 rispetto allo screenshot mGBA precedente dello stesso frame.
+- **0 differenze su 576.000 pixel** fuori dal centro rispetto alla ricostruzione Python con connessioni autentiche e fascia ROM.
+- SHA-256 RGBA dell'intero frame 960×640: `fc324c015b421652e99d9219dfd63003f293e43636c9c2de776b1e0ab3e0a11c`.
+- Nessuna modifica al dump della ROM. Immagini in-game non committate a GitHub.
+
+La corrispondenza dei pixel periferici è una prova contro il renderer **statico della stessa ROM**, non ancora una prova che i bordi così estesi corrispondano a tutte le posizioni della camera vanilla; per quest'ultima serve confronto a bordo mappa.
+
 ## Limiti ancora da verificare
 
-- Confronto pixel per pixel tra fascia di bordo e una scena mGBA con camera realmente vicina al limite, con stato identico, animazioni, priorità dei layer ed effetti.
-- Conferma sul display reale Linux/Windows; le build in CI verificano compilazione e unit test ma non il monitor fisico.
+- Confronto diretto del pattern con una scena **mGBA stock** in prossimità del confine percorribile, incluse animazioni, priorità dei layer e metatile modificati; il test 960×640 in-game è riuscito, ma non sostituisce il confronto con i bordi in stock a ogni direzione.
+- Conferma su display reale Linux/Windows: Linux SDL2 con driver dummy verificato, Windows compilato con successo nel [run 41311686166](https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41311686166), ma non ancora eseguito su Windows fisico.
 - **Acqua/lago a Petalipoli:** il bordo uniforme forestale `468,469,476,477` **non rappresenta automaticamente la prosecuzione del lago**. Quella è una regione di estensione geografica a sé, da trattare in un secondo passaggio fondato sui tile vicini, non spacciando un terreno ipotizzato per un tile previsto dalla ROM.
 - Interni artificiali: il frontend attuale mantiene la cornice nera intenzionale. I 12 casi INDOOR con bordo decorativo non sono automaticamente modificati da questo fix del mondo naturale; richiedono revisione separata.
 - Fading, NPC/sprite fuori dai 240×160 centrali, metatile dinamici e aree subacquee rimangono oggetto di altre milestone.
