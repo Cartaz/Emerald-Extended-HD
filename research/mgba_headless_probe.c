@@ -15,6 +15,7 @@
 #define WIDTH 240u
 #define HEIGHT 160u
 #define FRAMES 420u
+#define PHASE(label) do { fprintf(stderr, "probe-stage:%s\n", label); fflush(stderr); } while (0)
 
 static uint64_t fnv64(const void *src, size_t bytes) {
     const uint8_t *p = src;
@@ -40,10 +41,12 @@ int main(void) {
         fputs("Unrecognized game code\n", stderr); goto end;
     }
 
+    PHASE("input-verified");
     core = mCoreCreate(mPLATFORM_GBA);
     if (!core || !core->init(core)) {
         fputs("Failed to initialize GBA core\n", stderr); goto end;
     }
+    PHASE("core-initialized");
     unsigned width = 0, height = 0;
     core->desiredVideoDimensions(core, &width, &height);
     if (width != WIDTH || height != HEIGHT) {
@@ -52,6 +55,7 @@ int main(void) {
     pixels = calloc((size_t)WIDTH * HEIGHT, sizeof(*pixels));
     if (!pixels) { fputs("Video allocation failed\n", stderr); goto end; }
     core->setVideoBuffer(core, pixels, WIDTH);
+    PHASE("video-buffer-set");
 
     vf = VFileFromConstMemory(rom, ROM_SIZE);
     if (!vf) { fputs("Failed to open memory ROM\n", stderr); goto end; }
@@ -61,9 +65,11 @@ int main(void) {
         vf = NULL;
         goto end;
     }
+    PHASE("rom-loaded");
     /* loadROM transfers VFile ownership to mGBA. */
     vf = NULL;
     core->reset(core);
+    PHASE("core-reset");
     char game_code[5] = {0};
     core->getGameCode(core, game_code);
     if (memcmp(game_code, "BPEI", 4) != 0) {
@@ -74,6 +80,7 @@ int main(void) {
            "\"frame_samples\":[");
     const unsigned samples[] = {1, 60, 180, 420};
     size_t next = 0;
+    PHASE("frames-start");
     for (unsigned i = 1; i <= FRAMES; ++i) {
         core->runFrame(core);
         if (next < sizeof samples / sizeof *samples && samples[next] == i) {
@@ -85,6 +92,7 @@ int main(void) {
             ++next;
         }
     }
+    PHASE("frames-complete");
     puts("],\"rom_written_to_disk\":false,\"pixel_dumped\":false,"
          "\"note\":\"Headless mGBA boot only; no overworld camera position yet\"}");
     rc = 0;
