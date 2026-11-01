@@ -131,8 +131,10 @@ int emerald_world_draw(const uint8_t*b,size_t len,const EmeraldWorld*w,
   if(right<=0||bottom<=0||left>=(int)vw||top>=(int)vh)continue;
   if(emerald_map_render(b,len,m->layout,cx-p.x,cy-p.y,
                          scratch,stride,vw,vh))return -3;
-  if(left<0)left=0;if(top<0)top=0;
-  if(right>(int)vw)right=(int)vw;if(bottom>(int)vh)bottom=(int)vh;
+  if(left<0)left=0;
+  if(top<0)top=0;
+  if(right>(int)vw)right=(int)vw;
+  if(bottom>(int)vh)bottom=(int)vh;
   for(int y=top;y<bottom;y++){
    size_t off=((size_t)y*vw+(unsigned)left)*4;
    memcpy(out+off,scratch+off,(size_t)(right-left)*4);
