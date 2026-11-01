@@ -21,6 +21,7 @@
 | Confronto C/Python ROM BPEI | **518/518 mappe identiche** | 240×160, camera (+3,+7), 0 byte differenti; non è prova mGBA |
 | Renderer mappe collegate | **Offline funzionante** | `research/connected_render.py`; offset locali e precedenza mappa attiva |
 | CI GitHub (sintetica) | **Attiva** | 6 test Python, validazione CSV, GCC build + C smoke test |
+| Emulazione headless con ROM BPEI | **Riuscita** | 420 frame in libmGBA 0.10.5; frame counter e fingerprint: [report](MGBA_HEADLESS_BOOT_VERIFIED.md) |
 | Rendering 960×640 in tempo reale dentro mGBA | **NON completato** | Nessuna build giocabile validata |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
