@@ -68,8 +68,15 @@ static int locate(const uint8_t*static_map,int mw,int mh,const uint8_t*live,
   int score=similarity(static_map,mw,mh,live,x,y,8);
   if(score>best){best=score;bx=x;by=y;}
  }
- /* 500-ish samples, require many *exact* ROM pixels, excluding NPCs. */
- if(best<70)return 0;
+ /* Refuse ambiguous registration during fades or scripted transitions.
+  * A fresh lock requires 80% exact static pixels; a tracked lock tolerates
+  * overlays/dialogue once the world alignment has been established. */
+ int tested=0;
+ for(int sy=4;sy<H-4;sy+=8)for(int sx=4;sx<W-4;sx+=8){
+  int mx=sx+bx,my=sy+by;
+  if(mx>=0&&my>=0&&mx<mw&&my<mh)tested++;
+ }
+ if(tested<30 || best<70 || best*100 < tested*(previous?35:80))return 0;
  *out_x=bx;*out_y=by;*out_score=best;
  return 1;
 }
@@ -137,6 +144,9 @@ int main(int argc,char**argv){
    /* Matching on current RGB channels of the *real* mGBA framebuffer. */
    int found=locate(reference,320,320,(const uint8_t*)live,
                     &cam_x,&cam_y,&match,valid);
+   if(!found && valid)
+     found=locate(reference,320,320,(const uint8_t*)live,
+                  &cam_x,&cam_y,&match,0);
    if(!found){fprintf(stderr,"frame=%u scene-mismatch (not yet Littleroot)\n",f);valid=0;continue;}
    valid=1;
    int cx=cam_x+W/2,cy=cam_y+H/2;
