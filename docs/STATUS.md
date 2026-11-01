@@ -45,6 +45,7 @@
 
 - [Audit connessioni e comportamento dei cicli](CONNECTION_AUDIT.md)
 - [Confronto dei 518 layout e collegamenti](ALL_MAPS_RENDER_VALIDATION.md)
+- [Studio dell'integrazione mGBA 0.10.5](MGBA_RUNTIME_BRIDGE.md)
 - [Sorgenti C e Python](../research/README.md)
 - [Suite CI](../.github/workflows/research.yml)
 - I test di GitHub **non** eseguono la ROM commerciale; il controllo BPEI è stato eseguito in locale.
