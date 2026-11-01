@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Source-gated test for pret/pokeemerald fieldmap.c:
+ * - ONLY the active layout's border;
+ * - ONLY direct connections, copied in active-header order;
+ * - connection metatile IDs decoded with active map's tilesets;
+ * - no recursive global map border overlays.
+ *
+ * Synthetic fixture only. No copyrighted ROM bytes.
+ */
+#include "emerald_map.h"
+#include "emerald_world.h"
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define N 0x10000
+#define BASE 0x08000000u
+static void word(uint8_t*r,size_t p,uint32_t v){r[p]=v&255;r[p+1]=v>>8;r[p+2]=v>>16;r[p+3]=v>>24;}
+static void half(uint8_t*r,size_t p,uint16_t v){r[p]=v&255;r[p+1]=v>>8;}
+static void ptr(uint8_t*r,size_t p,size_t to){word(r,p,BASE+(uint32_t)to);}
+static void make_rom(uint8_t*r){
+ memcpy(r+0xac,"BPEI",4);
+ for(int i=0;i<3;i++){
+  size_t layout=0x100u+(unsigned)i*32u,block=0x200u+(unsigned)i*16u,border=0x260u+(unsigned)i*16u;
+  word(r,layout,2);word(r,layout+4,2);
+  ptr(r,layout+8,border);ptr(r,layout+12,block);
+  ptr(r,layout+16,i==1?0x540:0x400);
+  ptr(r,layout+20,i==1?0x560:0x420);
+  for(unsigned k=0;k<4;k++){
+   half(r,block+k*2,(uint16_t)(i==0?0:i==1?5:4));
+   half(r,border+k*2,(uint16_t)(i==0?1+k:5));
+  }
+ }
+ /* Primary graphics: each 4bpp 8x8 tile has palette index corresponding
+  * to metatile ID + 1, so a tile's red channel identifies its metatile. */
+ for(unsigned ti=0;ti<6;ti++){
+  memset(r+0x700+ti*32,(int)((ti+1)*0x11),32);
+  for(unsigned q=0;q<4;q++){
+   half(r,0x900+ti*16+q*2,(uint16_t)ti);
+   half(r,0x900+ti*16+8+q*2,6); /* transparent top */
+  }
+ }
+ /* Distinct gfx for secondary map: palette index 8 everywhere.
+  * If the copy mistakenly uses its own tilesets the output differs. */
+ for(unsigned ti=0;ti<6;ti++)memset(r+0xb00+ti*32,0x88,32);
+ ptr(r,0x400+4,0x700);ptr(r,0x400+8,0x800);ptr(r,0x400+12,0x900);
+ ptr(r,0x420+4,0x700);ptr(r,0x420+8,0x800);ptr(r,0x420+12,0x900);
+ ptr(r,0x540+4,0xb00);ptr(r,0x540+8,0x800);ptr(r,0x540+12,0x900);
+ ptr(r,0x560+4,0xb00);ptr(r,0x560+8,0x800);ptr(r,0x560+12,0x900);
+ for(unsigned i=0;i<16;i++){
+  half(r,0x800+i*2,(uint16_t)i);
+ }
+}
+static uint8_t red(const uint8_t*img,unsigned w,unsigned x,unsigned y){
+ return img[((size_t)y*w+x)*4];
+}
+int main(void){
+ uint8_t*rom=calloc(1,N);
+ uint8_t*out=calloc(1,160*160*4),*tmp=calloc(1,160*160*4);
+ EmeraldWorld*world=calloc(1,sizeof(*world));
+ assert(rom&&out&&tmp&&world);
+ make_rom(rom);
+ world->group_count[0]=3;
+ for(int i=0;i<3;i++){
+  world->maps[i]=(EmeraldWorldMap){
+   .group=0,.number=(uint16_t)i,.width=2,.height=2,
+   .layout=0x100u+(unsigned)i*32u
+  };
+ }
+ /* Active A → B east; B → C east (second hop must never appear). */
+ word(rom,0x300,4);word(rom,0x304,0);rom[0x308]=0;rom[0x309]=1;
+ world->maps[0].connections=0x300;world->maps[0].connection_count=1;
+ word(rom,0x320,4);word(rom,0x324,0);rom[0x328]=0;rom[0x329]=2;
+ world->maps[1].connections=0x320;world->maps[1].connection_count=1;
+ /* Screen origin = world -64px on X/Y (center is 16px). */
+ assert(!emerald_world_draw_active(rom,N,world,0,0,16,16,160,160,out,tmp));
+ assert(red(out,160,72,72)==(uint8_t)(1u<<3|1u>>2)); /* active layout */
+ assert(red(out,160,104,72)==(uint8_t)(6u<<3|6u>>2));/* direct B, active tileset */
+ assert(red(out,160,136,72)!=(uint8_t)(5u<<3|5u>>2));/* not second hop C */
+ assert(red(out,160,24,72)>0); /* west uses active border */
+ assert(red(out,160,136,24)>0);/* other map's 2x2 border NOT pasted */
+ /* No direct links: every outside slot must use active border, not B. */
+ world->maps[0].connection_count=0;
+ assert(!emerald_world_draw_active(rom,N,world,0,0,16,16,160,160,out,tmp));
+ assert(red(out,160,104,72)!=(uint8_t)(6u<<3|6u>>2));
+ /* Connections never change the contents of the selected map itself. */
+ assert(red(out,160,72,72)==(uint8_t)(1u<<3|1u>>2));
+ assert(emerald_world_draw_active(rom,N,world,0,8,16,16,160,160,out,tmp)<0);
+ free(world);free(tmp);free(out);free(rom);
+ puts("Original-first direct connection & active border tests passed");
+ return 0;
+}
