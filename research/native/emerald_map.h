@@ -24,6 +24,12 @@ int emerald_map_render_in_active_tileset(const uint8_t*rom,size_t rom_size,
         size_t connected_layout,size_t active_layout,int center_x,int center_y,
         uint8_t*output,size_t output_stride,unsigned width,unsigned height);
 
+/* Stock active backup map: original 7 metatiles west/north/south and
+ * 8 east. The extra eastern column is required by MAP_OFFSET_W=15. */
+int emerald_map_render_active_backup_border(const uint8_t* rom,size_t rom_size,
+ size_t layout_offset,int center_x,int center_y,uint8_t* output,
+ size_t output_stride,unsigned width,unsigned height);
+
 /* Draw original 2x2 MapLayout.border metatiles in a finite band outside
  * a map. border_radius_metatiles = 0 gives the original black-outside
  * behavior. 7 is the vanilla MAP_OFFSET, the maximum supported band here.
