@@ -87,6 +87,9 @@ int emerald_world_plan(const uint8_t*b,size_t len,const EmeraldWorld*w,
    int direction=(int)rd32(b,at);
    if(direction<1||direction>4)continue;
    int32_t offset=(int32_t)rd32(b,at+4);
+   /* Match the verified ROM parser; malformed offsets must never overflow
+    * integer-to-pixel conversion or produce arbitrary distant placements. */
+   if(offset< -2048 || offset>2048)continue;
    unsigned dg=b[at+8],dn=b[at+9];
    int index=emerald_world_lookup(w,dg,dn);
    if(index<0)continue;
