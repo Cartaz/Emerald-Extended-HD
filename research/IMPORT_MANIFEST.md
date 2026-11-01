@@ -17,7 +17,7 @@ Questa cartella contiene la specifica di importazione per gli strumenti sviluppa
 
 - È stato introdotto `research/rom_audit.py`: nuovo parser stdlib verificato sulla ROM BPEI, indipendente dai decoder grafici storici; 6 test sintetici.
 - Il renderer C originale è stato copiato in `research/native/emerald_map.c` e `.h`, compilato con GCC `-Wall -Wextra -Werror`.
-- Sono disponibili la validazione dei CSV e la CI di base; **il decoder Python grafico e il rendering multi-mappa restano ancora da trasferire**.
+- Sono disponibili la validazione dei CSV e la CI di base; **il decoder Python grafico e il rendering multi-mappa sono stati portati in `research/emerald_render.py` e `research/connected_render.py`; restano da validare nel runtime mGBA**.
 
 ## Precondizioni dell'importazione
 
