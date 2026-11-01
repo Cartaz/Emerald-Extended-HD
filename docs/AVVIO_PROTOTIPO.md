@@ -13,7 +13,7 @@ Serve il dump personale **italiano BPEI da 16 MiB in formato `.gba`**, conservat
 3. Aprire PowerShell in quella cartella e lanciare:
 
 ```powershell
-.\SmeraldoHD_Experimental.exe --rom "C:\Percorso\Privato\PokemonSmeraldo.gba"
+.\SmeraldoHD_World.exe --rom "C:\Percorso\Privato\PokemonSmeraldo.gba"
 ```
 
 Non aprire l'eseguibile con un doppio clic prima dell'aggiunta di un selettore grafico del file ROM: la versione sperimentale richiede ancora un percorso.
@@ -25,7 +25,7 @@ La build **è stata compilata su GitHub Actions**, ma l'uso con ROM su un PC Win
 Scaricare l'artefatto **`bpei-local-headless-scout-linux-x64`** dell'ultima build verde. Estrarre tutti i file, incluse le librerie.
 
 ```bash
-LD_LIBRARY_PATH=. ./mgba_sdl_extended --rom "/percorso/privato/PokemonSmeraldo.gba"
+LD_LIBRARY_PATH=. ./mgba_sdl_world --rom "/percorso/privato/PokemonSmeraldo.gba"
 ```
 
 Su CachyOS assicurarsi di avere SDL2 disponibile. La build richiede x86-64 e librerie di sistema compatibili.
@@ -54,3 +54,12 @@ Lo scaling 4K resta nearest-neighbor e intero: un framebuffer 960×640 può esse
 - Le scene fuori dal rettangolo centrale non contengono ancora NPC/sprite dinamici.
 - Controllare i report su [GitHub](../docs/QA_AUDIT_2026_11_01.md) per i test effettivamente riusciti.
 - Se la ROM non viene riconosciuta, verificare che sia la versione italiana **BPEI** e che il file sia una ROM 16 MiB non compressa.
+
+
+## Nuovo motore geografico (518 mappe)
+
+- Linux: eseguire `mgba_sdl_world`; `mgba_sdl_extended` è il vecchio prototipo Albanova.
+- Windows: eseguire `SmeraldoHD_World.exe`; `SmeraldoHD_Experimental.exe` è il vecchio prototipo.
+- La selezione geografica usa l'header della mappa attiva e le connessioni della ROM. La corrispondenza della telecamera, gli NPC e gli effetti fuori viewport non sono ancora verificati per tutte le mappe.
+- Per gli interni artificiali resta il nero originale; i bordi indoor decorativi speciali non sono ancora riprodotti.
+- Rapporto: [WORLD_RENDERER_MILESTONE](WORLD_RENDERER_MILESTONE.md).
