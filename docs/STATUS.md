@@ -22,7 +22,8 @@
 | Renderer mappe collegate | **Offline funzionante** | `research/connected_render.py`; offset locali e precedenza mappa attiva |
 | CI GitHub (sintetica) | **Attiva** | 6 test Python, validazione CSV, GCC build + C smoke test |
 | Emulazione headless con ROM BPEI | **Riuscita** | 420 frame in libmGBA 0.10.5; frame counter e fingerprint: [report](MGBA_HEADLESS_BOOT_VERIFIED.md) |
-| Rendering 960×640 in tempo reale dentro mGBA | **NON completato** | Nessuna build giocabile validata |
+| Rendering 960×640 in tempo reale dentro mGBA | **Primo prototipo funzionante, limitato** | Albanova + Percorso 101, GUI SDL2 testata con driver dummy, frame 7000 verificato [dettagli](INGAME_960_FIRST_MILESTONE.md) |
+| Supporto 960×640 generale su tutte le mappe | **NON completato** | Manca selezione mappa/stato RAM, sprite fuori dalla visuale centrale e altri ambienti |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
 
