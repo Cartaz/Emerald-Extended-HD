@@ -1,5 +1,7 @@
 # Ripristino dei border blocks originali — 2026-11-01
 
+> **CORREZIONE SUCCESSIVA (vincolante):** questo documento descrive la prima implementazione, che ricopriva TUTTI i layout collegati con il loro bordo. Le osservazioni dell'utente hanno dimostrato che la composizione globale NON è il comportamento originale del gioco. Il renderer in-game è stato sostituito con la logica della SOLA MAPPA ATTIVA e delle connessioni dirette. La fascia di 7 metatile era un'ipotesi conservativa, non una verifica di ogni camera vanilla. Per il comportamento attuale consultare [ACTIVE_MAP_BORDER_CORRECTION.md](ACTIVE_MAP_BORDER_CORRECTION.md) e [FIDELITY_BASELINE_ACTIVE_MAP_2026_11_01.md](FIDELITY_BASELINE_ACTIVE_MAP_2026_11_01.md). I vecchi conteggi di bordo non certificano visibilità originale.
+
 ## Problema osservato
 
 Nei prototipi precedenti, fuori dalle dimensioni delle mappe autentiche e dove non esistevano connessioni, il compositor disegnava immediatamente il nero. In Pokémon Smeraldo originale si usa invece un **pattern 2×2 di metatile definito da `MapLayout.border`**. Questo è importante intorno ad Albanova e Petalipoli.
