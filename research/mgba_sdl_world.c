@@ -35,15 +35,16 @@ static int drawable_type(unsigned type) {
  return type>=1 && type<=6;
 }
 int main(int argc,char**argv){
- const char *rom_path=NULL,*script=NULL,*snapshot=NULL;
+ const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL;
  unsigned max_frames=0,snapshot_frame=0;
  for(int i=1;i<argc;i++){
   if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
   else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
   else if(!strcmp(argv[i],"--script")&&i+1<argc)script=argv[++i];
+  else if(!strcmp(argv[i],"--save")&&i+1<argc)save_path=argv[++i];
   else if(!strcmp(argv[i],"--snapshot")&&i+1<argc)snapshot=argv[++i];
   else if(!strcmp(argv[i],"--snapshot-frame")&&i+1<argc)snapshot_frame=(unsigned)strtoul(argv[++i],NULL,10);
-  else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N]\n");return 2;}
+  else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--save private_128kb.sav] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N]\n");return 2;}
  }
  struct Event*events=calloc(8192,sizeof(*events));
  size_t event_count=0,event_cursor=0;
@@ -77,6 +78,27 @@ int main(int argc,char**argv){
  core->setVideoBuffer(core,live,W);
  struct VFile*vf=VFileFromConstMemory(rom,ROM_SIZE);
  if(!vf||!core->loadROM(core,vf)){fputs("mGBA ROM load error\n",stderr);return 3;}
+ /* The user's recovered save is loaded into an in-memory temporary
+  * mGBA VFile. Its on-disk source is read-only; closing mGBA never writes
+  * the original save. The emulator remains the original 0.10.5 core. */
+ if(save_path){
+  FILE*sf=fopen(save_path,"rb");
+  if(!sf){perror("private save");return 3;}
+  uint8_t *data=malloc(128u*1024u);
+  if(!data){fclose(sf);return 3;}
+  int exact=fread(data,1,128u*1024u,sf)==128u*1024u && fgetc(sf)==EOF;
+  fclose(sf);
+  if(!exact){memset(data,0,128u*1024u);free(data);
+   fputs("Expected exactly 128KiB Flash128 save\n",stderr);return 3;
+  }
+  struct VFile*in_memory=VFileMemChunk(data,128u*1024u);
+  memset(data,0,128u*1024u);free(data);
+  if(!in_memory || !core->loadTemporarySave(core,in_memory)){
+   if(in_memory)in_memory->close(in_memory);
+   fputs("mGBA temporary save setup failed\n",stderr);return 3;
+  }
+  fprintf(stderr,"Private Flash128 save loaded in memory\n");
+ }
  core->reset(core);
  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,"0");
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)!=0){
