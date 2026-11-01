@@ -60,14 +60,15 @@ static void tile8(uint8_t* out,size_t pitch,unsigned width,unsigned height,
   memcpy(dest,palettes[(e>>12)&15][id],3);dest[3]=255;
  }
 }
-int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,int cx,int cy,
+static int emerald_map_render_internal(const uint8_t*rom,size_t len,size_t layout,
+ size_t tileset_layout,int cx,int cy,
  uint8_t*out,size_t pitch,unsigned w,unsigned h,unsigned border_radius_metatiles){
  if(!rom||!out||len<0xC0||memcmp(rom+0xAC,"BPEI",4)!=0||!w||!h||w>4096||h>4096||
     pitch<(size_t)w*4 || pitch>SIZE_MAX/h || border_radius_metatiles>7)return -1;
  struct Src s={rom,len};uint32_t lw,lh;size_t blocks,p,s2,border=0;
  if(!u32(s,layout,&lw)||!u32(s,layout+4,&lh)||
     lw==0||lh==0||lw>1024||lh>1024||
-    !ptr(s,layout+12,&blocks)||!ptr(s,layout+16,&p)||!ptr(s,layout+20,&s2)||
+    !ptr(s,layout+12,&blocks)||!ptr(s,tileset_layout+16,&p)||!ptr(s,tileset_layout+20,&s2)||
     (size_t)lw*lh>(len-blocks)/2)return -2;
  if(border_radius_metatiles && (!ptr(s,layout+8,&border)||len-border<8))return -2;
  struct Tileset primary={0},secondary={0};int status=-3;
@@ -141,6 +142,24 @@ int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,in
  status=0;
 done:
  free(primary.tiles);free(secondary.tiles);return status;
+}
+
+/* Connected maps contribute metatile IDs while the GBA keeps the active
+ * map's palettes and tileset definitions; see pret/pokeemerald fieldmap.c.
+ * Preserve the target's layout ID but render through active tileset resources.
+ */
+int emerald_map_render_in_active_tileset(const uint8_t*rom,size_t len,
+ size_t connected_layout,size_t active_layout,int cx,int cy,
+ uint8_t*out,size_t pitch,unsigned w,unsigned h){
+ return emerald_map_render_internal(rom,len,connected_layout,active_layout,
+                                   cx,cy,out,pitch,w,h,0);
+}
+
+int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,
+ int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h,
+ unsigned border_radius_metatiles){
+ return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
+                                   out,pitch,w,h,border_radius_metatiles);
 }
 
 /* Preserve the historical black-outside API for all existing callers. */
