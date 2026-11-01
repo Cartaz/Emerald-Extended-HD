@@ -17,6 +17,8 @@ Salvataggio: Flash128 recuperato dallo snapshot personale `.st2.gz` (generazioni
 7. Frame 14700: `STARMIE usa SURF!`; frame 15800: personaggio visibilmente in acqua sulla cavalcatura di Surf; prosegue nuotando.
 8. Frame 16800: incontro selvatico con **Wingull femmina Lv.23**, che ha interrotto il percorso. Non dichiarare transizione a una nuova rotta.
 
+**Ramo di replay indipendente — Bici da corsa (Mach Bike):** Lo zaino, sezione `STRUM. BASE`, contiene `BICI CORSA` con bollino `SEL` (registrata). Con lo stesso salvataggio si parte dall'uscita della Fabbrica Lotta e si esegue `Select` al frame 8800; il personaggio sale sulla Bici da corsa e percorre il viale verso destra (input frame 8950–9030). Evidenza effettiva da screenshot di gioco, replay `research/replays/2026-11-01_mach_bike.txt`. L'altra bicicletta `BICI CROSS` non risulta nell'inventario attualmente aperto; lo scambio da Rydel a Ciclamipoli **non è stato ancora eseguito**.
+
 **Verifica tecnica importante:** Il file raw della cattura stock termina con suffisso storico `.bgra`, ma il `color_t` della build mGBA usata è effettivamente RGBA in ordine di byte: convertire i frame con `Image.frombytes('RGBA',(240,160),buffer,'raw','RGBA')`. Interpretarli come BGRA scambierebbe rosso/blu e farebbe apparire l'acqua arancione, un **errore del visualizzatore**, non un difetto accertato della ROM o dell'emulazione.
 
 ## Stato delle attività
@@ -31,7 +33,8 @@ Salvataggio: Flash128 recuperato dallo snapshot personale `.st2.gz` (generazioni
 | Surf Starmie, navigazione e incontro selvatico | PASS |
 | Registrazione mappa runtime Bluruvia | NON VERIFICATO |
 | Sub, Cascata, Taglio, Forza, Spaccaroccia, Flash | NON TESTATI |
-| Bicicletta da corsa/cross | NON TESTATE |
+| Bici da corsa / Mach Bike | PASS (Select, movimento, collisione stradale) |
+| Bici cross / Acro Bike | NON TESTATA (scambio bici non effettuato) |
 | Visita delle 518 mappe in gioco | NON COMPLETATA |
 | Sprite/animazioni HD oltre 240×160 | NON VERIFICATI |
 
