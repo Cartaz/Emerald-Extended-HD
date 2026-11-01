@@ -28,13 +28,14 @@ static unsigned sdl_key(int key) {
 
 int main(int argc,char **argv) {
  unsigned max_frames=0,sample_frame=0;
- const char*script=NULL,*snapshot=NULL;
+ const char*script=NULL,*snapshot=NULL,*rom_path=NULL;
  for(int i=1;i<argc;i++) {
-  if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
+  if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
+  else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
   else if(!strcmp(argv[i],"--script")&&i+1<argc)script=argv[++i];
   else if(!strcmp(argv[i],"--snapshot")&&i+1<argc)snapshot=argv[++i];
   else if(!strcmp(argv[i],"--snapshot-frame")&&i+1<argc)sample_frame=(unsigned)strtoul(argv[++i],NULL,10);
-  else {fputs("Usage: emerald_hd_sdl [--frames N] [--script INPUT.txt] [--snapshot PREFIX] [--snapshot-frame N]\n",stderr);return 2;}
+  else {fputs("Usage: emerald_hd_sdl [--rom local.gba] [--frames N] [--script INPUT.txt] [--snapshot PREFIX] [--snapshot-frame N]\n",stderr);return 2;}
  }
  struct Event*events=calloc(8192,sizeof(*events));
  size_t count=0, next=0;
@@ -50,8 +51,14 @@ int main(int argc,char **argv) {
  uint8_t*background=malloc(EW*EH*4);
  uint8_t*scratch=malloc(EW*EH*4);
  if(!rom||!live||!reference||!frame||!background||!scratch) return 2;
- if(fread(rom,1,ROM_SIZE,stdin)!=ROM_SIZE || fgetc(stdin)!=EOF ||
-    memcmp(rom+0xac,"BPEI",4))return 2;
+ FILE*input=rom_path?fopen(rom_path,"rb"):stdin;
+ if(!input){fprintf(stderr,"Cannot open private ROM file\n");return 2;}
+ int rom_read_ok=fread(rom,1,ROM_SIZE,input)==ROM_SIZE && fgetc(input)==EOF;
+ if(rom_path)fclose(input);
+ if(!rom_read_ok || memcmp(rom+0xac,"BPEI",4)){
+  fputs("Expected one locally supplied 16 MiB BPEI ROM\n",stderr);
+  return 2;
+ }
  size_t littleroot=0,route101=0;
  if(emerald_map_layout_for_group(rom,ROM_SIZE,0x4832bc,0,9,&littleroot) ||
     emerald_map_layout_for_group(rom,ROM_SIZE,0x4832bc,0,16,&route101) ||
