@@ -76,12 +76,17 @@ def recover_zip(path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--state-gz",type=Path,required=True)
-    p.add_argument("--sav-zip",type=Path,required=True)
+    p.add_argument("--state-gz",type=Path)
+    p.add_argument("--sav-zip",type=Path)
     p.add_argument("--out-dir",type=Path,required=True)
     a=p.parse_args()
-    outputs=[("smeraldo_st2_flash128_recovered.sav",recover_state(a.state_gz)),
-             ("angelo_flash128_experimental.sav",recover_zip(a.sav_zip))]
+    if not a.state_gz and not a.sav_zip:
+        p.error("provide --state-gz or --sav-zip")
+    outputs=[]
+    if a.state_gz:
+        outputs.append(("smeraldo_st2_flash128_recovered.sav",recover_state(a.state_gz)))
+    if a.sav_zip:
+        outputs.append(("angelo_flash128_experimental.sav",recover_zip(a.sav_zip)))
     a.out_dir.mkdir(parents=True,exist_ok=True)
     for name,(data,info) in outputs:
         dest=a.out_dir/name
