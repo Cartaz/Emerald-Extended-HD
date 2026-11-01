@@ -1,0 +1,98 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Headless, read-only mGBA experiment.
+ * Consumes a verified personal GBA ROM from stdin, never a ROM path.
+ * Outputs ONLY numerical frame fingerprints; no image, save, or ROM dump.
+ */
+#include <mgba/core/core.h>
+#include <mgba-util/vfs.h>
+#include <inttypes.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define ROM_SIZE (16u * 1024u * 1024u)
+#define WIDTH 240u
+#define HEIGHT 160u
+#define FRAMES 420u
+
+static uint64_t fnv64(const void *src, size_t bytes) {
+    const uint8_t *p = src;
+    uint64_t h = UINT64_C(14695981039346656037);
+    for (size_t i = 0; i < bytes; ++i) {
+        h ^= p[i];
+        h *= UINT64_C(1099511628211);
+    }
+    return h;
+}
+
+int main(void) {
+    int rc = 1;
+    uint8_t *rom = malloc(ROM_SIZE);
+    color_t *pixels = NULL;
+    struct mCore *core = NULL;
+    struct VFile *vf = NULL;
+    if (!rom) { fputs("Allocation failure\n", stderr); goto end; }
+    if (fread(rom, 1, ROM_SIZE, stdin) != ROM_SIZE || fgetc(stdin) != EOF) {
+        fputs("Invalid ROM byte count\n", stderr); goto end;
+    }
+    if (memcmp(rom + 0xAC, "BPEI", 4) != 0) {
+        fputs("Unrecognized game code\n", stderr); goto end;
+    }
+
+    core = mCoreCreate(mPLATFORM_GBA);
+    if (!core || !core->init(core)) {
+        fputs("Failed to initialize GBA core\n", stderr); goto end;
+    }
+    unsigned width = 0, height = 0;
+    core->desiredVideoDimensions(core, &width, &height);
+    if (width != WIDTH || height != HEIGHT) {
+        fputs("Unexpected emulated video size\n", stderr); goto end;
+    }
+    pixels = calloc((size_t)WIDTH * HEIGHT, sizeof(*pixels));
+    if (!pixels) { fputs("Video allocation failed\n", stderr); goto end; }
+    core->setVideoBuffer(core, pixels, WIDTH);
+
+    vf = VFileFromConstMemory(rom, ROM_SIZE);
+    if (!vf) { fputs("Failed to open memory ROM\n", stderr); goto end; }
+    if (!core->loadROM(core, vf)) {
+        fputs("GBA core rejected ROM\n", stderr);
+        vf->close(vf);
+        vf = NULL;
+        goto end;
+    }
+    /* loadROM transfers VFile ownership to mGBA. */
+    vf = NULL;
+    core->reset(core);
+    char game_code[5] = {0};
+    core->getGameCode(core, game_code);
+    if (memcmp(game_code, "BPEI", 4) != 0) {
+        fputs("GBA core reported incorrect game code\n", stderr);
+        goto end;
+    }
+    printf("{\"platform\":\"GBA\",\"game_code\":\"BPEI\",\"resolution\":[240,160],"
+           "\"frame_samples\":[");
+    const unsigned samples[] = {1, 60, 180, 420};
+    size_t next = 0;
+    for (unsigned i = 1; i <= FRAMES; ++i) {
+        core->runFrame(core);
+        if (next < sizeof samples / sizeof *samples && samples[next] == i) {
+            if (next) putchar(',');
+            printf("{\"requested_frame\":%u,\"emulator_frame_counter\":%u,"
+                   "\"rgba_frame_fnv64\":\"%016" PRIx64 "\"}",
+                   i, core->frameCounter(core),
+                   fnv64(pixels, (size_t)WIDTH * HEIGHT * sizeof *pixels));
+            ++next;
+        }
+    }
+    puts("],\"rom_written_to_disk\":false,\"pixel_dumped\":false,"
+         "\"note\":\"Headless mGBA boot only; no overworld camera position yet\"}");
+    rc = 0;
+end:
+    /* The core owns its VFile after a successful loadROM. */
+    if (core) core->deinit(core);
+    if (vf) vf->close(vf);
+    if (rom) { memset(rom, 0, ROM_SIZE); free(rom); }
+    if (pixels) { memset(pixels, 0, (size_t)WIDTH * HEIGHT * sizeof(*pixels)); free(pixels); }
+    return rc;
+}
