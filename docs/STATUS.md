@@ -23,6 +23,9 @@
 | CI GitHub (sintetica) | **Attiva** | 6 test Python, validazione CSV, GCC build + C smoke test |
 | Emulazione headless con ROM BPEI | **Riuscita** | 420 frame in libmGBA 0.10.5; frame counter e fingerprint: [report](MGBA_HEADLESS_BOOT_VERIFIED.md) |
 | Rendering 960×640 in tempo reale dentro mGBA | **Primo prototipo funzionante, limitato** | Albanova + Percorso 101, GUI SDL2 testata con driver dummy, frame 7000 verificato [dettagli](INGAME_960_FIRST_MILESTONE.md) |
+| Identità di mappa durante emulazione | **Verificata su 3 ambienti** | RAM MapHeader completo 28 byte; intro 25:40, Albanova 0:9, casa 1:0 |
+| Transizione verso interno e cornice nera | **Verificata** | 10.300 frame, test reale, [rapporto QA](QA_AUDIT_2026_11_01.md) |
+| Telecamera per-frame e pixel art 4K | **Corretti in codice** | Match su ogni frame agganciato, integer nearest neighbor; 4K fisico non testato |
 | Supporto 960×640 generale su tutte le mappe | **NON completato** | Manca selezione mappa/stato RAM, sprite fuori dalla visuale centrale e altri ambienti |
 | NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
 | Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
