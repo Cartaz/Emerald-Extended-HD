@@ -1,0 +1,90 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Local headless mGBA exploratory runner (no ROM is included).
+ * This tool explicitly saves game pixels ONLY when run by the ROM owner.
+ * Never run with --shots in public CI or upload those outputs publicly.
+ *
+ * Reads a 16 MiB BPEI ROM from stdin. Input script is text:
+ * frame button-mask   (A=1 B=2 SELECT=4 START=8 RIGHT=16 LEFT=32 UP=64 DOWN=128)
+ * Held until next entry; examples: "480 1", "484 0".
+ *
+ * Emits native 240x160 GBA frames as raw 32-bit color_t image data locally.
+ */
+#include <mgba/core/core.h>
+#include <mgba-util/vfs.h>
+#include <mgba/internal/gba/input.h>
+#include <inttypes.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define ROM_SIZE (16u * 1024u * 1024u)
+#define W 240u
+#define H 160u
+struct KeyEvent { unsigned frame,mask; };
+static int cmp_event(const void*a,const void*b) {
+    const struct KeyEvent*x=a,*y=b;
+    return (x->frame>y->frame)-(x->frame<y->frame);
+}
+static void screenshot(const char*base,unsigned frame,const color_t *pixels) {
+    if(!base || !*base)return;
+    char name[1024];
+    if(snprintf(name,sizeof(name),"%s_%06u.bgra",base,frame)<0)return;
+    FILE*f=fopen(name,"wb");
+    if(!f){fprintf(stderr,"cannot save frame %u\n",frame);return;}
+    fwrite(pixels,sizeof(*pixels),W*H,f);
+    fclose(f);
+    fprintf(stderr,"local-shot:%u\n",frame);
+}
+int main(int argc,char**argv) {
+    unsigned frames=6000,interval=600,start_shots=0;
+    const char *prefix=NULL,*script=NULL;
+    unsigned auto_a_period=0;
+    for(int a=1;a<argc;a++){
+        if(!strcmp(argv[a],"--frames")&&a+1<argc)frames=(unsigned)strtoul(argv[++a],NULL,10);
+        else if(!strcmp(argv[a],"--every")&&a+1<argc)interval=(unsigned)strtoul(argv[++a],NULL,10);
+        else if(!strcmp(argv[a],"--start-shots")&&a+1<argc)start_shots=(unsigned)strtoul(argv[++a],NULL,10);
+        else if(!strcmp(argv[a],"--shots")&&a+1<argc)prefix=argv[++a];
+        else if(!strcmp(argv[a],"--script")&&a+1<argc)script=argv[++a];
+        else if(!strcmp(argv[a],"--auto-a")&&a+1<argc)auto_a_period=(unsigned)strtoul(argv[++a],NULL,10);
+        else {fputs("Usage: scout --frames N [--every N] [--start-shots N] [--shots PREFIX] [--script FILE] [--auto-a PERIOD]\n",stderr);return 2;}
+    }
+    if(frames>500000 || !frames || (prefix && !interval))return 2;
+    struct KeyEvent *events=NULL;size_t event_count=0;
+    if(script){
+        FILE*f=fopen(script,"r");if(!f){perror("script");return 2;}
+        events=calloc(4096,sizeof(*events));
+        if(!events){fclose(f);return 2;}
+        while(event_count<4096 && fscanf(f,"%u %u",&events[event_count].frame,&events[event_count].mask)==2)event_count++;
+        fclose(f);
+        qsort(events,event_count,sizeof(*events),cmp_event);
+    }
+    uint8_t*rom=malloc(ROM_SIZE);
+    color_t*pixels=calloc(W*H,sizeof(*pixels));
+    if(!rom||!pixels){fputs("OOM\n",stderr);return 1;}
+    if(fread(rom,1,ROM_SIZE,stdin)!=ROM_SIZE || fgetc(stdin)!=EOF || memcmp(rom+0xac,"BPEI",4)){
+        fputs("Expected 16 MiB BPEI ROM on stdin\n",stderr);return 1;
+    }
+    struct mCore*core=mCoreCreate(mPLATFORM_GBA);
+    if(!core||!core->init(core)){fputs("mGBA init error\n",stderr);return 1;}
+    mCoreInitConfig(core,"emerald-scout");mCoreLoadConfig(core);
+    core->setVideoBuffer(core,pixels,W);
+    struct VFile*vf=VFileFromConstMemory(rom,ROM_SIZE);
+    if(!vf||!core->loadROM(core,vf)){fputs("ROM load failed\n",stderr);return 1;}
+    core->reset(core);
+    size_t next=0;
+    unsigned mask=0;
+    for(unsigned frame=1;frame<=frames;frame++){
+        while(next<event_count && events[next].frame<=frame){mask=events[next].mask;next++;}
+        unsigned effective=mask;
+        if(!script && auto_a_period)effective=((frame%auto_a_period)<5)?1:0;
+        core->setKeys(core,effective);
+        core->runFrame(core);
+        if(frame>=start_shots&&prefix&&(frame%interval==0||frame==frames))
+            screenshot(prefix,frame,pixels);
+    }
+    printf("headless scout done frames=%u count=%u\n",frames,core->frameCounter(core));
+    mCoreConfigDeinit(&core->config);core->deinit(core);
+    memset(rom,0,ROM_SIZE);free(rom);free(pixels);free(events);
+    return 0;
+}
