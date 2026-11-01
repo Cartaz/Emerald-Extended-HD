@@ -1,0 +1,49 @@
+# Stato del progetto — 2026-11-01
+
+## Cosa è effettivamente verificato
+
+| Ambito | Esito | Evidenza |
+| --- | --- | --- |
+| Identificazione dump | Confermata | ROM italiana `BPEI`, 16 MiB, SHA-1 `1692db322400c3141c5de2db38469913ceb1f4d4` |
+| Parsing struttura mappe | Funzionante nello strumento offline | 34 gruppi, 518 riferimenti |
+| Parsing tileset | Sperimentale ma funzionante su campioni | Tile 4bpp, colori 15-bit, compressione LZ77 |
+| Render metatile statici | Compilato in C e riprodotto in Python | Confronto C/Python pixel a pixel su campioni |
+| Raccordi esterni | Rendering offline dimostrato | Componente principale di 49 mappe |
+| Panorama globale Hoenn | Generata mega-immagine offline | 12.800×6.128 px nel riferimento precedente |
+| Perimetro 4× | Generato con margine esterno | Canvas espanso 13.760×6.768 px |
+| Zonizzazione esterna | Provvisoria | 16 macro-zone di lavoro, 131.280 metatile nell'area di riempimento conservativa |
+| Catalogo tutte le mappe | Inventariato | 518 mappe; gruppi, dimensioni, warp, connessioni |
+| Bordi INDOOR | Verificati dal dump | 307 `INDOOR`, 295 neri, 12 non neri |
+| Regola finale sugli interni | Decisione di prodotto | 302 non estendere, 5 da valutare |
+| Rendering 960×640 in tempo reale dentro mGBA | **NON completato** | Nessuna build giocabile validata |
+| NPC, OAM, animazioni, priorità sprite | **NON completato** | Richiede lettura dello stato GBA in runtime |
+| Test di gioco end-to-end | **NON eseguiti** | Mancano build integrata ed esecuzione continua |
+
+## Rischi tecnici aperti
+
+1. **Accuratezza del raccordo globale:** otto incongruenze sui cicli dei collegamenti (differenze nell'ordine di pochi metatile) sono comparse nel prototipo; risolverle prima di fissare le coordinate globali.
+2. **Falsa area di riempimento:** la dilatazione di ogni mappa con il rettangolo 960×640 produce una sovrastima: alcuni bordi non possono comparire davvero perché la telecamera non raggiunge quei punti. Introdurre la maschera delle posizioni valide del giocatore/telecamera.
+3. **Composizione GBA:** parte centrale deve essere uguale al frame mGBA in condizioni comparabili; in ROM statica mancano OAM, eventi, palette in tempo reale, animazioni e stato degli script.
+4. **Mappe dinamiche:** basi segrete, Torre Miraggio, Piramide Lotta, modifiche di metatile e oggetti richiedono cache invalidabile e segnali emulati.
+5. **Mappe con confini intenzionali:** per gli interni non è una mancanza di dati da riempire. `mapLayout.border` definisce già cosa mostrare fuori dalla stanza.
+6. **Risoluzione e monitor:** 960×640 a 3× riempie 2880×1920 su 3840×2160; attenzione a menu/battaglie in 240×160.
+
+## Distinzione fra prove
+
+- **ROM verificata:** lettura su binario italiano fornito dall'utente; non includere quel binario nella repo.
+- **Renderer offline:** immagini ricavate dai metatile originali; non sono screenshot catturati dal gameplay.
+- **Filler precedente:** riempimento euristico indiscriminato; produceva artefatti a strisce; non è soluzione approvata.
+- **Renderer mGBA:** è l'obiettivo, non va descritto come completato.
+
+## Prossimo risultato richiesto
+
+Generare una matrice di decisioni *per singola mappa* basata su:
+- `mapType`;
+- 2×2 metatile `mapLayout.border`, resi con le palette originali;
+- identificativo e nome della mappa;
+- raggiungibilità delle posizioni della telecamera;
+- geometria visibile quando la finestra passa a 960×640;
+- presenza di contenuti dinamici;
+- decisione `KEEP_ROM_BORDER` / `EXTEND_DECOR_ONLY` / `REVIEW_MANUALLY`.
+
+**Nessuna modifica alle collisioni, ai trigger e al gameplay.**
