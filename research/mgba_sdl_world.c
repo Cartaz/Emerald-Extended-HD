@@ -174,6 +174,19 @@ int main(int argc,char**argv){
   core->setKeys(core,autosurvey.started? (unsigned)autosurvey.keys : held|script_keys);
   core->runFrame(core);
   if(autosurvey.enabled)sm_auto_tick(&autosurvey,core,frame_no);
+  /* ROM-first read-only probe: saveblock offsets may move after battle.
+   * Bounded 256-byte window, emit only map coordinate candidates. */
+  if(autosurvey.enabled && (frame_no==18000u||frame_no==19400u||frame_no==20700u)){
+    for(int delta=-128;delta<=128;delta+=4){
+      uint32_t base=(uint32_t)(0x02025a38+delta);
+      unsigned xx=core->busRead8(core,base)|((unsigned)core->busRead8(core,base+1)<<8);
+      unsigned yy=core->busRead8(core,base+2)|((unsigned)core->busRead8(core,base+3)<<8);
+      unsigned gg=core->busRead8(core,base+4);
+      unsigned nn=core->busRead8(core,base+5);
+      if(xx<20&&yy<20&&gg==0&&nn==16)
+        fprintf(stderr,"AUTO_RAM_CANDIDATE frame=%u delta=%d x=%u y=%u\n",frame_no,delta,xx,yy);
+    }
+  }
   /* Read-only active MapHeader detection every 30 frames and on snapshots.
    * A warp invalidates all cached artwork even if a transition fades out. */
   if((!autosurvey.enabled || sm_auto_target_live(&autosurvey,core)) &&
