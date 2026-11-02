@@ -149,13 +149,22 @@ def publish(repo,report,*,push):
     if _git(repo,"status","--porcelain","--",ROOT_DIR):
         # The only changed paths should be images and approved metadata just imported.
         pass
-    _git(repo,"add","--",ROOT_DIR)
+    allowed=sorted(report["sha256_by_path"])
+    # Stage only ZIP-validated files. Force-add the PNGs even if an old
+    # global *.png ignore rule is still present in a user's checkout.
+    for offset in range(0,len(allowed),64):
+        _git(repo,"add","-f","--",*allowed[offset:offset+64])
+    tracked=_git(repo,"ls-files","--cached","--",ROOT_DIR).splitlines()
+    screenshot_paths={p for p in tracked if p.endswith(".png")}
+    expected={p for p in allowed if p.endswith(".png")}
+    if not expected.issubset(screenshot_paths) or len(expected)!=2*report["pairs"]:
+        raise ValueError(f"Git did not stage all screenshot pairs: {len(expected & screenshot_paths)}/{len(expected)}")
     changes=_git(repo,"diff","--cached","--name-only")
     if not changes:
         print("No new screenshots to commit")
         return
-    if any(not path.startswith(ROOT_DIR+"/") for path in changes.splitlines()):
-        raise ValueError("Unsafe staged path; aborting")
+    if any(path not in report["sha256_by_path"] for path in changes.splitlines()):
+        raise ValueError("Unsafe or unexpected staged path; aborting")
     _git(repo,"commit","-m",f"fieldwork: publish {report['pairs']} same-frame original/HD screenshot pairs")
     if push:
         _git(repo,"push","origin","main")
