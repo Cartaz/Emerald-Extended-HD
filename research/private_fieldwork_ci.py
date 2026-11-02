@@ -65,7 +65,7 @@ def execute(out:Path,save:Path):
         raise RuntimeError("Private mGBA run failed, returncode="+str(p.returncode)+
                            "; safe diagnostics="+repr(safe[-10:])[:1800])
     logs=[s for s in p.stderr.decode("utf-8","replace").splitlines()
-          if s.startswith(("world-map-change:","world-runtime-finished","AUTO_START ","AUTO_DONE ","AUTO_RAM_CANDIDATE "))]
+          if s.startswith(("world-map-change:","world-runtime-finished","AUTO_START ","AUTO_DONE ","AUTO_RAM_CANDIDATE ","AUTO_SAVE_POINTER "))]
     return logs[-40:]
 
 def load_trace(path:Path):

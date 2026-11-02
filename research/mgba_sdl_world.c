@@ -185,6 +185,15 @@ int main(int argc,char**argv){
       unsigned nn=core->busRead8(core,base+5);
       if(xx<20&&yy<20&&gg==0&&nn==16)
         fprintf(stderr,"AUTO_RAM_CANDIDATE frame=%u delta=%d x=%u y=%u\n",frame_no,delta,xx,yy);
+      if(xx<20&&yy<20&&gg==0&&nn==16){
+        /* Discover the IWRAM slot holding gSaveBlock1Ptr: its target is
+         * the empirically matched BPEI SaveBlock1.pos/map ID pair. */
+        for(uint32_t slot=0x03000000u;slot<0x03008000u;slot+=4u){
+          if(core->busRead32(core,slot)==base)
+            fprintf(stderr,"AUTO_SAVE_POINTER frame=%u slot=0x%08x delta=%d x=%u y=%u\n",
+                    frame_no,slot,delta,xx,yy);
+        }
+      }
     }
   }
   /* Read-only active MapHeader detection every 30 frames and on snapshots.
