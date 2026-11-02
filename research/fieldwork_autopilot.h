@@ -81,7 +81,14 @@ static int sm_auto_choose(SmAuto*a,int x,int y){
  int goal=-1;
  while(read<count){
   int cur=q[read++];
-  if(a->goal[cur]&&!a->visited[cur]){goal=cur;break;}
+  if(a->goal[cur]&&!a->visited[cur]){
+     /* Route 101 north/south borders lead to different live maps. Defer
+      * these exit cells until all other exterior positions were probed. */
+     int y=cur/20;
+     if(!(a->group==0 && a->number==16 && (y==0||y==19))){
+        goal=cur;break;
+     }
+  }
   for(int d=0;d<4;d++){
    int nx=cur%20+sm_dx[d],ny=cur/20+sm_dy[d],next=ny*20+nx;
    if(nx<0||ny<0||nx>=20||ny>=20||a->blocked[cur][d])continue;
@@ -89,16 +96,29 @@ static int sm_auto_choose(SmAuto*a,int x,int y){
    queued[next]=1;prev[next]=cur;dirs[next]=d;q[count++]=next;
   }
  }
- if(goal<0)return -1;
+ if(goal<0){
+   /* Revisit connection exits only after the safe frontier is exhausted.
+    * Record one actual warp; do not claim all exit-lane tiles visited. */
+   for(int i=0;i<count;i++){
+     int candidate=q[i],y=candidate/20;
+     if(a->goal[candidate]&&!a->visited[candidate] &&
+        (a->group!=0||a->number!=16||y==0||y==19)){
+        goal=candidate;break;
+     }
+   }
+   if(goal<0)return -1;
+ }
  int at=goal;
  while(prev[at]>=0&&prev[at]!=root)at=prev[at];
  if(prev[at]<0)return -1;
  return dirs[at];
 }
-static void sm_auto_press(SmAuto*a,int dir,int x,int y,int frames){
+static void sm_auto_press(SmAuto*a,int dir,int x,int y,int frames,unsigned frame){
  a->dir=dir;a->from_x=x;a->from_y=y;
  a->keys=sm_mask[dir];a->phase=1;a->phase_frames=frames;
  a->attempts++;
+ if(a->log)fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,%d,%lu,mask=%d\n",
+                   frame+1,a->group,a->number,x,y,dir,a->attempts,sm_mask[dir]);
 }
 static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
  if(!a->enabled||a->done)return;
@@ -110,6 +130,8 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
     a->seen_frames++;
     if(a->seen_frames>=16){
       a->started=1;a->keys=0;a->phase=0;
+      fprintf(a->log,"%u,INPUT_UP,%d,%d,%d,%d,-1,0,mask=0\n",
+              frame+1,g,n,x,y);
       a->visited[y*20+x]=1;
       if(a->goal[y*20+x])a->visited_goals++;
       fprintf(a->log,"%u,START,%d,%d,%d,%d,-1,0,real_ewram_position\n",frame,g,n,x,y);
@@ -135,7 +157,11 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
    if(a->goal[cell])a->visited_goals++;
  }
  if(a->phase==1){
-   if(--a->phase_frames<=0){a->keys=0;a->phase=2;a->phase_frames=22;}
+   if(--a->phase_frames<=0){
+      a->keys=0;a->phase=2;a->phase_frames=22;
+      fprintf(a->log,"%u,INPUT_UP,%d,%d,%d,%d,-1,%lu,mask=0\n",
+              frame+1,g,n,x,y,a->attempts);
+   }
    return;
  }
  if(a->phase==2){
@@ -147,7 +173,7 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
       if(a->retries<3){
         fprintf(a->log,"%u,RETRY,%d,%d,%d,%d,%d,%lu,key_hold_increased\n",
                 frame,g,n,x,y,a->dir,a->attempts);
-        sm_auto_press(a,a->dir,x,y,a->retries==1?11:18);
+        sm_auto_press(a,a->dir,x,y,a->retries==1?11:18,frame);
         return;
       }
       a->blocked[a->from_y*20+a->from_x][a->dir]=1;
@@ -166,7 +192,7 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
  if(a->phase==0){
    int d=sm_auto_choose(a,x,y);
    if(d<0){sm_auto_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
-   sm_auto_press(a,d,x,y,5);
+   sm_auto_press(a,d,x,y,5,frame);
    if(a->attempts>=15000){sm_auto_finish(a,"attempt_budget_exceeded",frame,x,y);return;}
  }
 }

@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <zlib.h>
 
 #define ROM_SIZE (16u * 1024u * 1024u)
 #define FLASH_SIZE (128u * 1024u)
@@ -40,7 +41,8 @@ static void screenshot(const char*base,unsigned frame,const color_t *pixels) {
 }
 int main(int argc,char**argv) {
     unsigned frames=6000,interval=600,start_shots=0;
-    const char *prefix=NULL,*script=NULL;
+    const char *prefix=NULL,*script=NULL,*samples_path=NULL;
+    unsigned *sample_frames=NULL,nsamples=0,sample_index=0;
     unsigned auto_a_period=0,trace_map_every=0;
     const char *save_path=NULL;
     for(int a=1;a<argc;a++){
@@ -51,6 +53,7 @@ int main(int argc,char**argv) {
         else if(!strcmp(argv[a],"--script")&&a+1<argc)script=argv[++a];
         else if(!strcmp(argv[a],"--auto-a")&&a+1<argc)auto_a_period=(unsigned)strtoul(argv[++a],NULL,10);
         else if(!strcmp(argv[a],"--save")&&a+1<argc)save_path=argv[++a];
+        else if(!strcmp(argv[a],"--sample-list")&&a+1<argc)samples_path=argv[++a];
         else if(!strcmp(argv[a],"--trace-map")&&a+1<argc)trace_map_every=(unsigned)strtoul(argv[++a],NULL,10);
         else {fputs("Usage: scout --frames N [--every N] [--start-shots N] [--shots PREFIX] [--script FILE] [--auto-a PERIOD] [--save PRIVATE.sav] [--trace-map N]\n",stderr);return 2;}
     }
@@ -63,6 +66,22 @@ int main(int argc,char**argv) {
         while(event_count<4096 && fscanf(f,"%u %u",&events[event_count].frame,&events[event_count].mask)==2)event_count++;
         fclose(f);
         qsort(events,event_count,sizeof(*events),cmp_event);
+    }
+    if(samples_path){
+       FILE *sf=fopen(samples_path,"r");if(!sf){perror("sample-list");return 2;}
+       sample_frames=calloc(1024,sizeof(unsigned));
+       if(!sample_frames){fclose(sf);return 2;}
+       unsigned f=0;
+       while(nsamples<1024&&fscanf(sf,"%u",&f)==1){
+         if(!f||(nsamples&&f<=sample_frames[nsamples-1])){
+           fclose(sf);free(sample_frames);fputs("sample-list must be ordered unique positive frames\n",stderr);return 2;
+         }
+         sample_frames[nsamples++]=f;
+       }
+       fclose(sf);
+       if(!nsamples||sample_frames[nsamples-1]>frames){
+         fputs("sample-list empty or beyond frame budget\n",stderr);free(sample_frames);return 2;
+       }
     }
     uint8_t*rom=malloc(ROM_SIZE);
     color_t*pixels=calloc(W*H,sizeof(*pixels));
@@ -107,6 +126,15 @@ int main(int argc,char**argv) {
         if(!script && auto_a_period)effective=((frame%auto_a_period)<5)?1:0;
         core->setKeys(core,effective);
         core->runFrame(core);
+        if(sample_index<nsamples&&frame==sample_frames[sample_index]){
+          uint8_t rgb[W*H*3];
+          for(size_t pixel=0;pixel<(size_t)W*H;pixel++)
+             memcpy(rgb+pixel*3,(const uint8_t*)&pixels[pixel],3);
+          uLong checksum=crc32(0L,Z_NULL,0);
+          checksum=crc32(checksum,rgb,sizeof(rgb));
+          printf("STOCK_RGB_CRC %u %08lx\n",frame,(unsigned long)checksum);
+          fflush(stdout);sample_index++;
+        }
         if(trace_map_every && (frame==1 || frame%trace_map_every==0)){
             struct SmeraldoMapIdentity id={0};
             if(sm_detect_map(core,rom,ROM_SIZE,&id)){
@@ -127,6 +155,6 @@ int main(int argc,char**argv) {
     }
     printf("headless scout done frames=%u count=%u\n",frames,core->frameCounter(core));
     mCoreConfigDeinit(&core->config);core->deinit(core);
-    memset(rom,0,ROM_SIZE);free(rom);free(pixels);free(events);
+    memset(rom,0,ROM_SIZE);free(rom);free(pixels);free(events);free(sample_frames);
     return 0;
 }

@@ -234,6 +234,78 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
           "new_pairs":summary["new_pairs"],"maps":summary["maps"]}))
     return summary
 
+def run_independent_stock_comparison(raw_dir:Path,save:Path):
+    """Replay exact joypad inputs in a SEPARATE unmodified libmGBA scout."""
+    target=os.environ.get("SM_AUTO_TARGET")
+    if not target:return {"status":"NOT_RUN"}
+    trace=raw_dir/"auto_attempts.csv"
+    moves=raw_dir/"captured_steps.csv"
+    if not trace.is_file() or not moves.is_file():return {"status":"UNAVAILABLE_NO_CAPTURE"}
+    with trace.open(newline="",encoding="utf-8") as f:
+        events=list(csv.DictReader(f))
+    start=[r for r in events if r.get("event")=="START"]
+    if len(start)!=1:return {"status":"UNAVAILABLE_NO_AUTOPILOT_START"}
+    activation=int(start[0]["frame"])
+    with SCRIPT.open(encoding="utf-8") as f:
+        boot=[tuple(map(int,line.split())) for line in f if line.strip()]
+    inputs=[(f,m) for f,m in boot if f<=activation]
+    inputs.append((activation+1,0))
+    for r in events:
+        if r["event"] not in ("INPUT_DOWN","INPUT_UP"):continue
+        frame=int(r["frame"])
+        mask=int(r["detail"].split("mask=")[-1])
+        if frame>activation:inputs.append((frame,mask))
+    inputs.sort()
+    combined=[]
+    for event in inputs:
+        if combined and combined[-1][0]==event[0]:
+            if combined[-1][1]!=event[1]:
+                raise RuntimeError("Conflicting deterministic input event frames")
+            continue
+        combined.append(event)
+    with moves.open(newline="",encoding="utf-8") as f:
+        captures=[r for r in csv.DictReader(f) if r["rgba_z_file"]]
+    checked=[]
+    for cap in captures:
+        if f"{cap['group']}:{cap['number']}"!=target:continue
+        stem=cap["rgba_z_file"]
+        if not stem.endswith(".rgba.z"):stem+=".rgba.z"
+        rgba=zlib.decompress((raw_dir/stem).read_bytes())
+        if len(rgba)!=960*640*4:raise RuntimeError("Invalid HD capture for stock sample")
+        original=Image.frombytes("RGBA",(960,640),rgba).crop((360,240,600,400)).convert("RGB").tobytes()
+        checked.append((int(cap["frame"]),zlib.crc32(original)&0xffffffff))
+    checked=sorted(set(checked))
+    if not checked:return {"status":"UNAVAILABLE_NO_FRAME_SAMPLES"}
+    samples=raw_dir/"stock_samples.txt"
+    samples.write_text("".join(f"{f}\n" for f,crc in checked),encoding="ascii")
+    script=raw_dir/"stock_joypad_replay.txt"
+    script.write_text("".join(f"{f} {mask}\n" for f,mask in combined),encoding="ascii")
+    raw=verified_rom(ROM_ENCRYPTED)
+    env={k:v for k,v in os.environ.items() if k not in ("EMERALD_ROM_AES256_KEY_B64","LD_PRELOAD","SM_CAPTURE_DIR")}
+    env["LD_LIBRARY_PATH"]=str(Path("build/mgba").resolve())
+    executable=Path("build/mgba_local_scout").resolve()
+    argv=[str(executable),"--save",str(save),"--script",str(script),
+          "--frames",str(checked[-1][0]),"--sample-list",str(samples)]
+    try:
+        p=subprocess.run(argv,input=raw,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                         env=env,timeout=480,check=False)
+    finally:del raw
+    if p.returncode:
+        return {"status":"STOCK_EXECUTION_FAILED","returncode":p.returncode}
+    from_stock={}
+    for line in p.stdout.decode("utf-8","replace").splitlines():
+        part=line.split()
+        if len(part)==3 and part[0]=="STOCK_RGB_CRC":
+            from_stock[int(part[1])]=int(part[2],16)
+    matched=sum(from_stock.get(frame)==crc for frame,crc in checked)
+    report={"status":"PASS" if matched==len(checked) else "MISMATCH",
+            "method":"independent_process_same_pinned_libmGBA_version_full_joypad_replay",
+            "sampled_frames":len(checked),"matching_frames":matched,
+            "nonmatching_frames":[frame for frame,crc in checked if from_stock.get(frame)!=crc],
+            "private_save_and_ROM":"memory_only_or_ephemeral"}
+    return report
+
+
 def main():
     if not os.environ.get("GITHUB_ACTIONS"):raise RuntimeError("Runner restricted to GitHub Actions")
     with tempfile.TemporaryDirectory(prefix="emerald_fieldwork_") as d:
@@ -243,7 +315,15 @@ def main():
         decrypt_save(save)
         try:
             result=execute(photos,save)
-            import_fieldwork(photos,result,Path("docs/QA_NEW_PRIVATE_FIELDWORK_2026_11_02.json"))
+            report_path=Path("docs/QA_NEW_PRIVATE_FIELDWORK_2026_11_02.json")
+            summary=import_fieldwork(photos,result,report_path)
+            parity=run_independent_stock_comparison(photos,save)
+            summary["stock_independent_replay"]=parity
+            summary["independent_stock_parity"]=parity["status"]
+            if "autonomous_probe" in summary:
+                summary["autonomous_probe"]["stock_independent_comparison"]=parity["status"]
+            report_path.write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+            print("Independent original mGBA process pixel comparison:",json.dumps(parity))
         finally:
             save.unlink(missing_ok=True)
 if __name__=="__main__":
