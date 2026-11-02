@@ -48,6 +48,11 @@ def execute(out:Path,save:Path):
     if os.environ.get("SM_AUTO_TARGET"):
         env["SM_AUTO_REPORT"]=str((out/"auto_attempts.csv").resolve())
     argv=[str(RUNNER.resolve()),"--save",str(save),"--script",str(SCRIPT.resolve()),"--frames",str(cap)]
+    diagnostic_frame=os.environ.get("SM_AUTO_DEBUG_FRAME")
+    if diagnostic_frame:
+        f=int(diagnostic_frame)
+        if not 1<=f<=cap:raise ValueError("Invalid diagnostic frame")
+        argv.extend(["--snapshot",str((out/"private-debug").resolve()),"--snapshot-frame",str(f)])
     try:
         p=subprocess.run(argv,input=raw,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                          env=env,timeout=900,check=False)
@@ -321,6 +326,15 @@ def main():
         decrypt_save(save)
         try:
             result=execute(photos,save)
+            diagnostic_frame=os.environ.get("SM_AUTO_DEBUG_FRAME")
+            if diagnostic_frame:
+                raw=photos/f"private-debug_{int(diagnostic_frame):06d}.rgba"
+                if raw.is_file():
+                    pixels=raw.read_bytes()
+                    if len(pixels)!=960*640*4:raise RuntimeError("Unexpected diagnostic RGB frame")
+                    dest=Path(os.environ["RUNNER_TEMP"])/"route-101-temporary-diagnostic.png"
+                    Image.frombytes("RGBA",(960,640),pixels).crop((360,240,600,400)).save(dest)
+                    print("Private temporary in-emulator diagnostic frame captured (not committed)")
             report_path=Path("docs/QA_NEW_PRIVATE_FIELDWORK_2026_11_02.json")
             summary=import_fieldwork(photos,result,report_path)
             parity=run_independent_stock_comparison(photos,save)
