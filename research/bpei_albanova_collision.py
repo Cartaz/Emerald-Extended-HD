@@ -18,7 +18,6 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from research.rom_audit import ROM, read_maps
-from research.secure_mgba_boot import verified_rom
 
 # pret/pokeemerald/include/global.fieldmap.h:
 # Bits 0-9 metatile id; 10-11 collision; 12-15 elevation.
@@ -102,6 +101,7 @@ def main() -> int:
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     frontier = json.loads(a.frontier.read_text(encoding="utf-8"))
+    from research.secure_mgba_boot import verified_rom  # cryptography only needed in a private ROM run
     raw = verified_rom(a.encrypted)
     report = analyze(raw, frontier)
     a.output.parent.mkdir(parents=True, exist_ok=True)
