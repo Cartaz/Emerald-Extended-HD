@@ -15,6 +15,7 @@
 #include "active_map_probe.h"
 #include "emerald_world.h"
 #include <SDL.h>
+#include "fieldwork_autopilot.h"
 
 static unsigned key_mask(int key) {
  switch(key){
@@ -141,6 +142,14 @@ int main(int argc,char**argv){
  int cache_x=INT_MIN,cache_y=INT_MIN,cache_map=-1,render_extended=1;
  int running=1,fullscreen=0;
  unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
+ SmAuto autosurvey={0};
+ const char *auto_target=getenv("SM_AUTO_TARGET");
+ if(auto_target&&*auto_target){
+  const char *auto_path=getenv("SM_AUTO_REPORT");
+  if(!auto_path||!*auto_path)auto_path="/tmp/smeraldo-auto-trace.csv";
+  int init=sm_auto_init(&autosurvey,auto_target,"data/fieldwork_outer_frontiers.csv",auto_path);
+  if(init!=1){fprintf(stderr,"AUTO_INIT_FAILED status=%d\n",init);return 4;}
+ }
  while(running&&(!max_frames||frame_no<max_frames)){
   SDL_Event e;
   while(SDL_PollEvent(&e)){
@@ -162,8 +171,9 @@ int main(int argc,char**argv){
   while(event_cursor<event_count&&events[event_cursor].frame<=frame_no){
    script_keys=events[event_cursor].mask;event_cursor++;
   }
-  core->setKeys(core,held|script_keys);
+  core->setKeys(core,autosurvey.started? (unsigned)autosurvey.keys : held|script_keys);
   core->runFrame(core);
+  if(autosurvey.enabled)sm_auto_tick(&autosurvey,core,frame_no);
   /* Read-only active MapHeader detection every 30 frames and on snapshots.
    * A warp invalidates all cached artwork even if a transition fades out. */
   if(frame_no%30==0 || (snapshot_frame&&snapshot_frame==frame_no)){
@@ -240,7 +250,12 @@ int main(int argc,char**argv){
    fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d\n",
            frame_no,map_index,use_world,registered);
   }
+  if(autosurvey.enabled&&autosurvey.done)running=0;
   if(throttle)SDL_Delay(16);
+ }
+ if(autosurvey.enabled){
+   if(!autosurvey.done)sm_auto_finish(&autosurvey,"frame_limit",frame_no,-1,-1);
+   sm_auto_close(&autosurvey);
  }
  fprintf(stderr,"world-runtime-finished frames=%u active_map_index=%d matched=%u transitions=%u\n",
          frame_no,map_index,matched,transitions);
