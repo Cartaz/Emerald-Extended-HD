@@ -64,13 +64,11 @@ Struttura prevista: `osservazioni sul campo/<nome-area>/<id-mappa>/originale/ste
 - [ ] `8:5` — Pokemon Center · 2F (`PetalburgCity_PokemonCenter_2F`; INDOOR)
 - [ ] `8:6` — Mart (`PetalburgCity_Mart`; INDOOR)
 
-### Percorso 104 — [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_104) (5 mappe)
+### Percorso 104 — [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Hoenn_Route_104) (3 mappe)
 
 - [ ] `0:19` — **Perimetro esterno** (`Route104`; ROUTE)
 - [ ] `17:0` — Mr Brineys House (`Route104_MrBrineysHouse`; INDOOR)
 - [ ] `17:1` — Pretty Petal Flower Shop (`Route104_PrettyPetalFlowerShop`; INDOOR)
-- [ ] `27:0` — Prototype (`Route104_Prototype`; ROUTE)
-- [ ] `27:1` — Prototype Pretty Petal Flower Shop (`Route104_PrototypePrettyPetalFlowerShop`; INDOOR)
 
 ### Bosco Petalo — [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Petalburg_Woods) (1 mappa)
 
@@ -286,7 +284,7 @@ Struttura prevista: `osservazioni sul campo/<nome-area>/<id-mappa>/originale/ste
 
 - [ ] `0:37` — **Perimetro esterno** (`Route122`; ROUTE)
 
-### Porto Alghepoli — [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Lilycove_City) (24 mappe)
+### Porto Alghepoli — [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Lilycove_City) (23 mappe)
 
 - [ ] `0:5` — **Perimetro esterno** (`LilycoveCity`; CITY)
 - [ ] `13:0` — Cove Lily Motel · 1F (`LilycoveCity_CoveLilyMotel_1F`; INDOOR)
@@ -297,7 +295,6 @@ Struttura prevista: `osservazioni sul campo/<nome-area>/<id-mappa>/originale/ste
 - [ ] `13:5` — Contest Hall (`LilycoveCity_ContestHall`; INDOOR)
 - [ ] `13:6` — Pokemon Center · 1F (`LilycoveCity_PokemonCenter_1F`; INDOOR)
 - [ ] `13:7` — Pokemon Center · 2F (`LilycoveCity_PokemonCenter_2F`; INDOOR)
-- [ ] `13:8` — Unused Mart (`LilycoveCity_UnusedMart`; INDOOR)
 - [ ] `13:9` — Pokemon Trainer Fan Club (`LilycoveCity_PokemonTrainerFanClub`; INDOOR)
 - [ ] `13:10` — Harbor (`LilycoveCity_Harbor`; INDOOR)
 - [ ] `13:11` — Move Deleters House (`LilycoveCity_MoveDeletersHouse`; INDOOR)
@@ -700,8 +697,16 @@ Struttura prevista: `osservazioni sul campo/<nome-area>/<id-mappa>/originale/ste
 - [ ] `26:87` — Navel Rock · Bottom (`NavelRock_Bottom`; UNDERGROUND)
 - [ ] `26:88` — Trainer Hill · Elevator (`TrainerHill_Elevator`; INDOOR)
 
-### Prototipi e mappe non utilizzate (12 mappe)
+### Prototipi e mappe non utilizzate (0 mappe)
 
+
+### Mappe ROM non utilizzate / prototipi (accesso gameplay non attestato; 15 mappe)
+
+Queste voci esistono nel dump italiano ma non vanno confuse con porte o ambienti visitabili nella partita; restano nella checklist per completezza del catalogo.
+
+- [ ] `27:0` — Prototype (`Route104_Prototype`; ROUTE)
+- [ ] `27:1` — Prototype Pretty Petal Flower Shop (`Route104_PrototypePrettyPetalFlowerShop`; INDOOR)
+- [ ] `13:8` — Unused Mart (`LilycoveCity_UnusedMart`; INDOOR)
 - [ ] `24:39` — Cave Of Origin · Unused Ruby Sapphire Map1 (`CaveOfOrigin_UnusedRubySapphireMap1`; UNDERGROUND)
 - [ ] `24:40` — Cave Of Origin · Unused Ruby Sapphire Map2 (`CaveOfOrigin_UnusedRubySapphireMap2`; UNDERGROUND)
 - [ ] `24:41` — Cave Of Origin · Unused Ruby Sapphire Map3 (`CaveOfOrigin_UnusedRubySapphireMap3`; UNDERGROUND)
