@@ -17,6 +17,7 @@ typedef struct {
  unsigned char free_map[SM_AUTO_CELLS],goal[SM_AUTO_CELLS],visited[SM_AUTO_CELLS];
  unsigned char blocked[SM_AUTO_CELLS][SM_AUTO_DIRS];
  int seen_frames,phase,phase_frames,keys,dir,from_x,from_y,retries,recovery_rounds;
+ int menu_rounds,menu_pulses;
  unsigned long frames,attempts,succeeded,failed,visited_goals,warps,unexpected;
  char reason[64];
  FILE *log;
@@ -61,6 +62,11 @@ static int sm_auto_init(SmAuto *a,const char*target,const char *csv,const char*l
  fprintf(a->log,"0,INIT,%d,%d,-1,-1,-1,0,frontier_candidates=%d\n",a->group,a->number,candidates);
  fflush(a->log);
  return 1;
+}
+static int sm_auto_target_live(const SmAuto*a,struct mCore *core){
+ int g,n,x,y;
+ return a->enabled && sm_auto_pos(core,&g,&n,&x,&y) &&
+        g==a->group && n==a->number;
 }
 static void sm_auto_finish(SmAuto*a,const char*reason,unsigned frame,int x,int y){
  if(a->done)return;
@@ -156,6 +162,28 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
    a->visited[cell]=1;
    if(a->goal[cell])a->visited_goals++;
  }
+ if(a->phase==3){
+   if(--a->phase_frames<=0){
+      a->keys=0;a->phase=4;a->phase_frames=16;
+      fprintf(a->log,"%u,INPUT_UP,%d,%d,%d,%d,-1,%lu,mask=0\n",
+              frame+1,g,n,x,y,a->attempts);
+   }
+   return;
+ }
+ if(a->phase==4){
+   if(--a->phase_frames>0)return;
+   a->menu_pulses++;
+   if(a->menu_pulses<48){
+      a->phase=3;a->phase_frames=5;a->keys=1;
+      fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
+              frame+1,g,n,x,y,a->attempts);
+      return;
+   }
+   a->phase=0;a->keys=0;
+   memset(a->blocked,0,sizeof(a->blocked));
+   fprintf(a->log,"%u,MENU_RECOVERED_ATTEMPT,%d,%d,%d,%d,-1,%lu,48_real_A_inputs\n",
+           frame,g,n,x,y,a->attempts);
+ }
  if(a->phase==1){
    if(--a->phase_frames<=0){
       a->keys=0;a->phase=2;a->phase_frames=22;
@@ -200,6 +228,17 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
       fprintf(a->log,"%u,REPROBE,%d,%d,%d,%d,-1,%lu,recovery_round=%d\n",
               frame,g,n,x,y,a->attempts,a->recovery_rounds);
       d=sm_auto_choose(a,x,y);
+   }
+   if(d<0 && a->failed>0 && a->menu_rounds<2){
+      /* In Route 101, random encounters/battle menus leave position static.
+       * The ONLY intervention is 48 normal A-button presses. Never change RAM. */
+      a->menu_rounds++;
+      a->menu_pulses=0;a->phase=3;a->phase_frames=5;a->keys=1;
+      fprintf(a->log,"%u,MENU_RECOVERY_START,%d,%d,%d,%d,-1,%lu,round=%d\n",
+              frame,g,n,x,y,a->attempts,a->menu_rounds);
+      fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
+              frame+1,g,n,x,y,a->attempts);
+      return;
    }
    if(d<0){sm_auto_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
    sm_auto_press(a,d,x,y,5,frame);

@@ -176,7 +176,8 @@ int main(int argc,char**argv){
   if(autosurvey.enabled)sm_auto_tick(&autosurvey,core,frame_no);
   /* Read-only active MapHeader detection every 30 frames and on snapshots.
    * A warp invalidates all cached artwork even if a transition fades out. */
-  if(frame_no%30==0 || (snapshot_frame&&snapshot_frame==frame_no)){
+  if((!autosurvey.enabled || sm_auto_target_live(&autosurvey,core)) &&
+     (frame_no%30==0 || (snapshot_frame&&snapshot_frame==frame_no))){
    struct SmeraldoMapIdentity id={0};
    if(sm_detect_map(core,rom,ROM_SIZE,&id)){
     int next_index=emerald_world_lookup(world,id.group,id.number);
