@@ -11,41 +11,40 @@
     "AUTO_SAVE_POINTER frame=18000 slot=0x03005d8c delta=0 x=8 y=14",
     "AUTO_RAM_CANDIDATE frame=19400 delta=-12 x=11 y=12",
     "AUTO_SAVE_POINTER frame=19400 slot=0x03005d8c delta=-12 x=11 y=12",
-    "AUTO_RAM_CANDIDATE frame=20700 delta=-12 x=11 y=12",
-    "AUTO_RAM_CANDIDATE frame=20700 delta=40 x=12 y=12",
-    "AUTO_SAVE_POINTER frame=20700 slot=0x03005d8c delta=40 x=12 y=12",
-    "AUTO_DONE target=0:16 reason=frame_limit steps=16 blocked=0 goal=5 warp=0 unknown_frames=2757",
-    "world-runtime-finished frames=21100 active_map_index=16 matched=1981 transitions=1"
+    "AUTO_RAM_CANDIDATE frame=20700 delta=-32 x=12 y=12",
+    "AUTO_SAVE_POINTER frame=20700 slot=0x03005d8c delta=-32 x=12 y=12",
+    "AUTO_DONE target=0:16 reason=frontier_exhausted_or_unreachable steps=17 blocked=11 goal=6 warp=0 unknown_frames=2",
+    "world-runtime-finished frames=22446 active_map_index=16 matched=1525 transitions=1"
   ],
   "maps": [
     {
       "mapid": "0:9",
       "new_moves": 124,
       "new_pairs": 0,
-      "total_moves": 1770,
+      "total_moves": 1894,
       "total_pairs": 69,
       "observed_unique": 183
     },
     {
       "mapid": "0:16",
-      "new_moves": 16,
-      "new_pairs": 0,
-      "total_moves": 191,
-      "total_pairs": 14,
-      "observed_unique": 52
+      "new_moves": 18,
+      "new_pairs": 1,
+      "total_moves": 209,
+      "total_pairs": 15,
+      "observed_unique": 54
     }
   ],
-  "new_pairs": 0,
-  "new_moves": 140,
+  "new_pairs": 1,
+  "new_moves": 142,
   "cumulative": {
-    "moves": 2136,
-    "pairs": 131
+    "moves": 2278,
+    "pairs": 132
   },
   "autonomous_probe": {
     "target": "0:16",
     "controller": "joypad_inputs_only_original_core",
     "goal_coordinate_count": 67,
-    "visited_goal_coordinates": 15,
+    "visited_goal_coordinates": 16,
     "remaining_goal_coordinates": [
       [
         0,
@@ -160,10 +159,6 @@
         2
       ],
       [
-        12,
-        13
-      ],
-      [
         13,
         2
       ],
@@ -256,20 +251,87 @@
         13
       ]
     ],
-    "blocked_attempts": 0,
-    "blocked_edges": [],
-    "reprobe_rounds": 0,
-    "successful_actions": 16,
+    "blocked_attempts": 11,
+    "blocked_edges": [
+      {
+        "frame": 19377,
+        "x": 11,
+        "y": 12,
+        "direction": 3
+      },
+      {
+        "frame": 19477,
+        "x": 11,
+        "y": 12,
+        "direction": 0
+      },
+      {
+        "frame": 19577,
+        "x": 11,
+        "y": 12,
+        "direction": 2
+      },
+      {
+        "frame": 19677,
+        "x": 11,
+        "y": 12,
+        "direction": 3
+      },
+      {
+        "frame": 19777,
+        "x": 11,
+        "y": 12,
+        "direction": 0
+      },
+      {
+        "frame": 19877,
+        "x": 11,
+        "y": 12,
+        "direction": 2
+      },
+      {
+        "frame": 19977,
+        "x": 11,
+        "y": 12,
+        "direction": 3
+      },
+      {
+        "frame": 20077,
+        "x": 11,
+        "y": 12,
+        "direction": 0
+      },
+      {
+        "frame": 20177,
+        "x": 11,
+        "y": 12,
+        "direction": 2
+      },
+      {
+        "frame": 22346,
+        "x": 12,
+        "y": 13,
+        "direction": 3
+      },
+      {
+        "frame": 22446,
+        "x": 12,
+        "y": 13,
+        "direction": 0
+      }
+    ],
+    "reprobe_rounds": 2,
+    "successful_actions": 17,
     "warp_events": 0,
-    "termination": "frame_limit",
+    "termination": "frontier_exhausted_or_unreachable",
     "physical_perimeter_verified_complete": false,
     "stock_independent_comparison": "PASS"
   },
   "stock_independent_replay": {
     "status": "PASS",
     "method": "independent_process_same_pinned_libmGBA_version_full_joypad_replay",
-    "sampled_frames": 4,
-    "matching_frames": 4,
+    "sampled_frames": 5,
+    "matching_frames": 5,
     "nonmatching_frames": [],
     "private_save_and_ROM": "memory_only_or_ephemeral"
   }
