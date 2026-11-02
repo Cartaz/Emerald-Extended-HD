@@ -117,7 +117,9 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
             local_step+=1;n+=1
             name=f"step_{n:05d}.png"
             original_hash=hd_hash=""
-            border=(x in (0,w-1) or y in (0,h-1))
+            # Albanova interiors have solid north wall rows 0-1 in verified ROM.
+            # The actually reachable row y=2 is the conservative north edge inset.
+            border=(x in (0,w-1) or y in (0,h-1) or (group==1 and number in (0,1,2,3,4) and y==2))
             novel=(x,y) not in prior_coords
             if border and novel:
                 file=cap.get("rgba_z_file","")
@@ -150,7 +152,7 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
         save_trace(folder/"tracciato.csv",old)
         manifest.update(step_count=len(old),complete=False,
                         screenshot_global_steps=sorted(kept),retained_screenshot_pairs=len(kept),
-                        screenshot_policy="ROM_LAYOUT_OUTER_BORDER_UNIQUE_COORDINATES",
+                        screenshot_policy="ROM_BORDER_OR_PROVEN_NORTH_WALL_INSET",
                         screenshot_sampling_is_physical_perimeter_proof=False)
         sessions=list(manifest.get("sessions",[]))
         sessions.extend(prefix+f"-{x}" for x in range(1,segment+1))
@@ -171,6 +173,20 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
         summary["maps"].append({"mapid":f"{group}:{number}","new_moves":len(captured),"new_pairs":newphotos,
                                 "total_moves":len(old),"total_pairs":len(kept),
                                 "observed_unique":len({(int(r["x"]),int(r["y"])) for r in old})})
+    # Keep the canonical fieldwork overview synchronized with current manifests.
+    total_moves=total_pairs=0
+    for src in ROOT.rglob("tracciato.csv"):
+        total_moves+=len(load_trace(src))
+        total_pairs+=len(json.loads((src.parent/"manifest.json").read_text(encoding="utf-8"))["screenshot_global_steps"])
+    summary["cumulative"]={"moves":total_moves,"pairs":total_pairs}
+    (ROOT.parent/"README.md").write_text(
+        f"# Osservazioni sul campo — perimetri di rendering\n\n"
+        f"**{total_moves} movimenti confermati, {total_pairs} coppie autentiche originale/HD** "
+        "selezionate sui confini esterni delle mappe e sul bordo settentrionale realmente "
+        "raggiungibile degli interni Albanova. I tracciati conservano tutti i movimenti; "
+        "gli screenshot interni ridondanti sono esclusi. Nessuna mappa e' dichiarata completa; "
+        "mancano prove di collisione/warp esaustive e confronto indipendente stock mGBA.\n",
+        encoding="utf-8")
     report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print("BPEI private in-game session: "+json.dumps({"new_moves":summary["new_moves"],

@@ -88,8 +88,9 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                 if screenshot_steps is not None:
                     if n not in screenshot_steps:
                         continue  # Keep all movement metadata; no interior PNG required.
-                    if x not in (0, width - 1) and y not in (0, height - 1):
-                        raise ValueError("retained screenshot not on ROM layout border")
+                    if (x not in (0, width - 1) and y not in (0, height - 1)
+                        and not (group == 1 and number in (0, 1, 2, 3, 4) and y == 2)):
+                        raise ValueError("retained screenshot not at ROM border or northern accessible wall inset")
                 stem = f"step_{n:05d}.png"
                 original = folder / "originale" / stem
                 hd = folder / "hd" / stem

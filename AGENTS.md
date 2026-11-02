@@ -54,6 +54,10 @@ Python 3.12+ required. GCC available for native C tests; pure-Python renderer us
 
 Log **every real movement** to the trace, but do **not** capture, commit or retain screenshots for interior walking steps. Keep one authentic same-frame original/HD pair **per unique actually reached coordinate on the outer ROM layout rectangle** (`x=0`, `x=width-1`, `y=0`, `y=height-1`); use `screenshot_global_steps` in map `manifest.json` as an allowlist. This geometric sampling is not evidence that all accessible collision boundaries have been walked: record obstacles, warps, and unexplored edges, do not fabricate captures, do not claim any map finished without independent stock mGBA pixel parity. Never rerun the historical unfiltered image-import workflow. Reference `docs/QA_FIELD_PERIMETER_CLEANUP_2026_11_02.md`.
 
+## Albanova interior north wall sampling (original BPEI static evidence)
+
+The verified Italian ROM collision layout has solid y=0 and y=1 north-wall rows in five Albanova interiors (except isolated stair/warp tiles on 1:1 and 1:3). The nearest walkable north margin is generally at **y=2**. Capturing y=2 inside group 1 maps 0-4 is permitted as genuine **physical inner frontier** evidence, in addition to the strict rectangle border. This is **not** a completion claim, and cannot be extrapolated to other rooms/routes. See `docs/QA_BPEI_ROUTE101_ROM_COLLISION_HINTS_2026_11_02.json` and confirmed read-only in-game positions. No screenshots for unrelated interior steps.
+
 ## Next development priority
 
 1. **Integrate with live mGBA state**: identify current map group/number, camera pixel position, live tilemap and mutable graphics from emulated memory. **Verify Italian offsets** by an instrumented state experiment; do not assume English decompilation addresses.

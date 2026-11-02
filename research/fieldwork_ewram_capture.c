@@ -103,7 +103,10 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
          abs((int)x-prevx)+abs((int)y-prevy)==1){
         steps++; /* Every genuine movement stays in the CSV. */
         const unsigned width=area->w, height=area->h;
-        const int border=(x==0u || x+1u==width || y==0u || y+1u==height);
+        /* North rows 0 and 1 are solid in original BPEI Albanova interiors.
+         * At y=2 the player sees the real northern rendering boundary. */
+        const int border=(x==0u || x+1u==width || y==0u || y+1u==height ||
+                          (g==1 && n<=4 && y==2u));
         unsigned char *seen=area->captured;
         const unsigned index=y*width+x;
         int result=0, photographed=0;
