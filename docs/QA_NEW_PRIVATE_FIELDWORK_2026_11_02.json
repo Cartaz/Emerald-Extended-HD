@@ -8,9 +8,12 @@
     "AUTO_START target=0:16 position=10:19 frame=17664",
     "world-map-change:0:16 frame=17670 type=3",
     "AUTO_RAM_CANDIDATE frame=18000 delta=0 x=8 y=14",
+    "AUTO_SAVE_POINTER frame=18000 slot=0x03005d8c delta=0 x=8 y=14",
     "AUTO_RAM_CANDIDATE frame=19400 delta=-12 x=11 y=12",
+    "AUTO_SAVE_POINTER frame=19400 slot=0x03005d8c delta=-12 x=11 y=12",
     "AUTO_RAM_CANDIDATE frame=20700 delta=-12 x=11 y=12",
     "AUTO_RAM_CANDIDATE frame=20700 delta=40 x=12 y=12",
+    "AUTO_SAVE_POINTER frame=20700 slot=0x03005d8c delta=40 x=12 y=12",
     "AUTO_DONE target=0:16 reason=frame_limit steps=16 blocked=0 goal=5 warp=0 unknown_frames=2757",
     "world-runtime-finished frames=21100 active_map_index=16 matched=1981 transitions=1"
   ],
@@ -19,7 +22,7 @@
       "mapid": "0:9",
       "new_moves": 124,
       "new_pairs": 0,
-      "total_moves": 1646,
+      "total_moves": 1770,
       "total_pairs": 69,
       "observed_unique": 183
     },
@@ -27,7 +30,7 @@
       "mapid": "0:16",
       "new_moves": 16,
       "new_pairs": 0,
-      "total_moves": 175,
+      "total_moves": 191,
       "total_pairs": 14,
       "observed_unique": 52
     }
@@ -35,7 +38,7 @@
   "new_pairs": 0,
   "new_moves": 140,
   "cumulative": {
-    "moves": 1996,
+    "moves": 2136,
     "pairs": 131
   },
   "autonomous_probe": {
