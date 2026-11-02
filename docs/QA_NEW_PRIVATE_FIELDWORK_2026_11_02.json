@@ -8,27 +8,32 @@
     "world-map-change:26:31 frame=1950 type=8",
     "world-map-change:26:4 frame=6690 type=3",
     "world-map-change:0:9 frame=12570 type=1",
-    "world-map-change:0:16 frame=17670 type=3",
-    "world-runtime-finished frames=23900 active_map_index=16 matched=14139 transitions=4"
+    "world-map-change:1:0 frame=13110 type=8",
+    "world-map-change:1:1 frame=13650 type=8",
+    "world-runtime-finished frames=23900 active_map_index=58 matched=3304 transitions=5"
   ],
   "maps": [
     {
       "mapid": "0:9",
-      "new_moves": 124,
+      "new_moves": 1,
       "new_pairs": 0,
-      "total_moves": 564,
+      "total_moves": 565,
       "total_pairs": 38,
       "observed_unique": 144
     },
     {
-      "mapid": "0:16",
-      "new_moves": 54,
+      "mapid": "1:0",
+      "new_moves": 6,
       "new_pairs": 1,
-      "total_moves": 65,
-      "total_pairs": 2,
-      "observed_unique": 38
+      "total_moves": 99,
+      "total_pairs": 22,
+      "observed_unique": 46
     }
   ],
   "new_pairs": 1,
-  "new_moves": 178
+  "new_moves": 7,
+  "cumulative": {
+    "moves": 805,
+    "pairs": 88
+  }
 }
