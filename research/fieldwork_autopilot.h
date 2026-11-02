@@ -31,8 +31,13 @@ static int sm_menu_key(int pulse){
  return seq[(unsigned)pulse%8u];
 }
 static int sm_auto_pos(struct mCore *core,int *g,int *n,int *x,int *y){
- if(!core||!core->busRead8)return 0;
- const uint32_t base=0x02025a38u;
+ if(!core||!core->busRead8||!core->busRead32)return 0;
+ /* Verified on original Italian BPEI, November 2 2026:
+  * gSaveBlock1Ptr is stored at IWRAM 0x03005D8C. The referred EWRAM
+  * SaveBlock1 structure moves during a real wild encounter (offsets
+  * 0, -12, +40 observed). Never trust the old physical RAM address. */
+ const uint32_t base=core->busRead32(core,0x03005d8cu);
+ if(base<0x020259b8u||base>0x02025ab8u||((base-0x02000000u)&3u))return 0;
  unsigned px=core->busRead8(core,base)|((unsigned)core->busRead8(core,base+1)<<8);
  unsigned py=core->busRead8(core,base+2)|((unsigned)core->busRead8(core,base+3)<<8);
  unsigned pg=core->busRead8(core,base+4),pn=core->busRead8(core,base+5);

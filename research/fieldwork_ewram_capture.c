@@ -58,6 +58,10 @@ static void load_frontiers(void){
  fclose(f);
 }
 static int prevx=-1,prevy=-1,prevg=-1,prevn=-1;
+static uint32_t prev_saveblock_pointer=0;
+static uint32_t sm_load_le32(const uint8_t*p){
+ return (uint32_t)p[0]|(uint32_t)p[1]<<8|(uint32_t)p[2]<<16|(uint32_t)p[3]<<24;
+}
 static const char *directory;
 static FILE *trace;
 void *mCoreCreate(int platform) {
@@ -107,12 +111,23 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
   }
   if(!directory||!trace||!core_ptr||!pixels||pitch<960*4)
     return original(texture,rect,pixels,pitch);
-  size_t len=0;
+  size_t len=0,iwlen=0;
   const uint8_t *ram=memblock(core_ptr,0x02000000u,&len);
-  if(ram&&len>0x25a40){
-    unsigned x=ram[0x25a38]|(ram[0x25a39]<<8);
-    unsigned y=ram[0x25a3a]|(ram[0x25a3b]<<8);
-    unsigned g=ram[0x25a3c],n=ram[0x25a3d];
+  const uint8_t *iwram=memblock(core_ptr,0x03000000u,&iwlen);
+  uint32_t ptr=0;
+  if(iwram&&iwlen>0x5d8fu)
+    ptr=sm_load_le32(iwram+0x5d8cu);
+  /* Fail closed unless the BPEI pointer stays inside the 128-byte
+   * relocation window verified live in the source ROM. */
+  if(ram&&len>0x25b00u&&ptr>=0x020259b8u&&ptr<=0x02025ab8u
+      &&((ptr-0x02000000u)&3u)==0){
+    size_t offset=(size_t)(ptr-0x02000000u);
+    if(prev_saveblock_pointer!=ptr){
+      prevg=-1;prevn=-1;prev_saveblock_pointer=ptr;
+    }
+    unsigned x=ram[offset]|((unsigned)ram[offset+1]<<8);
+    unsigned y=ram[offset+2]|((unsigned)ram[offset+3]<<8);
+    unsigned g=ram[offset+4],n=ram[offset+5];
     struct FieldMap *area=NULL;
     for(size_t i=0;i<sizeof(field_maps)/sizeof(field_maps[0]);i++)
       if(field_maps[i].g==g&&field_maps[i].n==n&&x<field_maps[i].w&&y<field_maps[i].h)
