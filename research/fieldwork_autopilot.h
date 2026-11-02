@@ -16,7 +16,7 @@ typedef struct {
  int enabled,started,done,group,number,width,height;
  unsigned char free_map[SM_AUTO_CELLS],goal[SM_AUTO_CELLS],visited[SM_AUTO_CELLS];
  unsigned char blocked[SM_AUTO_CELLS][SM_AUTO_DIRS];
- int seen_frames,phase,phase_frames,keys,dir,from_x,from_y,retries;
+ int seen_frames,phase,phase_frames,keys,dir,from_x,from_y,retries,recovery_rounds;
  unsigned long frames,attempts,succeeded,failed,visited_goals,warps,unexpected;
  char reason[64];
  FILE *log;
@@ -191,6 +191,16 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
  }
  if(a->phase==0){
    int d=sm_auto_choose(a,x,y);
+   if(d<0 && a->failed>0 && a->recovery_rounds<2){
+      /* Dynamic objects/brief cutscenes can invalidate one movement probe.
+       * Re-test previously blocked joypad edges after other routes exhausted.
+       * These are new REAL inputs, never collision or coordinate edits. */
+      a->recovery_rounds++;
+      memset(a->blocked,0,sizeof(a->blocked));
+      fprintf(a->log,"%u,REPROBE,%d,%d,%d,%d,-1,%lu,recovery_round=%d\n",
+              frame,g,n,x,y,a->attempts,a->recovery_rounds);
+      d=sm_auto_choose(a,x,y);
+   }
    if(d<0){sm_auto_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
    sm_auto_press(a,d,x,y,5,frame);
    if(a->attempts>=15000){sm_auto_finish(a,"attempt_budget_exceeded",frame,x,y);return;}

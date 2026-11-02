@@ -222,6 +222,10 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
             "visited_goal_coordinates":len(reached),
             "remaining_goal_coordinates":[list(p) for p in sorted(target-unique)],
             "blocked_attempts":sum(r.get("event")=="BLOCKED" for r in actions),
+            "blocked_edges":[{"frame":int(r["frame"]),"x":int(r["x"]),"y":int(r["y"]),
+                              "direction":int(r["direction"])}
+                             for r in actions if r.get("event")=="BLOCKED"],
+            "reprobe_rounds":sum(r.get("event")=="REPROBE" for r in actions),
             "successful_actions":sum(r.get("event")=="MOVED" for r in actions),
             "warp_events":len(transitions),
             "termination":exits[-1].get("detail"),
@@ -324,6 +328,8 @@ def main():
                 summary["autonomous_probe"]["stock_independent_comparison"]=parity["status"]
             report_path.write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
             print("Independent original mGBA process pixel comparison:",json.dumps(parity))
+            if "autonomous_probe" in summary:
+                print("AUTONAV_DIAGNOSTICS:",json.dumps(summary["autonomous_probe"]))
         finally:
             save.unlink(missing_ok=True)
 if __name__=="__main__":
