@@ -8,23 +8,37 @@
     "world-map-change:26:31 frame=1950 type=8",
     "world-map-change:26:4 frame=6690 type=3",
     "world-map-change:0:9 frame=12570 type=1",
-    "world-map-change:1:4 frame=13530 type=8",
-    "world-runtime-finished frames=23900 active_map_index=61 matched=3721 transitions=4"
+    "AUTO_START target=0:9 position=5:9 frame=12574",
+    "AUTO_DONE target=0:9 reason=frontier_exhausted_or_unreachable steps=81 blocked=1 goal=69 warp=0",
+    "world-runtime-finished frames=15555 active_map_index=9 matched=5800 transitions=3"
   ],
   "maps": [
     {
       "mapid": "0:9",
-      "new_moves": 23,
-      "new_pairs": 0,
-      "total_moves": 697,
-      "total_pairs": 38,
-      "observed_unique": 164
+      "new_moves": 81,
+      "new_pairs": 31,
+      "total_moves": 778,
+      "total_pairs": 69,
+      "observed_unique": 183
     }
   ],
-  "new_pairs": 0,
-  "new_moves": 23,
+  "new_pairs": 31,
+  "new_moves": 81,
   "cumulative": {
-    "moves": 937,
-    "pairs": 88
+    "moves": 1018,
+    "pairs": 119
+  },
+  "autonomous_probe": {
+    "target": "0:9",
+    "controller": "joypad_inputs_only_original_core",
+    "goal_coordinate_count": 69,
+    "visited_goal_coordinates": 69,
+    "remaining_goal_coordinates": [],
+    "blocked_attempts": 1,
+    "successful_actions": 81,
+    "warp_events": 0,
+    "termination": "frontier_exhausted_or_unreachable",
+    "physical_perimeter_verified_complete": false,
+    "stock_independent_comparison": "NOT_DONE"
   }
 }
