@@ -6,7 +6,7 @@ This repository is a research/prototype project, NOT a finished emulator modific
 
 Create a **fork of mGBA** that renders the Italian `Pokémon Versione Smeraldo` ROM (`BPEI`) using pixel-perfect expanded viewport (240×160 original, 480×320, 960×640), preserving the original game logic, sprite sizes, artwork, palette and save compatibility. On a 4K display the 960×640 viewport should use integer nearest-neighbour 3×; the 480×320 viewport can use 6×.
 
-**Never modify or distribute the proprietary ROM, game assets, BIOS or save files.** The user supplies their personal dump locally. Supported SHA-1: `1692db322400c3141c5de2db38469913ceb1f4d4`. Do not download game ROMs.
+**Never modify or distribute the proprietary ROM, original game assets, BIOS, keys or save files.** The user supplies their personal dump locally. **Exception explicitly authorized for this private research repository:** screenshots captured by the user's own BPEI ROM running in mGBA (original 240×160 and HD 960×640) may be versioned as field-observation evidence under `osservazioni sul campo/`, with step/frame metadata and authenticity checks. Keep the repository **private**; do not publish the captures publicly or include raw ROM/saves/keys. The original game logic remains untouched. Supported SHA-1: `1692db322400c3141c5de2db38469913ceb1f4d4`. Do not download game ROMs.
 
 ## INVIOLABLE PRIORITY: exact original-game fidelity (mandatory gate for every change)
 
