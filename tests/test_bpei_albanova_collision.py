@@ -6,7 +6,7 @@ class FakeROM:
     def __init__(self, blocks):
         self.blocks = blocks
     def ptr(self, pos, align=4):
-        if pos != 104 or align != 2:
+        if pos != 112 or align != 2:
             raise AssertionError("unexpected layout pointer access")
         return 1000
     def u16(self, pos):
