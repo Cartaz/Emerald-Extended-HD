@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Live step-observer for the owner's verified Italian Pokemon Emerald BPEI.
+ * Observe, never mutate: libmGBA memory and SDL texture are read-only.
+ *
+ * The EWRAM offsets below were established empirically from the private
+ * Albanova_Checkpoint_12900.rawstate by comparing frames 1..180 while
+ * walking RIGHT x=5..11, y=9. They are NOT proven universal across saves,
+ * map loading, memory relocation, or all 518 maps. Restrict to Littleroot
+ * group 0, map 9 and fail closed on a changed map identity.
+ *
+ * Build: cc -std=c11 -O2 -shared -fPIC -Wall -Wextra \
+ *   -o libfieldwork_observer.so research/fieldwork_ewram_capture.c -ldl -lz
+ * Run with SDL_VIDEODRIVER=dummy LD_PRELOAD=./libfieldwork_observer.so
+ *   SM_CAPTURE_DIR=/private/fieldwork (folder must already exist).
+ * The user supplies the verified BPEI ROM and private save/checkpoint to
+ * mgba_sdl_world; neither ROM nor save nor checkpoint enters Git.
+ */
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stddef.h>
+#include <string.h>
+#include <zlib.h>
+typedef struct SDL_Texture SDL_Texture;
+typedef struct SDL_Rect {int x,y,w,h;} SDL_Rect;
+static void *core_ptr;
+static unsigned frame=0, steps=0;
+static int prevx=-1,prevy=-1,prevg=-1,prevn=-1;
+static const char *directory;
+static FILE *trace;
+void *mCoreCreate(int platform) {
+  static void *(*original)(int);
+  if(!original)original=dlsym(RTLD_NEXT,"mCoreCreate");
+  core_ptr=original(platform);
+  return core_ptr;
+}
+static int capture(const char *name,const void *pixels,size_t pitch) {
+  uint8_t *raw=malloc(960u*640u*4u);
+  if(!raw)return -1;
+  for(unsigned y=0;y<640;y++)
+    memcpy(raw+y*960u*4u,(const uint8_t*)pixels+y*pitch,960u*4u);
+  uLongf bound=compressBound(960u*640u*4u),encoded=bound;
+  uint8_t *out=malloc(bound);
+  if(!out){free(raw);return -2;}
+  int status=compress2(out,&encoded,raw,960u*640u*4u,Z_BEST_SPEED);
+  free(raw);
+  if(status!=Z_OK){free(out);return -3;}
+  char path[1024];
+  snprintf(path,sizeof(path),"%s/%s.rgba.z",directory,name);
+  FILE *fp=fopen(path,"wb");
+  if(!fp){free(out);return -4;}
+  int ok=fwrite(out,1,encoded,fp)==encoded;
+  fclose(fp);free(out);
+  return ok?0:-5;
+}
+int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
+                      const void *pixels,int pitch) {
+  static int (*original)(SDL_Texture*,const SDL_Rect*,const void*,int);
+  static void *(*memblock)(void*,uint32_t,size_t*);
+  if(!original)original=dlsym(RTLD_NEXT,"SDL_UpdateTexture");
+  if(!memblock)memblock=dlsym(RTLD_DEFAULT,"mCoreGetMemoryBlock");
+  frame++;
+  if(!directory){
+    directory=getenv("SM_CAPTURE_DIR");
+    if(directory){
+      char path[1024];
+      snprintf(path,sizeof(path),"%s/captured_steps.csv",directory);
+      trace=fopen(path,"w");
+      if(trace){
+        fputs("local_step,frame,group,number,x,y,previous_x,previous_y,event,rgba_z_file\n",trace);
+        fflush(trace);
+      }
+    }
+  }
+  if(!directory||!trace||!core_ptr||!pixels||pitch<960*4)
+    return original(texture,rect,pixels,pitch);
+  size_t len=0;
+  const uint8_t *ram=memblock(core_ptr,0x02000000u,&len);
+  if(ram&&len>0x25a40){
+    unsigned x=ram[0x25a38]|(ram[0x25a39]<<8);
+    unsigned y=ram[0x25a3a]|(ram[0x25a3b]<<8);
+    unsigned g=ram[0x25a3c],n=ram[0x25a3d];
+    if(g==0&&n==9&&x<20&&y<20){
+      if(prevg==(int)g&&prevn==(int)n&&
+         (x!=(unsigned)prevx||y!=(unsigned)prevy)&&
+         abs((int)x-prevx)+abs((int)y-prevy)==1){
+        char name[128];
+        steps++;
+        snprintf(name,sizeof(name),"step_%05u_frame_%06u",steps,frame);
+        int result=capture(name,pixels,(size_t)pitch);
+        fprintf(trace,"%u,%u,%u,%u,%u,%u,%d,%d,%s,%s.rgba.z\n",
+                steps,frame,g,n,x,y,prevx,prevy,
+                result==0?"verified_position_change":"CAPTURE_ERROR",name);
+        fflush(trace);
+        fprintf(stderr,"FIELD_STEP %u frame=%u map=%u:%u x=%u y=%u capture=%d\n",
+                steps,frame,g,n,x,y,result);
+      }
+      prevx=(int)x;prevy=(int)y;prevg=(int)g;prevn=(int)n;
+    }else{
+      prevg=-1;prevn=-1;
+    }
+  }
+  return original(texture,rect,pixels,pitch);
+}
