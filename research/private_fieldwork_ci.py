@@ -119,6 +119,8 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
         prior_coords={(int(r["x"]),int(r["y"])) for r in old if int(r["global_step"]) in kept}
         n=len(old)
         prefix=os.environ.get("SM_FIELDWORK_SESSION","CI-2026-11-02-private-replay")
+        # Unique across repeated runs: audit requires per-session step 1..N without resets.
+        prefix=f"{prefix}-from-{n+1}"
         segment=0;local_step=0;prev=None
         newphotos=0
         for cap in captured:

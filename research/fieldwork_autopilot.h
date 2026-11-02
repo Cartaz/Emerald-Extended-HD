@@ -17,7 +17,7 @@ typedef struct {
  unsigned char free_map[SM_AUTO_CELLS],goal[SM_AUTO_CELLS],visited[SM_AUTO_CELLS];
  unsigned char blocked[SM_AUTO_CELLS][SM_AUTO_DIRS];
  int seen_frames,phase,phase_frames,keys,dir,from_x,from_y,retries,recovery_rounds;
- int menu_rounds,menu_pulses,last_x,last_y;
+ int menu_rounds,menu_pulses,last_x,last_y,priority_east;
  unsigned long unknown_state_frames;
  unsigned long frames,attempts,succeeded,failed,visited_goals,warps,unexpected;
  char reason[64];
@@ -39,6 +39,8 @@ static int sm_auto_init(SmAuto *a,const char*target,const char *csv,const char*l
  if(!target||sscanf(target,"%d:%d",&a->group,&a->number)!=2)return 0;
  if(!((a->group==0&&a->number==9)||(a->group==0&&a->number==16)))return -1;
  a->width=20;a->height=20;a->enabled=1;
+ const char *priority=getenv("SM_AUTO_PRIORITY");
+ a->priority_east=priority && !strcmp(priority,"east");
  FILE *f=fopen(csv,"r");if(!f)return -2;
  char line[128];if(!fgets(line,sizeof line,f)){fclose(f);return -3;}
  int total=0,candidates=0;
@@ -93,7 +95,8 @@ static int sm_auto_choose(SmAuto*a,int x,int y){
      /* Route 101 north/south borders lead to different live maps. Defer
       * these exit cells until all other exterior positions were probed. */
      int y=cur/20;
-     if(!(a->group==0 && a->number==16 && (y==0||y==19))){
+     if(!(a->group==0 && a->number==16 && (y==0||y==19)) &&
+        !(a->priority_east && cur%20<10)){
         goal=cur;break;
      }
   }
@@ -103,6 +106,12 @@ static int sm_auto_choose(SmAuto*a,int x,int y){
    if(!a->free_map[next]||queued[next])continue;
    queued[next]=1;prev[next]=cur;dirs[next]=d;q[count++]=next;
   }
+ }
+ if(goal<0 && a->priority_east){
+    a->priority_east=0;
+    fprintf(a->log,"0,PRIORITY_SWITCH,%d,%d,%d,%d,-1,%lu,east_frontier_exhausted\n",
+            a->group,a->number,x,y,a->attempts);
+    return sm_auto_choose(a,x,y);
  }
  if(goal<0){
    /* Revisit connection exits only after the safe frontier is exhausted.
