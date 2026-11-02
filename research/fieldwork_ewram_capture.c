@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * Live step-observer for the owner's verified Italian Pokemon Emerald BPEI.
+ * Perimeter-only screenshot observer for the verified Italian BPEI.
  * Observe, never mutate: libmGBA memory and SDL texture are read-only.
  *
  * The EWRAM offsets below were established empirically from the private
@@ -27,6 +27,9 @@ typedef struct SDL_Texture SDL_Texture;
 typedef struct SDL_Rect {int x,y,w,h;} SDL_Rect;
 static void *core_ptr;
 static unsigned frame=0, steps=0;
+/* Two empirically supported layouts only; never guess widths for other maps. */
+static unsigned char captured_0_9[20u * 20u];
+static unsigned char captured_1_0[11u * 9u];
 static int prevx=-1,prevy=-1,prevg=-1,prevn=-1;
 static const char *directory;
 static FILE *trace;
@@ -86,16 +89,27 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
       if(prevg==(int)g&&prevn==(int)n&&
          (x!=(unsigned)prevx||y!=(unsigned)prevy)&&
          abs((int)x-prevx)+abs((int)y-prevy)==1){
-        char name[128];
-        steps++;
-        snprintf(name,sizeof(name),"step_%05u_frame_%06u",steps,frame);
-        int result=capture(name,pixels,(size_t)pitch);
-        fprintf(trace,"%u,%u,%u,%u,%u,%u,%d,%d,%s,%s.rgba.z\n",
-                steps,frame,g,n,x,y,prevx,prevy,
-                result==0?"verified_position_change":"CAPTURE_ERROR",name);
+        steps++; /* Every genuine movement stays in the CSV. */
+        const int town=(g==0&&n==9);
+        const unsigned width=town?20u:11u, height=town?20u:9u;
+        const int border=(x==0u || x+1u==width || y==0u || y+1u==height);
+        unsigned char *seen=town?captured_0_9:captured_1_0;
+        const unsigned index=y*width+x;
+        int result=0, photographed=0;
+        char name[128]={0};
+        const char *event="verified_position_change";
+        if(border && !seen[index]){
+          snprintf(name,sizeof(name),"step_%05u_frame_%06u",steps,frame);
+          result=capture(name,pixels,(size_t)pitch);
+          if(result==0){seen[index]=1;photographed=1;}
+          else {event="CAPTURE_ERROR";name[0]='\0';}
+        }
+        fprintf(trace,"%u,%u,%u,%u,%u,%u,%d,%d,%s,%s\n",
+                steps,frame,g,n,x,y,prevx,prevy,event,
+                photographed?name:"");
         fflush(trace);
-        fprintf(stderr,"FIELD_STEP %u frame=%u map=%u:%u x=%u y=%u capture=%d\n",
-                steps,frame,g,n,x,y,result);
+        fprintf(stderr,"FIELD_STEP %u frame=%u map=%u:%u x=%u y=%u perimeter_photo=%d capture=%d\n",
+                steps,frame,g,n,x,y,photographed,result);
       }
       prevx=(int)x;prevy=(int)y;prevg=(int)g;prevn=(int)n;
     }else{
