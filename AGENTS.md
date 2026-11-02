@@ -50,6 +50,10 @@ python research/connected_render.py --rom "/private/Emerald-Italy.gba" --group 0
 
 Python 3.12+ required. GCC available for native C tests; pure-Python renderer uses no third-party packages. Tests must pass without the commercial ROM (use synthetic fixtures).
 
+## Mandatory screenshot sampling — fieldwork perimeter only
+
+Log **every real movement** to the trace, but do **not** capture, commit or retain screenshots for interior walking steps. Keep one authentic same-frame original/HD pair **per unique actually reached coordinate on the outer ROM layout rectangle** (`x=0`, `x=width-1`, `y=0`, `y=height-1`); use `screenshot_global_steps` in map `manifest.json` as an allowlist. This geometric sampling is not evidence that all accessible collision boundaries have been walked: record obstacles, warps, and unexplored edges, do not fabricate captures, do not claim any map finished without independent stock mGBA pixel parity. Never rerun the historical unfiltered image-import workflow. Reference `docs/QA_FIELD_PERIMETER_CLEANUP_2026_11_02.md`.
+
 ## Next development priority
 
 1. **Integrate with live mGBA state**: identify current map group/number, camera pixel position, live tilemap and mutable graphics from emulated memory. **Verify Italian offsets** by an instrumented state experiment; do not assume English decompilation addresses.

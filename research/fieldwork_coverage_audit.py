@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit fieldwork screenshot pairs and enumerate adjacent unobserved tiles.
+"""Audit perimeter-only screenshot pairs and full historical movement traces.
 
 Checks archived evidence, NOT game mechanics, real collision boundaries,
 independent mGBA parity or completion. Frontier = possible test, not walkable.
@@ -47,6 +47,18 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
             rows = list(csv.DictReader(f))
         visited, last_in_session, seen_global = set(), {}, set()
         map_errors = []
+        screenshot_steps = None
+        manifest_path = folder / "manifest.json"
+        if manifest_path.is_file():
+            with manifest_path.open(encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            if "screenshot_global_steps" in manifest:
+                selected = manifest["screenshot_global_steps"]
+                if not isinstance(selected, list) or any(type(n) is not int or n <= 0 for n in selected) or len(selected) != len(set(selected)):
+                    map_errors.append("invalid screenshot_global_steps allowlist")
+                    screenshot_steps = set()
+                else:
+                    screenshot_steps = set(selected)
         for row_index, row in enumerate(rows, 1):
             try:
                 n = int(row["global_step"])
@@ -73,6 +85,11 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                         raise ValueError("frame did not advance")
                 last_in_session[session] = (local_step, x, y, frame)
                 visited.add((x, y))
+                if screenshot_steps is not None:
+                    if n not in screenshot_steps:
+                        continue  # Keep all movement metadata; no interior PNG required.
+                    if x not in (0, width - 1) and y not in (0, height - 1):
+                        raise ValueError("retained screenshot not on ROM layout border")
                 stem = f"step_{n:05d}.png"
                 original = folder / "originale" / stem
                 hd = folder / "hd" / stem
@@ -93,6 +110,14 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                 map_errors.append(f"row {row_index}: {exc}")
         if seen_global != set(range(1, len(rows) + 1)):
             map_errors.append("noncontiguous global_step sequence")
+        if screenshot_steps is not None:
+            if not screenshot_steps.issubset(seen_global):
+                map_errors.append("screenshot allowlist references missing trace steps")
+            for kind in ("originale", "hd"):
+                actual = {p.name for p in (folder / kind).glob("step_*.png")}
+                expected = {f"step_{n:05d}.png" for n in screenshot_steps}
+                if actual != expected:
+                    map_errors.append(f"unexpected/missing {kind} PNG vs screenshot allowlist: {sorted(actual ^ expected)}")
         outer = sorted((x, y) for x, y in visited
                        if x in (0, width - 1) or y in (0, height - 1))
         frontier = set()
@@ -104,6 +129,8 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
         record = {"id": f"{group}:{number}", "area": folder.parent.name,
                   "dimensions": [width, height], "steps": len(rows),
                   "unique_tiles": len(visited),
+                  "retained_screenshot_pairs": len(screenshot_steps) if screenshot_steps is not None else len(rows),
+                  "screenshot_policy": "perimeter_only" if screenshot_steps is not None else "legacy_all_steps",
                   "outer_rectangle_observed": len(outer),
                   "outer_rectangle_total": 2 * (width + height) - 4,
                   "neighbor_probe_candidates": len(frontier),

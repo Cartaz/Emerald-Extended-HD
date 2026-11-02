@@ -1,5 +1,7 @@
 # QA sul campo — Albanova da partita avanzata, 2 novembre 2026
 
+> **Nota successiva (2 novembre 2026):** i numeri di immagini seguenti sono acquisizioni STORICHE. Dopo il filtro dei bordi geometrici rimangono **62 coppie (124 PNG)** in GitHub, con tracciati completi invariati. [Rapporto aggiornato](QA_FIELD_PERIMETER_CLEANUP_2026_11_02.md).
+
 ## Risultato e limiti
 
 **227 spostamenti effettivi / 454 PNG nuovi / 6 mappe visitate / 0 perimetri dichiarati completi.**

@@ -1,6 +1,6 @@
 # Osservazioni sul campo — Checklist completa Hoenn (Smeraldo italiano BPEI)
 
-> **Stato al 2 novembre 2026:** nessun perimetro completo documentato, quindi **0/518 mappe contrassegnate come finite**. **Albanova: 6 mappe visitate su 6, 336 passi registrati con 672 PNG; perimetri ancora in corso.** [Rapporto d'avanzamento](QA_FIELD_ALBANOVA_ADVANCED_SAVE_2026_11_02.md). I test precedenti (Parco Lotta, Volo, Surf, Bici da corsa) sono prove parziali e NON autorizzano a spuntare l'intero ambiente.
+> **Stato aggiornato al 2 novembre 2026:** nessun perimetro completo, **0/518 mappe**; Albanova 6 mappe visitate, **336 movimenti nei CSV e 62 coppie perimetrali (124 PNG)** dopo pulizia dei frame interni/duplicati. [Rapporto](QA_FIELD_PERIMETER_CLEANUP_2026_11_02.md).
 
 ## Fonti e perimetro dell'inventario
 
@@ -11,7 +11,7 @@
 
 ## Regole per spuntare una casella
 
-Una mappa può diventare `[x]` **solo** quando (1) è stata aperta nel gioco originale; (2) il personaggio ne ha percorso il perimetro *accessibile*, inclusi ostacoli, porte e angoli con i relativi esiti; (3) è stata salvata una coppia di screenshot originale 240×160 + HD 960×640 per **ogni passo/tile realmente raggiunto**, sullo stesso frame e con identico stato; (4) è stato salvato un tracciato di input e posizioni con checksum e progressione; (5) il confronto del riquadro originale è esatto; (6) sono registrate le aree inaccessibili e il motivo. Per interni su più piani, un piano è una mappa autonoma. Se la periferia HD non è verificabile, mantenerla nera e annotare `HD_UNVERIFIED`.
+Una mappa può diventare `[x]` **solo** quando (1) è stata aperta nel gioco originale; (2) il personaggio ne ha percorso il perimetro *accessibile*, inclusi ostacoli, porte e angoli con i relativi esiti; (3) è stata salvata una coppia di screenshot originale 240×160 + HD 960×640 **soltanto su ogni coordinata perimetrale realmente raggiunta (una per coordinata)**, nello stesso frame e con identico stato; tutti i movimenti interni restano soltanto nel tracciato; (4) è stato salvato un tracciato di input e posizioni con checksum e progressione; (5) il confronto del riquadro originale è esatto; (6) sono registrate le aree inaccessibili e il motivo. Per interni su più piani, un piano è una mappa autonoma. Se la periferia HD non è verificabile, mantenerla nera e annotare `HD_UNVERIFIED`.
 
 Struttura prevista: `osservazioni sul campo/<nome-area>/<id-mappa>/originale/step_NNNN.png`, `.../hd/step_NNNN.png`, `.../tracciato.csv`, `.../report.json`. Non committare ROM, chiave AES, salvataggi personali o screenshot estratti dal gioco nel repository Git pubblico; conservarli in archivio di ricerca privato separato, e versionare solo metadati, checklist e hash.
 

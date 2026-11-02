@@ -1,6 +1,7 @@
 """ROM-free regression tests for fieldwork evidence auditing."""
 import csv
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -64,6 +65,27 @@ class FieldworkAuditTests(unittest.TestCase):
         self.assertEqual(r["maps"][0]["neighbor_probe_candidates"], 6)
         self.assertEqual(r["complete_maps"], 0)
         self.assertFalse(r["maps"][0]["physical_perimeter_complete"])
+
+    def test_perimeter_only_keeps_full_trace_without_interior_png(self):
+        self.add_step(3, 3, 1)
+        self.write_csv()
+        for n in (1, 2):
+            for kind in ("originale", "hd"):
+                (self.folder / kind / f"step_{n:05d}.png").unlink()
+        (self.folder / "manifest.json").write_text(
+            json.dumps({"screenshot_global_steps": [3]}) + "\n", encoding="utf-8")
+        result = self.run_audit()
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(result["totals"]["steps"], 3)
+        self.assertEqual(result["totals"]["pairs_checked"], 1)
+        self.assertEqual(result["maps"][0]["retained_screenshot_pairs"], 1)
+
+    def test_reject_unexpected_interior_png_when_manifest_selects_border(self):
+        self.add_step(3, 3, 1)
+        self.write_csv()
+        (self.folder / "manifest.json").write_text(
+            json.dumps({"screenshot_global_steps": [3]}) + "\n", encoding="utf-8")
+        self.assertTrue(any("unexpected/missing" in e for e in self.run_audit()["errors"]))
 
     def test_reject_missing_png(self):
         (self.folder / "hd" / "step_00002.png").unlink()
