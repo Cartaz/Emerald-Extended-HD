@@ -38,6 +38,25 @@ static struct FieldMap {
  {1,2,11,9,{0}}, {1,3,9,8,{0}},
  {1,4,13,13,{0}}
 };
+static unsigned char frontiers_0_9[400],frontiers_0_16[400];
+static int frontier_enabled;
+static void load_frontiers(void){
+ const char *target=getenv("SM_AUTO_TARGET");
+ if(!target||!*target)return;
+ FILE *f=fopen("data/fieldwork_outer_frontiers.csv","r");
+ if(!f)return;
+ char line[128];
+ if(fgets(line,sizeof(line),f)){
+  while(fgets(line,sizeof(line),f)){
+    int g,n,x,y,collision,frontier;
+    if(sscanf(line,"%d,%d,%d,%d,%d,%d",&g,&n,&x,&y,&collision,&frontier)!=6)continue;
+    if(g!=0||x<0||x>=20||y<0||y>=20||collision!=0||frontier!=1)continue;
+    unsigned char *dst=n==9?frontiers_0_9:n==16?frontiers_0_16:NULL;
+    if(dst){dst[y*20+x]=1;frontier_enabled=1;}
+  }
+ }
+ fclose(f);
+}
 static int prevx=-1,prevy=-1,prevg=-1,prevn=-1;
 static const char *directory;
 static FILE *trace;
@@ -74,6 +93,7 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
   if(!memblock)memblock=dlsym(RTLD_DEFAULT,"mCoreGetMemoryBlock");
   frame++;
   if(!directory){
+    load_frontiers();
     directory=getenv("SM_CAPTURE_DIR");
     if(directory){
       char path[1024];
@@ -106,7 +126,9 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
         /* North rows 0 and 1 are solid in original BPEI Albanova interiors.
          * At y=2 the player sees the real northern rendering boundary. */
         const int border=(x==0u || x+1u==width || y==0u || y+1u==height ||
-                          (g==1 && n<=4 && y==2u));
+                          (g==1 && n<=4 && y==2u) ||
+                          (frontier_enabled && g==0 && n==9 && frontiers_0_9[y*20+x]) ||
+                          (frontier_enabled && g==0 && n==16 && frontiers_0_16[y*20+x]));
         unsigned char *seen=area->captured;
         const unsigned index=y*width+x;
         int result=0, photographed=0;

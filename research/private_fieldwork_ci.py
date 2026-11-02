@@ -43,7 +43,11 @@ def execute(out:Path,save:Path):
     env={k:v for k,v in os.environ.items() if k not in ("EMERALD_ROM_AES256_KEY_B64",)}
     env.update(SDL_VIDEODRIVER="dummy",SM_CAPTURE_DIR=str(out.resolve()),
                LD_PRELOAD=str(HOOK.resolve()),LD_LIBRARY_PATH=str(Path("build/mgba").resolve()))
-    argv=[str(RUNNER.resolve()),"--save",str(save),"--script",str(SCRIPT.resolve()),"--frames","23900"]
+    cap=int(os.environ.get("SM_AUTO_MAX_FRAMES","23900"))
+    if not 5000<=cap<=300000:raise ValueError("Frame budget out of range")
+    if os.environ.get("SM_AUTO_TARGET"):
+        env["SM_AUTO_REPORT"]=str((out/"auto_attempts.csv").resolve())
+    argv=[str(RUNNER.resolve()),"--save",str(save),"--script",str(SCRIPT.resolve()),"--frames",str(cap)]
     try:
         p=subprocess.run(argv,input=raw,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                          env=env,timeout=900,check=False)
@@ -56,7 +60,7 @@ def execute(out:Path,save:Path):
         raise RuntimeError("Private mGBA run failed, returncode="+str(p.returncode)+
                            "; safe diagnostics="+repr(safe[-10:])[:1800])
     logs=[s for s in p.stderr.decode("utf-8","replace").splitlines()
-          if s.startswith(("world-map-change:","world-runtime-finished"))]
+          if s.startswith(("world-map-change:","world-runtime-finished","AUTO_START ","AUTO_DONE "))]
     return logs[-40:]
 
 def load_trace(path:Path):
@@ -76,6 +80,14 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
     observed=load_trace(trace)
     if not observed:raise RuntimeError("No qualifying real player movements observed")
     inv=load_inventory()
+    frontiers={}
+    with Path("data/fieldwork_outer_frontiers.csv").open(newline="",encoding="utf-8") as f:
+        for pt in csv.DictReader(f):
+            if int(pt["outer_frontier"])!=1:continue
+            key=(int(pt["group"]),int(pt["number"]))
+            frontiers.setdefault(key,set()).add((int(pt["x"]),int(pt["y"])))
+    auto_target=os.environ.get("SM_AUTO_TARGET")
+    auto_key=tuple(map(int,auto_target.split(":"))) if auto_target else None
     bymap={}
     for row in observed:
         try:
@@ -119,7 +131,8 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
             original_hash=hd_hash=""
             # Albanova interiors have solid north wall rows 0-1 in verified ROM.
             # The actually reachable row y=2 is the conservative north edge inset.
-            border=(x in (0,w-1) or y in (0,h-1) or (group==1 and number in (0,1,2,3,4) and y==2))
+            border=(x in (0,w-1) or y in (0,h-1) or (group==1 and number in (0,1,2,3,4) and y==2)
+                    or (group,number)==auto_key and (x,y) in frontiers.get((group,number),set()))
             novel=(x,y) not in prior_coords
             if border and novel:
                 file=cap.get("rgba_z_file","")
@@ -152,11 +165,13 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
         save_trace(folder/"tracciato.csv",old)
         manifest.update(step_count=len(old),complete=False,
                         screenshot_global_steps=sorted(kept),retained_screenshot_pairs=len(kept),
-                        screenshot_policy="ROM_BORDER_OR_PROVEN_NORTH_WALL_INSET",
+                        screenshot_policy="ROM_OUTER_FRONTIER_AND_PREVIOUS_GEOMETRIC_PROOFS",
                         screenshot_sampling_is_physical_perimeter_proof=False)
         sessions=list(manifest.get("sessions",[]))
         sessions.extend(prefix+f"-{x}" for x in range(1,segment+1))
         manifest["sessions"]=list(dict.fromkeys(sessions))
+        if (group,number)==auto_key:
+            manifest["frontier_candidates"]=[list(p) for p in sorted(frontiers.get((group,number),set()))]
         manifest["status_note"]="Private mGBA replay verified real motion. Only novel ROM layout border photos archived. Independent stock and physical accessibility incomplete."
         manifest_path.parent.mkdir(parents=True,exist_ok=True)
         manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
@@ -187,6 +202,32 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
         "gli screenshot interni ridondanti sono esclusi. Nessuna mappa e' dichiarata completa; "
         "mancano prove di collisione/warp esaustive e confronto indipendente stock mGBA.\n",
         encoding="utf-8")
+    if auto_key:
+        log=raw_dir/"auto_attempts.csv"
+        if not log.is_file():raise RuntimeError("Autonomous controller did not log probes")
+        with log.open(newline="",encoding="utf-8") as f:
+            actions=list(csv.DictReader(f))
+        transitions=[r for r in actions if r.get("event")=="WARP"]
+        exits=[r for r in actions if r.get("event")=="FINISHED"]
+        if not exits:raise RuntimeError("Autonomous controller did not report a termination reason")
+        folder=ROOT/f"{auto_key[0]}-{auto_key[1]}"
+        traced=load_trace(folder/"tracciato.csv")
+        unique={(int(r["x"]),int(r["y"])) for r in traced}
+        target=frontiers.get(auto_key,set())
+        reached=target & unique
+        summary["autonomous_probe"]={
+            "target":f"{auto_key[0]}:{auto_key[1]}",
+            "controller":"joypad_inputs_only_original_core",
+            "goal_coordinate_count":len(target),
+            "visited_goal_coordinates":len(reached),
+            "remaining_goal_coordinates":[list(p) for p in sorted(target-unique)],
+            "blocked_attempts":sum(r.get("event")=="BLOCKED" for r in actions),
+            "successful_actions":sum(r.get("event")=="MOVED" for r in actions),
+            "warp_events":len(transitions),
+            "termination":exits[-1].get("detail"),
+            "physical_perimeter_verified_complete":False,
+            "stock_independent_comparison":"NOT_DONE",
+        }
     report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print("BPEI private in-game session: "+json.dumps({"new_moves":summary["new_moves"],

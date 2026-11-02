@@ -48,10 +48,12 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
         visited, last_in_session, seen_global = set(), {}, set()
         map_errors = []
         screenshot_steps = None
+        permitted_frontiers = set()
         manifest_path = folder / "manifest.json"
         if manifest_path.is_file():
             with manifest_path.open(encoding="utf-8") as fh:
                 manifest = json.load(fh)
+            permitted_frontiers = {tuple(pt) for pt in manifest.get("frontier_candidates", [])}
             if "screenshot_global_steps" in manifest:
                 selected = manifest["screenshot_global_steps"]
                 if not isinstance(selected, list) or any(type(n) is not int or n <= 0 for n in selected) or len(selected) != len(set(selected)):
@@ -89,7 +91,8 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                     if n not in screenshot_steps:
                         continue  # Keep all movement metadata; no interior PNG required.
                     if (x not in (0, width - 1) and y not in (0, height - 1)
-                        and not (group == 1 and number in (0, 1, 2, 3, 4) and y == 2)):
+                        and not (group == 1 and number in (0, 1, 2, 3, 4) and y == 2)
+                        and (x,y) not in permitted_frontiers):
                         raise ValueError("retained screenshot not at ROM border or northern accessible wall inset")
                 stem = f"step_{n:05d}.png"
                 original = folder / "originale" / stem
