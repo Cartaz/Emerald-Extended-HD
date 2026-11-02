@@ -27,9 +27,9 @@ ROOT=Path("osservazioni sul campo/albanova")
 INVENTORY=Path("data/Inventario_518_mappe_ROM_italiana.csv")
 TRACE_HEADERS=["global_step","session","step","frame","group","number","x","y",
                "kind","source","independently_stock_compared","sha256_originale","sha256_hd"]
-MAPS={(0,9),(0,16),(1,0),(1,1),(1,2),(1,3),(1,4)}
+MAPS={(0,9),(0,16),(0,10),(1,0),(1,1),(1,2),(1,3),(1,4)}
 ROM_ENCRYPTED=Path("encrypted-data/emerald_bpei_romzip_v1.aesgcm")
-SCRIPT=Path("research/replays/2026-11-02_albanova_ci_perimeter.txt")
+SCRIPT=Path(os.environ.get("SM_FIELDWORK_SCRIPT","research/replays/2026-11-02_albanova_ci_perimeter.txt"))
 RUNNER=Path("build/mgba_sdl_world")
 HOOK=Path("build/libfieldwork_observer.so")
 
@@ -106,7 +106,7 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
             kept=set()
         prior_coords={(int(r["x"]),int(r["y"])) for r in old if int(r["global_step"]) in kept}
         n=len(old)
-        prefix="CI-2026-11-02-private-replay"
+        prefix=os.environ.get("SM_FIELDWORK_SESSION","CI-2026-11-02-private-replay")
         segment=0;local_step=0;prev=None
         newphotos=0
         for cap in captured:
