@@ -7,15 +7,15 @@
   "run_log_sanitized": [
     "AUTO_START target=0:16 position=10:19 frame=17664",
     "world-map-change:0:16 frame=17670 type=3",
-    "AUTO_DONE target=0:16 reason=frame_limit steps=16 blocked=0 goal=5 warp=0 unknown_frames=1457",
-    "world-runtime-finished frames=19800 active_map_index=16 matched=830 transitions=1"
+    "AUTO_DONE target=0:16 reason=frame_limit steps=16 blocked=0 goal=5 warp=0 unknown_frames=2757",
+    "world-runtime-finished frames=21100 active_map_index=16 matched=1981 transitions=1"
   ],
   "maps": [
     {
       "mapid": "0:9",
       "new_moves": 124,
       "new_pairs": 0,
-      "total_moves": 1398,
+      "total_moves": 1522,
       "total_pairs": 69,
       "observed_unique": 183
     },
@@ -23,7 +23,7 @@
       "mapid": "0:16",
       "new_moves": 16,
       "new_pairs": 0,
-      "total_moves": 143,
+      "total_moves": 159,
       "total_pairs": 14,
       "observed_unique": 52
     }
@@ -31,7 +31,7 @@
   "new_pairs": 0,
   "new_moves": 140,
   "cumulative": {
-    "moves": 1716,
+    "moves": 1856,
     "pairs": 131
   },
   "autonomous_probe": {
