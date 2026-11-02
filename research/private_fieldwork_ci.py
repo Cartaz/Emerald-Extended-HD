@@ -125,6 +125,9 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
                     # No photo means no evidence; record metadata but never invent an image.
                     pass
                 else:
+                    # Hook logs the stem while capture() writes <stem>.rgba.z.
+                    if not file.endswith(".rgba.z"):
+                        file+=".rgba.z"
                     binary=(raw_dir/file).read_bytes()
                     rgba=zlib.decompress(binary)
                     if len(rgba)!=960*640*4:raise RuntimeError("Captured frame byte count mismatch")
