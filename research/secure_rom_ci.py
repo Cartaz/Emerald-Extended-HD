@@ -73,7 +73,17 @@ def audit(encrypted: Path) -> dict:
         raise ValueError('Hoenn 4x geometric coverage regression')
     from fieldmap_518_reference_audit import run as reference_fieldmap_sweep
     _, fieldmap_check = reference_fieldmap_sweep(raw)
+    # Read-only original ROM collision bitfields for previously unobserved
+    # Albanova tiles. This is STATIC_ONLY, never a traversability claim.
+    from bpei_albanova_collision import analyze as analyze_frontier
+    frontier_path = (Path(__file__).resolve().parents[1] /
+                     "osservazioni sul campo/albanova/frontiera_coordinate_2026_11_02.json")
+    frontier = json.loads(frontier_path.read_text(encoding="utf-8"))
+    collision_report = analyze_frontier(raw, frontier)
+    if collision_report["map_count"] != 6 or collision_report["candidate_count"] != 261:
+        raise ValueError("Albanova frontier input mismatch")
     return {
+        'albanova_static_collision_frontier': collision_report,
         'original_fieldmap_comparison': fieldmap_check,
         'rom_code': 'BPEI', 'rom_sha1': ROM_SHA1,
         'map_count': len(maps), 'connection_count': count,
