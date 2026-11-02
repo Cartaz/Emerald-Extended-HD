@@ -13,6 +13,8 @@
 | `1:3` | Casa rivale P1 | **25** |
 | `1:4` | Laboratorio Pokémon | **25** |
 
+**Attenzione ai ritorni sullo stesso tile:** i 227 sono *spostamenti*, non 227 celle distinte. Le coordinate distinte rilevate sono: esterno `0:9` **97**, casa protagonista PT **6**, P1 **19**, casa rivale PT **6**, P1 **25**, laboratorio **19** (totale 172 celle distinte nelle rispettive mappe). Un ritorno sulla stessa cella produce correttamente una nuova coppia fotografica.
+
 **La checklist `docs/OSSERVAZIONI_SUL_CAMPO_CHECKLIST.md` rimane 0/518.** Il fatto che una stanza sia stata raggiunta e che ci siano screenshot per singoli spostamenti non dimostra di aver registrato tutto il perimetro accessibile di quella stanza.
 
 ### Preparazione del salvataggio
