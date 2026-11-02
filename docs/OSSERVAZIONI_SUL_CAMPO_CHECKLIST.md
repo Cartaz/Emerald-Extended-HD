@@ -1,6 +1,6 @@
 # Osservazioni sul campo — Checklist completa Hoenn (Smeraldo italiano BPEI)
 
-> **Stato al 2 novembre 2026:** nessun perimetro completo documentato, quindi **0/518 mappe contrassegnate come finite**. I test precedenti (Parco Lotta, Volo, Surf, Bici da corsa) sono prove parziali e NON autorizzano a spuntare l'intero ambiente.
+> **Stato al 2 novembre 2026:** nessun perimetro completo documentato, quindi **0/518 mappe contrassegnate come finite**. **Albanova: 6 mappe visitate su 6, 227 passi registrati con 454 nuovi PNG; perimetri ancora in corso.** [Rapporto d'avanzamento](QA_FIELD_ALBANOVA_ADVANCED_SAVE_2026_11_02.md). I test precedenti (Parco Lotta, Volo, Surf, Bici da corsa) sono prove parziali e NON autorizzano a spuntare l'intero ambiente.
 
 ## Fonti e perimetro dell'inventario
 
