@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Audit fieldwork screenshot pairs and enumerate adjacent unobserved tiles.
+
+Checks archived evidence, NOT game mechanics, real collision boundaries,
+independent mGBA parity or completion. Frontier = possible test, not walkable.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+
+def load_inventory(path: Path) -> dict[tuple[int, int], tuple[int, int]]:
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    index = {}
+    for row in rows:
+        key = int(row["group"]), int(row["number"])
+        if key in index:
+            raise ValueError(f"duplicate map in ROM inventory: {key}")
+        index[key] = int(row["width_metatiles"]), int(row["height_metatiles"])
+    return index
+
+
+def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
+    if pixel_check:
+        from PIL import Image
+    result = {"method": "archival_evidence_only", "maps": [],
+              "totals": {"maps": 0, "steps": 0, "unique_tiles": 0, "pairs_checked": 0},
+              "complete_maps": 0, "independent_stock_pixel_comparison": "NOT_DONE",
+              "errors": []}
+    for log in sorted(root.rglob("tracciato.csv")):
+        folder = log.parent
+        ident = folder.name.split("-")
+        if len(ident) != 2 or any(not x.isdecimal() for x in ident):
+            result["errors"].append(f"Unexpected map folder: {folder}")
+            continue
+        group, number = map(int, ident)
+        if (group, number) not in inventory:
+            result["errors"].append(f"Not found in ROM inventory: {group}:{number}")
+            continue
+        width, height = inventory[group, number]
+        with log.open(encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        visited, last_in_session, seen_global = set(), {}, set()
+        map_errors = []
+        for row_index, row in enumerate(rows, 1):
+            try:
+                n = int(row["global_step"])
+                x, y = int(row["x"]), int(row["y"])
+                frame = int(row["frame"])
+                session = row["session"]
+                local_step = int(row["step"])
+                if int(row["group"]) != group or int(row["number"]) != number:
+                    raise ValueError("map identity mismatch")
+                if not (0 <= x < width and 0 <= y < height):
+                    raise ValueError(f"position ({x},{y}) outside {width}x{height}")
+                if row["kind"] != "position_change":
+                    raise ValueError("non-movement record in step trace")
+                if n in seen_global:
+                    raise ValueError(f"duplicate global_step={n}")
+                seen_global.add(n)
+                if session in last_in_session:
+                    prev_local, px, py, prev_frame = last_in_session[session]
+                    if local_step != prev_local + 1:
+                        raise ValueError("nonsequential session step")
+                    if abs(px - x) + abs(py - y) != 1:
+                        raise ValueError("non-adjacent position change in same session")
+                    if frame <= prev_frame:
+                        raise ValueError("frame did not advance")
+                last_in_session[session] = (local_step, x, y, frame)
+                visited.add((x, y))
+                stem = f"step_{n:05d}.png"
+                original = folder / "originale" / stem
+                hd = folder / "hd" / stem
+                for kind, path in (("originale", original), ("hd", hd)):
+                    if not path.is_file():
+                        raise ValueError(f"missing {kind} image: {stem}")
+                    expected = row["sha256_" + kind]
+                    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+                        raise ValueError(f"SHA-256 mismatch {kind}: {stem}")
+                if pixel_check:
+                    with Image.open(original) as lo, Image.open(hd) as hi:
+                        if lo.size != (240, 160) or hi.size != (960, 640):
+                            raise ValueError(f"unexpected screenshot dimensions: {stem}")
+                        if lo.convert("RGBA").tobytes() != hi.crop((360, 240, 600, 400)).convert("RGBA").tobytes():
+                            raise ValueError(f"HD center differs from original: {stem}")
+                result["totals"]["pairs_checked"] += 1
+            except (KeyError, ValueError, OSError) as exc:
+                map_errors.append(f"row {row_index}: {exc}")
+        if seen_global != set(range(1, len(rows) + 1)):
+            map_errors.append("noncontiguous global_step sequence")
+        outer = sorted((x, y) for x, y in visited
+                       if x in (0, width - 1) or y in (0, height - 1))
+        frontier = set()
+        for x, y in visited:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in visited:
+                    frontier.add((nx, ny))
+        record = {"id": f"{group}:{number}", "area": folder.parent.name,
+                  "dimensions": [width, height], "steps": len(rows),
+                  "unique_tiles": len(visited),
+                  "outer_rectangle_observed": len(outer),
+                  "outer_rectangle_total": 2 * (width + height) - 4,
+                  "neighbor_probe_candidates": len(frontier),
+                  "probe_coordinates": [list(p) for p in sorted(frontier)],
+                  "status": "IN_PROGRESS", "physical_perimeter_complete": False,
+                  "errors": map_errors}
+        result["maps"].append(record)
+        result["errors"].extend(f"{group}:{number}: {e}" for e in map_errors)
+        result["totals"]["steps"] += len(rows)
+        result["totals"]["unique_tiles"] += len(visited)
+    result["totals"]["maps"] = len(result["maps"])
+    return result
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    repo = Path(__file__).resolve().parent.parent
+    p.add_argument("--root", type=Path, default=repo / "osservazioni sul campo")
+    p.add_argument("--inventory", type=Path,
+                   default=repo / "data/Inventario_518_mappe_ROM_italiana.csv")
+    p.add_argument("--pixel-check", action="store_true",
+                   help="check dimensions and same-instant central crop with Pillow")
+    p.add_argument("--output", type=Path)
+    args = p.parse_args()
+    report = audit(args.root, load_inventory(args.inventory),
+                   pixel_check=args.pixel_check)
+    document = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(document, encoding="utf-8")
+    else:
+        print(document)
+    return int(bool(report["errors"]))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
