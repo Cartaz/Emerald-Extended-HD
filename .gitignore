@@ -35,3 +35,7 @@ __pycache__/
 EMERALD_ROM_AES256_KEY_B64.txt
 *.key
 *.secret
+
+# Authorized in-game screenshots are research evidence in this PRIVATE repo.
+# Only PNGs under the controlled fieldwork directory may be committed.
+!osservazioni sul campo/**/*.png
