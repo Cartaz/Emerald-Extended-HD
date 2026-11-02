@@ -2,43 +2,308 @@
   "method": "verified_BPEI_live_mGBA_private_replay",
   "rom_sha1": "1692db322400c3141c5de2db38469913ceb1f4d4",
   "source": "same-frame-original-core-and-HD",
-  "independent_stock_parity": "NOT_DONE",
+  "independent_stock_parity": "PASS",
   "map_completion_claims": 0,
   "run_log_sanitized": [
     "world-map-change:26:31 frame=1950 type=8",
     "world-map-change:26:4 frame=6690 type=3",
     "world-map-change:0:9 frame=12570 type=1",
-    "AUTO_START target=0:9 position=5:9 frame=12574",
-    "AUTO_DONE target=0:9 reason=frontier_exhausted_or_unreachable steps=81 blocked=1 goal=69 warp=0",
-    "world-runtime-finished frames=15555 active_map_index=9 matched=5800 transitions=3"
+    "AUTO_START target=0:16 position=10:19 frame=17664",
+    "world-map-change:0:16 frame=17670 type=3",
+    "AUTO_DONE target=0:16 reason=frontier_exhausted_or_unreachable steps=14 blocked=6 goal=13 warp=0",
+    "world-runtime-finished frames=18775 active_map_index=16 matched=8429 transitions=4"
   ],
   "maps": [
     {
       "mapid": "0:9",
-      "new_moves": 81,
-      "new_pairs": 31,
-      "total_moves": 778,
+      "new_moves": 124,
+      "new_pairs": 0,
+      "total_moves": 902,
       "total_pairs": 69,
       "observed_unique": 183
+    },
+    {
+      "mapid": "0:16",
+      "new_moves": 14,
+      "new_pairs": 12,
+      "total_moves": 79,
+      "total_pairs": 14,
+      "observed_unique": 46
     }
   ],
-  "new_pairs": 31,
-  "new_moves": 81,
+  "new_pairs": 12,
+  "new_moves": 138,
   "cumulative": {
-    "moves": 1018,
-    "pairs": 119
+    "moves": 1156,
+    "pairs": 131
   },
   "autonomous_probe": {
-    "target": "0:9",
+    "target": "0:16",
     "controller": "joypad_inputs_only_original_core",
-    "goal_coordinate_count": 69,
-    "visited_goal_coordinates": 69,
-    "remaining_goal_coordinates": [],
-    "blocked_attempts": 1,
-    "successful_actions": 81,
+    "goal_coordinate_count": 67,
+    "visited_goal_coordinates": 15,
+    "remaining_goal_coordinates": [
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        0,
+        15
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        15
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        13
+      ],
+      [
+        2,
+        16
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        4,
+        10
+      ],
+      [
+        4,
+        11
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        10,
+        19
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        11,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        12,
+        13
+      ],
+      [
+        13,
+        2
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        14,
+        2
+      ],
+      [
+        14,
+        15
+      ],
+      [
+        15,
+        2
+      ],
+      [
+        15,
+        3
+      ],
+      [
+        15,
+        15
+      ],
+      [
+        16,
+        4
+      ],
+      [
+        16,
+        15
+      ],
+      [
+        17,
+        4
+      ],
+      [
+        17,
+        5
+      ],
+      [
+        17,
+        14
+      ],
+      [
+        17,
+        15
+      ],
+      [
+        18,
+        6
+      ],
+      [
+        18,
+        13
+      ],
+      [
+        19,
+        6
+      ],
+      [
+        19,
+        7
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "blocked_attempts": 6,
+    "blocked_edges": [
+      {
+        "frame": 18275,
+        "x": 2,
+        "y": 17,
+        "direction": 0
+      },
+      {
+        "frame": 18375,
+        "x": 2,
+        "y": 17,
+        "direction": 3
+      },
+      {
+        "frame": 18475,
+        "x": 2,
+        "y": 17,
+        "direction": 0
+      },
+      {
+        "frame": 18575,
+        "x": 2,
+        "y": 17,
+        "direction": 3
+      },
+      {
+        "frame": 18675,
+        "x": 2,
+        "y": 17,
+        "direction": 0
+      },
+      {
+        "frame": 18775,
+        "x": 2,
+        "y": 17,
+        "direction": 3
+      }
+    ],
+    "reprobe_rounds": 2,
+    "successful_actions": 14,
     "warp_events": 0,
     "termination": "frontier_exhausted_or_unreachable",
     "physical_perimeter_verified_complete": false,
-    "stock_independent_comparison": "NOT_DONE"
+    "stock_independent_comparison": "PASS"
+  },
+  "stock_independent_replay": {
+    "status": "PASS",
+    "method": "independent_process_same_pinned_libmGBA_version_full_joypad_replay",
+    "sampled_frames": 12,
+    "matching_frames": 12,
+    "nonmatching_frames": [],
+    "private_save_and_ROM": "memory_only_or_ephemeral"
   }
 }
