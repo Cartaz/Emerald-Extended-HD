@@ -35,16 +35,18 @@ static int drawable_type(unsigned type) {
  return type>=1 && type<=6;
 }
 int main(int argc,char**argv){
- const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL;
+ const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL,*checkpoint_in=NULL,*checkpoint_out=NULL;
  unsigned max_frames=0,snapshot_frame=0;
  for(int i=1;i<argc;i++){
   if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
   else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
   else if(!strcmp(argv[i],"--script")&&i+1<argc)script=argv[++i];
   else if(!strcmp(argv[i],"--save")&&i+1<argc)save_path=argv[++i];
+  else if(!strcmp(argv[i],"--load-state")&&i+1<argc)checkpoint_in=argv[++i];
+  else if(!strcmp(argv[i],"--save-state")&&i+1<argc)checkpoint_out=argv[++i];
   else if(!strcmp(argv[i],"--snapshot")&&i+1<argc)snapshot=argv[++i];
   else if(!strcmp(argv[i],"--snapshot-frame")&&i+1<argc)snapshot_frame=(unsigned)strtoul(argv[++i],NULL,10);
-  else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--save private_128kb.sav] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N]\n");return 2;}
+  else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--save private_128kb.sav] [--load-state private.rawstate] [--save-state private.rawstate] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N]\n");return 2;}
  }
  struct Event*events=calloc(8192,sizeof(*events));
  size_t event_count=0,event_cursor=0;
@@ -100,6 +102,22 @@ int main(int argc,char**argv){
   fprintf(stderr,"Private Flash128 save loaded in memory\n");
  }
  core->reset(core);
+ /* Binary mGBA state contains private game data. Load only a checkpoint made
+  * with the exact same emulator/core/owned BPEI ROM. */
+ if(checkpoint_in){
+   size_t bytes=core->stateSize(core);
+   if(!bytes||bytes>8u*1024u*1024u){fputs("Unsupported checkpoint state length\n",stderr);return 3;}
+   uint8_t *data=malloc(bytes);
+   FILE *f=fopen(checkpoint_in,"rb");
+   if(!data||!f){if(f)fclose(f);free(data);fputs("Checkpoint not found\n",stderr);return 3;}
+   int exact=fread(data,1,bytes,f)==bytes&&fgetc(f)==EOF;
+   fclose(f);
+   if(!exact||!core->loadState(core,data)){
+     memset(data,0,bytes);free(data);fputs("Checkpoint rejected by mGBA\n",stderr);return 3;
+   }
+   memset(data,0,bytes);free(data);
+   fprintf(stderr,"Private mGBA checkpoint loaded\n");
+ }
  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,"0");
  if(SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)!=0){
   fprintf(stderr,"SDL init failed: %s\n",SDL_GetError());return 3;
@@ -226,6 +244,21 @@ int main(int argc,char**argv){
  }
  fprintf(stderr,"world-runtime-finished frames=%u active_map_index=%d matched=%u transitions=%u\n",
          frame_no,map_index,matched,transitions);
+ if(checkpoint_out){
+   size_t bytes=core->stateSize(core);
+   if(!bytes||bytes>8u*1024u*1024u){fputs("Invalid checkpoint size\n",stderr);return 4;}
+   uint8_t *data=malloc(bytes);
+   if(!data||!core->saveState(core,data)){
+     free(data);fputs("mGBA failed to save checkpoint\n",stderr);return 4;
+   }
+   FILE *f=fopen(checkpoint_out,"wb");
+   if(!f||fwrite(data,1,bytes,f)!=bytes){
+     if(f)fclose(f);
+     memset(data,0,bytes);free(data);fputs("Checkpoint write failure\n",stderr);return 4;
+   }
+   fclose(f);memset(data,0,bytes);free(data);
+   fprintf(stderr,"Private mGBA checkpoint written bytes=%zu\n",bytes);
+ }
  SDL_DestroyTexture(tex);SDL_DestroyRenderer(rend);SDL_DestroyWindow(win);SDL_Quit();
  mCoreConfigDeinit(&core->config);core->deinit(core);
  memset(rom,0,ROM_SIZE);free(rom);
