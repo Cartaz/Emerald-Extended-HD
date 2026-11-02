@@ -1,0 +1,35 @@
+{
+  "method": "verified_BPEI_live_mGBA_private_replay",
+  "rom_sha1": "1692db322400c3141c5de2db38469913ceb1f4d4",
+  "source": "same-frame-original-core-and-HD",
+  "independent_stock_parity": "NOT_DONE",
+  "map_completion_claims": 0,
+  "run_log_sanitized": [
+    "world-map-change:26:31 frame=1950 type=8",
+    "world-map-change:26:4 frame=6690 type=3",
+    "world-map-change:0:9 frame=12570 type=1",
+    "world-map-change:0:16 frame=17670 type=3",
+    "world-map-change:0:9 frame=19170 type=1",
+    "world-runtime-finished frames=23900 active_map_index=9 matched=14121 transitions=5"
+  ],
+  "maps": [
+    {
+      "mapid": "0:9",
+      "new_moves": 185,
+      "new_pairs": 2,
+      "total_moves": 439,
+      "total_pairs": 38,
+      "observed_unique": 143
+    },
+    {
+      "mapid": "0:16",
+      "new_moves": 11,
+      "new_pairs": 1,
+      "total_moves": 11,
+      "total_pairs": 1,
+      "observed_unique": 11
+    }
+  ],
+  "new_pairs": 3,
+  "new_moves": 196
+}
