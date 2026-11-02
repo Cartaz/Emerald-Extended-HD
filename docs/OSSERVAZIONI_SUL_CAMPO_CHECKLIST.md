@@ -1,6 +1,6 @@
 # Osservazioni sul campo — Checklist completa Hoenn (Smeraldo italiano BPEI)
 
-> **Stato aggiornato al 2 novembre 2026:** **805 movimenti autentici**, **88 coppie fotografiche perimetrali (176 PNG)**, 7 layout registrati (incluso Percorso 101), **0/518 completati**. [Report aggiornato](QA_FIELDWORK_STATUS_CURRENT_2026_11_02.md). Le quantità 336/62 nei documenti iniziali sono storiche.
+> **Stato aggiornato al 2 novembre 2026:** **937 movimenti confermati**, **88 coppie autentiche perimetrali** (176 PNG), 7 layout con tracce, **0/518 mappe completate**. [Rapporto consolidato](QA_FIELDWORK_STATUS_CURRENT_2026_11_02.md).
 
 ## Fonti e perimetro dell'inventario
 
