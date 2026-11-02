@@ -82,7 +82,7 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
     unsigned x=ram[0x25a38]|(ram[0x25a39]<<8);
     unsigned y=ram[0x25a3a]|(ram[0x25a3b]<<8);
     unsigned g=ram[0x25a3c],n=ram[0x25a3d];
-    if(g==0&&n==9&&x<20&&y<20){
+    if((g==0&&n==9&&x<20&&y<20) || (g==1&&n==0&&x<11&&y<9)){
       if(prevg==(int)g&&prevn==(int)n&&
          (x!=(unsigned)prevx||y!=(unsigned)prevy)&&
          abs((int)x-prevx)+abs((int)y-prevy)==1){
