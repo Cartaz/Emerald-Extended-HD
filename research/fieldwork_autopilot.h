@@ -24,6 +24,12 @@ typedef struct {
  FILE *log;
 } SmAuto;
 static const int sm_dx[4]={0,0,-1,1},sm_dy[4]={-1,1,0,0},sm_mask[4]={64,128,32,16};
+/* Real controls: B cancels an action, RIGHT+DOWN navigate to RUN, A confirms.
+ * Other A presses advance text/action prompts. No memory patching. */
+static int sm_menu_key(int pulse){
+ static const int seq[]={2,16,128,1,1,1,1,1};
+ return seq[(unsigned)pulse%8u];
+}
 static int sm_auto_pos(struct mCore *core,int *g,int *n,int *x,int *y){
  if(!core||!core->busRead8)return 0;
  const uint32_t base=0x02025a38u;
@@ -153,11 +159,12 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
      * positions. Keep pressing only A, NEVER infer player movement. */
     if(a->phase!=3 && a->phase!=4){
        a->menu_rounds++;a->menu_pulses=0;
-       a->phase=3;a->phase_frames=5;a->keys=1;
+       a->phase=3;a->phase_frames=5;a->keys=sm_menu_key(0);
        fprintf(a->log,"%u,POSITION_UNKNOWN,%d,%d,%d,%d,-1,%lu,menu_probe=%d\n",
                frame,a->group,a->number,a->last_x,a->last_y,a->attempts,a->menu_rounds);
-       fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
-               frame+1,a->group,a->number,a->last_x,a->last_y,a->attempts);
+       fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=%d\n",
+               frame+1,a->group,a->number,a->last_x,a->last_y,a->attempts,
+               a->keys);
     }
     g=a->group;n=a->number;x=a->last_x;y=a->last_y;
  }
@@ -206,9 +213,9 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
    if(--a->phase_frames>0)return;
    a->menu_pulses++;
    if(a->menu_pulses<48){
-      a->phase=3;a->phase_frames=5;a->keys=1;
-      fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
-              frame+1,g,n,x,y,a->attempts);
+      a->phase=3;a->phase_frames=5;a->keys=sm_menu_key(a->menu_pulses);
+      fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=%d\n",
+              frame+1,g,n,x,y,a->attempts,a->keys);
       return;
    }
    a->phase=0;a->keys=0;
@@ -253,9 +260,9 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
    if(!valid){
      if(a->menu_rounds<4){
         a->menu_rounds++;a->menu_pulses=0;
-        a->phase=3;a->phase_frames=5;a->keys=1;
-        fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
-                frame+1,g,n,x,y,a->attempts);
+        a->phase=3;a->phase_frames=5;a->keys=sm_menu_key(0);
+        fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=%d\n",
+                frame+1,g,n,x,y,a->attempts,a->keys);
         return;
      }
      sm_auto_finish(a,"unverified_battle_or_dialogue",frame,x,y);return;
@@ -275,11 +282,11 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
       /* In Route 101, random encounters/battle menus leave position static.
        * The ONLY intervention is 48 normal A-button presses. Never change RAM. */
       a->menu_rounds++;
-      a->menu_pulses=0;a->phase=3;a->phase_frames=5;a->keys=1;
+      a->menu_pulses=0;a->phase=3;a->phase_frames=5;a->keys=sm_menu_key(0);
       fprintf(a->log,"%u,MENU_RECOVERY_START,%d,%d,%d,%d,-1,%lu,round=%d\n",
               frame,g,n,x,y,a->attempts,a->menu_rounds);
-      fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
-              frame+1,g,n,x,y,a->attempts);
+      fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=%d\n",
+              frame+1,g,n,x,y,a->attempts,a->keys);
       return;
    }
    if(d<0){sm_auto_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
