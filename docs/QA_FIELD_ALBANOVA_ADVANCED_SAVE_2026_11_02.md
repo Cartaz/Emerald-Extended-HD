@@ -45,9 +45,9 @@
 ### Archivio privato e checkpoint
 
 - Archivio di ricerca **`Hoenn_Osservazioni_Albanova_Salvataggio_Avanzato.zip`**, disponibile nella Libreria privata **`Emerald HD/`**, contiene **227 nuove coppie step_NNNNN.png** e alcuni PNG storici delle ricognizioni precedenti, per un totale di 524 PNG nel pacchetto. Non confondere 524 PNG con 262 nuovi passi: le **coppie nuove sono 227**.
-- Struttura per mappa: `osservazioni sul campo/albanova/<map-id>/{originale,hd}/step_NNNNN.png`, `tracciato.csv`, `manifest.json`, `README.md`.
+- Struttura GitHub effettiva per mappa: `osservazioni sul campo/albanova/<map-id>/{originale,hd}/step_NNNNN.png`, `tracciato.csv`, `manifest.json`, `README.md`. **145+6+20+6+25+25 = 227** immagini in ciascun formato; ogni cartella si può aprire dalla pagina GitHub della repository privata.
 - Checkpoint privato nativo mGBA: `Emerald HD/Albanova_Checkpoint_12900.rawstate`, 397.312 byte, per tornare direttamente ad Albanova senza ripetere Volo. Si può ripristinare con il prototipo `mgba_sdl_world --load-state`. Non va versionato in Git.
-- Le immagini, il salvataggio, il checkpoint e la ROM commerciale **non sono committati su GitHub**, per rispettare la regola di proprietà intellettuale e privacy del progetto.
+- **454 screenshot PNG sono ora effettivamente presenti e tracciati nella repository GitHub privata**, su esplicita richiesta del proprietario (commit `32c34ab0b18a81a3a720e9ee527eff673c8ae73f`). **Non** sono committati ROM commerciale, chiave, salvataggio e checkpoint. La copia integrale degli screenshot resta anche nella Libreria privata.
 
 ### Stato e prossima azione verificabile
 
