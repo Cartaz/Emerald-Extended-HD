@@ -17,7 +17,8 @@ typedef struct {
  unsigned char free_map[SM_AUTO_CELLS],goal[SM_AUTO_CELLS],visited[SM_AUTO_CELLS];
  unsigned char blocked[SM_AUTO_CELLS][SM_AUTO_DIRS];
  int seen_frames,phase,phase_frames,keys,dir,from_x,from_y,retries,recovery_rounds;
- int menu_rounds,menu_pulses;
+ int menu_rounds,menu_pulses,last_x,last_y;
+ unsigned long unknown_state_frames;
  unsigned long frames,attempts,succeeded,failed,visited_goals,warps,unexpected;
  char reason[64];
  FILE *log;
@@ -76,8 +77,9 @@ static void sm_auto_finish(SmAuto*a,const char*reason,unsigned frame,int x,int y
   fprintf(a->log,"%u,FINISHED,%d,%d,%d,%d,-1,%lu,%s\n",frame,a->group,a->number,x,y,a->attempts,reason);
   fflush(a->log);
  }
- fprintf(stderr,"AUTO_DONE target=%d:%d reason=%s steps=%lu blocked=%lu goal=%lu warp=%lu\n",
-         a->group,a->number,reason,a->succeeded,a->failed,a->visited_goals,a->warps);
+ fprintf(stderr,"AUTO_DONE target=%d:%d reason=%s steps=%lu blocked=%lu goal=%lu warp=%lu unknown_frames=%lu\n",
+         a->group,a->number,reason,a->succeeded,a->failed,a->visited_goals,a->warps,
+         a->unknown_state_frames);
 }
 static int sm_auto_choose(SmAuto*a,int x,int y){
  int root=y*a->width+x,q[SM_AUTO_CELLS],prev[SM_AUTO_CELLS],dirs[SM_AUTO_CELLS];
@@ -129,8 +131,27 @@ static void sm_auto_press(SmAuto*a,int dir,int x,int y,int frames,unsigned frame
 static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
  if(!a->enabled||a->done)return;
  int g=0,n=0,x=-1,y=-1;
- if(!sm_auto_pos(core,&g,&n,&x,&y)){a->seen_frames=0;return;}
+ int valid=sm_auto_pos(core,&g,&n,&x,&y);
  a->frames++;
+ if(!valid){
+    if(!a->started){a->seen_frames=0;return;}
+    a->unknown_state_frames++;
+    if(a->menu_rounds>=4){
+       sm_auto_finish(a,"position_untrusted_during_menu",frame,a->last_x,a->last_y);
+       return;
+    }
+    /* Genuine battles/menus can temporarily invalidate empirical EWRAM
+     * positions. Keep pressing only A, NEVER infer player movement. */
+    if(a->phase!=3 && a->phase!=4){
+       a->menu_rounds++;a->menu_pulses=0;
+       a->phase=3;a->phase_frames=5;a->keys=1;
+       fprintf(a->log,"%u,POSITION_UNKNOWN,%d,%d,%d,%d,-1,%lu,menu_probe=%d\n",
+               frame,a->group,a->number,a->last_x,a->last_y,a->attempts,a->menu_rounds);
+       fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
+               frame+1,a->group,a->number,a->last_x,a->last_y,a->attempts);
+    }
+    g=a->group;n=a->number;x=a->last_x;y=a->last_y;
+ }
  if(!a->started){
   if(g==a->group&&n==a->number&&x>=0&&x<20&&y>=0&&y<20){
     a->seen_frames++;
@@ -140,6 +161,7 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
               frame+1,g,n,x,y);
       a->visited[y*20+x]=1;
       if(a->goal[y*20+x])a->visited_goals++;
+      a->last_x=x;a->last_y=y;
       fprintf(a->log,"%u,START,%d,%d,%d,%d,-1,0,real_ewram_position\n",frame,g,n,x,y);
       fflush(a->log);
       fprintf(stderr,"AUTO_START target=%d:%d position=%d:%d frame=%u\n",g,n,x,y,frame);
@@ -157,8 +179,9 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
  if(x<0||x>=20||y<0||y>=20){
    sm_auto_finish(a,"untrusted_position",frame,x,y);return;
  }
+ if(valid){a->last_x=x;a->last_y=y;}
  int cell=y*20+x;
- if(!a->visited[cell]){
+ if(valid&&!a->visited[cell]){
    a->visited[cell]=1;
    if(a->goal[cell])a->visited_goals++;
  }
@@ -218,6 +241,16 @@ static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
    a->retries=0;
  }
  if(a->phase==0){
+   if(!valid){
+     if(a->menu_rounds<4){
+        a->menu_rounds++;a->menu_pulses=0;
+        a->phase=3;a->phase_frames=5;a->keys=1;
+        fprintf(a->log,"%u,INPUT_DOWN,%d,%d,%d,%d,-1,%lu,mask=1\n",
+                frame+1,g,n,x,y,a->attempts);
+        return;
+     }
+     sm_auto_finish(a,"unverified_battle_or_dialogue",frame,x,y);return;
+   }
    int d=sm_auto_choose(a,x,y);
    if(d<0 && a->failed>0 && a->recovery_rounds<2){
       /* Dynamic objects/brief cutscenes can invalidate one movement probe.
