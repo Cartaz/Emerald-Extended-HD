@@ -15,7 +15,7 @@
       "mapid": "0:9",
       "new_moves": 124,
       "new_pairs": 0,
-      "total_moves": 1150,
+      "total_moves": 1274,
       "total_pairs": 69,
       "observed_unique": 183
     },
@@ -23,7 +23,7 @@
       "mapid": "0:16",
       "new_moves": 16,
       "new_pairs": 0,
-      "total_moves": 111,
+      "total_moves": 127,
       "total_pairs": 14,
       "observed_unique": 52
     }
@@ -31,7 +31,7 @@
   "new_pairs": 0,
   "new_moves": 140,
   "cumulative": {
-    "moves": 1436,
+    "moves": 1576,
     "pairs": 131
   },
   "autonomous_probe": {
