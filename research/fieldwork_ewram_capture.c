@@ -27,9 +27,17 @@ typedef struct SDL_Texture SDL_Texture;
 typedef struct SDL_Rect {int x,y,w,h;} SDL_Rect;
 static void *core_ptr;
 static unsigned frame=0, steps=0;
-/* Two empirically supported layouts only; never guess widths for other maps. */
-static unsigned char captured_0_9[20u * 20u];
-static unsigned char captured_1_0[11u * 9u];
+/* Only catalogued ROM dimensions; capture conservatively. Transition frames
+ * with changed map identity never count as continuous motion. */
+static struct FieldMap {
+  unsigned g,n,w,h;
+  unsigned char captured[400];
+} field_maps[]={
+ {0,9,20,20,{0}}, {0,16,20,20,{0}},
+ {1,0,11,9,{0}}, {1,1,9,8,{0}},
+ {1,2,11,9,{0}}, {1,3,9,8,{0}},
+ {1,4,13,13,{0}}
+};
 static int prevx=-1,prevy=-1,prevg=-1,prevn=-1;
 static const char *directory;
 static FILE *trace;
@@ -85,15 +93,18 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
     unsigned x=ram[0x25a38]|(ram[0x25a39]<<8);
     unsigned y=ram[0x25a3a]|(ram[0x25a3b]<<8);
     unsigned g=ram[0x25a3c],n=ram[0x25a3d];
-    if((g==0&&n==9&&x<20&&y<20) || (g==1&&n==0&&x<11&&y<9)){
+    struct FieldMap *area=NULL;
+    for(size_t i=0;i<sizeof(field_maps)/sizeof(field_maps[0]);i++)
+      if(field_maps[i].g==g&&field_maps[i].n==n&&x<field_maps[i].w&&y<field_maps[i].h)
+        {area=&field_maps[i];break;}
+    if(area){
       if(prevg==(int)g&&prevn==(int)n&&
          (x!=(unsigned)prevx||y!=(unsigned)prevy)&&
          abs((int)x-prevx)+abs((int)y-prevy)==1){
         steps++; /* Every genuine movement stays in the CSV. */
-        const int town=(g==0&&n==9);
-        const unsigned width=town?20u:11u, height=town?20u:9u;
+        const unsigned width=area->w, height=area->h;
         const int border=(x==0u || x+1u==width || y==0u || y+1u==height);
-        unsigned char *seen=town?captured_0_9:captured_1_0;
+        unsigned char *seen=area->captured;
         const unsigned index=y*width+x;
         int result=0, photographed=0;
         char name[128]={0};

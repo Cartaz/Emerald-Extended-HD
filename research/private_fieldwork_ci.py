@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Replay real BPEI in private GitHub Actions; archive only new border evidence.
+
+Never saves plaintext ROM/save/checkpoint to repository, logs or artifacts.
+Requires verified ROM, sealed save, pinned mGBA, LD_PRELOAD observer and private repo.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import zlib
+
+from PIL import Image
+
+from research.private_fieldwork_transport import decrypt_save
+from research.secure_mgba_boot import verified_rom
+
+ROOT=Path("osservazioni sul campo/albanova")
+INVENTORY=Path("data/Inventario_518_mappe_ROM_italiana.csv")
+TRACE_HEADERS=["global_step","session","step","frame","group","number","x","y",
+               "kind","source","independently_stock_compared","sha256_originale","sha256_hd"]
+MAPS={(0,9),(0,16),(1,0),(1,1),(1,2),(1,3),(1,4)}
+ROM_ENCRYPTED=Path("encrypted-data/emerald_bpei_romzip_v1.aesgcm")
+SCRIPT=Path("research/replays/2026-11-02_albanova_ci_perimeter.txt")
+RUNNER=Path("build/mgba_sdl_world")
+HOOK=Path("build/libfieldwork_observer.so")
+
+def load_inventory():
+    with INVENTORY.open(encoding="utf-8-sig",newline="") as f:
+        return {(int(r["group"]),int(r["number"])):(int(r["width_metatiles"]),int(r["height_metatiles"]))
+                for r in csv.DictReader(f)}
+
+def execute(out:Path,save:Path):
+    raw=verified_rom(ROM_ENCRYPTED)
+    env={k:v for k,v in os.environ.items() if k not in ("EMERALD_ROM_AES256_KEY_B64",)}
+    env.update(SDL_VIDEODRIVER="dummy",SM_CAPTURE_DIR=str(out.resolve()),
+               LD_PRELOAD=str(HOOK.resolve()),LD_LIBRARY_PATH=str(Path("build/mgba").resolve()))
+    argv=[str(RUNNER.resolve()),"--save",str(save),"--script",str(SCRIPT.resolve()),"--frames","23900"]
+    try:
+        p=subprocess.run(argv,input=raw,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                         env=env,timeout=900,check=False)
+    finally:
+        del raw
+    # Nothing from ROM or full logs is published. Whitelist only numerical trace markers.
+    if p.returncode:
+        safe=[s for s in p.stderr.decode("utf-8","replace").splitlines()
+              if s.startswith(("world-map-change:","world-runtime-finished","FIELD_STEP ","Private Flash128"))]
+        raise RuntimeError("Private mGBA run failed, returncode="+str(p.returncode)+
+                           "; safe diagnostics="+repr(safe[-10:])[:1800])
+    logs=[s for s in p.stderr.decode("utf-8","replace").splitlines()
+          if s.startswith(("world-map-change:","world-runtime-finished"))]
+    return logs[-40:]
+
+def load_trace(path:Path):
+    if not path.exists():return []
+    with path.open(encoding="utf-8",newline="") as f:return list(csv.DictReader(f))
+
+def save_trace(path:Path,rows:list[dict]):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open("w",encoding="utf-8",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=TRACE_HEADERS,lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
+    trace=raw_dir/"captured_steps.csv"
+    if not trace.exists():raise RuntimeError("Observer did not initialize/produce movement trace")
+    observed=load_trace(trace)
+    if not observed:raise RuntimeError("No qualifying real player movements observed")
+    inv=load_inventory()
+    bymap={}
+    for row in observed:
+        try:
+            group,number,x,y=map(int,[row["group"],row["number"],row["x"],row["y"]])
+        except (ValueError,KeyError) as e:raise RuntimeError("Observer trace malformed") from e
+        k=(group,number)
+        if k not in MAPS:continue
+        w,h=inv[k]
+        if not (0<=x<w and 0<=y<h):raise RuntimeError("Out-of-bounds observer coordinate")
+        bymap.setdefault(k,[]).append(row)
+    if not bymap:raise RuntimeError("No supported target maps visited")
+    summary={"method":"verified_BPEI_live_mGBA_private_replay","rom_sha1":"1692db322400c3141c5de2db38469913ceb1f4d4",
+             "source":"same-frame-original-core-and-HD","independent_stock_parity":"NOT_DONE",
+             "map_completion_claims":0,"run_log_sanitized":log,"maps":[],"new_pairs":0,"new_moves":0}
+    for (group,number),captured in sorted(bymap.items()):
+        mapid=f"{group}-{number}"
+        folder=ROOT/mapid
+        w,h=inv[(group,number)]
+        old=load_trace(folder/"tracciato.csv")
+        if any(not r["global_step"].isdigit() for r in old):raise RuntimeError("Invalid historical trace")
+        manifest_path=folder/"manifest.json"
+        if manifest_path.exists():
+            manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
+            kept=set(manifest.get("screenshot_global_steps",[]))
+        else:
+            manifest={"mapid":mapid,"complete":False,"sessions":[],"screenshot_sizes":{"originale":[240,160],"hd":[960,640]},
+                      "source":"live original mGBA center; experimental HD same frame","independent_stock_cross_process_parity":"NOT_DONE"}
+            kept=set()
+        prior_coords={(int(r["x"]),int(r["y"])) for r in old if int(r["global_step"]) in kept}
+        n=len(old)
+        prefix="CI-2026-11-02-private-replay"
+        segment=0;local_step=0;prev=None
+        newphotos=0
+        for cap in captured:
+            x,y=int(cap["x"]),int(cap["y"])
+            frame=int(cap["frame"])
+            if prev is None or abs(x-prev[0])+abs(y-prev[1])!=1 or frame<=prev[2]:
+                segment+=1;local_step=0
+            local_step+=1;n+=1
+            name=f"step_{n:05d}.png"
+            original_hash=hd_hash=""
+            border=(x in (0,w-1) or y in (0,h-1))
+            novel=(x,y) not in prior_coords
+            if border and novel:
+                file=cap.get("rgba_z_file","")
+                if cap["event"]=="CAPTURE_ERROR" or not file:
+                    # No photo means no evidence; record metadata but never invent an image.
+                    pass
+                else:
+                    binary=(raw_dir/file).read_bytes()
+                    rgba=zlib.decompress(binary)
+                    if len(rgba)!=960*640*4:raise RuntimeError("Captured frame byte count mismatch")
+                    hd=Image.frombytes("RGBA",(960,640),rgba)
+                    original=hd.crop((360,240,600,400))
+                    for kind,im in (("originale",original),("hd",hd)):
+                        path=folder/kind/name
+                        path.parent.mkdir(parents=True,exist_ok=True)
+                        im.save(path,optimize=True)
+                        sha=hashlib.sha256(path.read_bytes()).hexdigest()
+                        if kind=="originale":original_hash=sha
+                        else:hd_hash=sha
+                    kept.add(n);prior_coords.add((x,y))
+                    newphotos+=1
+            entry={"global_step":str(n),"session":prefix+f"-{segment}","step":str(local_step),
+                   "frame":str(frame),"group":str(group),"number":str(number),"x":str(x),"y":str(y),
+                   "kind":"position_change","source":"private-ci-actual-BPEI-mGBA-frame",
+                   "independently_stock_compared":"False","sha256_originale":original_hash,"sha256_hd":hd_hash}
+            old.append(entry);prev=(x,y,frame)
+        save_trace(folder/"tracciato.csv",old)
+        manifest.update(step_count=len(old),complete=False,
+                        screenshot_global_steps=sorted(kept),retained_screenshot_pairs=len(kept),
+                        screenshot_policy="ROM_LAYOUT_OUTER_BORDER_UNIQUE_COORDINATES",
+                        screenshot_sampling_is_physical_perimeter_proof=False)
+        sessions=list(manifest.get("sessions",[]))
+        sessions.extend(prefix+f"-{x}" for x in range(1,segment+1))
+        manifest["sessions"]=list(dict.fromkeys(sessions))
+        manifest["status_note"]="Private mGBA replay verified real motion. Only novel ROM layout border photos archived. Independent stock and physical accessibility incomplete."
+        manifest_path.parent.mkdir(parents=True,exist_ok=True)
+        manifest_path.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        (folder/"README.md").write_text(
+            f"# Albanova · map {group}:{number}\n\n"
+            f"Historically observed **{len(old)} movement records**; **{len(kept)} perimeter screenshot pairs** archived. "
+            f"Newest private ROM-verified replay added **{len(captured)} movement records** and **{newphotos} previously unphotographed border coordinates**.\n\n"
+            "The game was actually emulated; positions came from read-only EWRAM. No teleporting, "
+            "no synthetic screenshot and no changes to ROM/game logic. These are geometric map-border positions, "
+            "**not** proof that the whole physically accessible perimeter has been visited. Status: IN_PROGRESS.\n",
+            encoding="utf-8")
+        summary["new_moves"]+=len(captured)
+        summary["new_pairs"]+=newphotos
+        summary["maps"].append({"mapid":f"{group}:{number}","new_moves":len(captured),"new_pairs":newphotos,
+                                "total_moves":len(old),"total_pairs":len(kept),
+                                "observed_unique":len({(int(r["x"]),int(r["y"])) for r in old})})
+    report_path.parent.mkdir(parents=True,exist_ok=True)
+    report_path.write_text(json.dumps(summary,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    print("BPEI private in-game session: "+json.dumps({"new_moves":summary["new_moves"],
+          "new_pairs":summary["new_pairs"],"maps":summary["maps"]}))
+    return summary
+
+def main():
+    if not os.environ.get("GITHUB_ACTIONS"):raise RuntimeError("Runner restricted to GitHub Actions")
+    with tempfile.TemporaryDirectory(prefix="emerald_fieldwork_") as d:
+        temp=Path(d)
+        save=temp/"research.sav"
+        photos=temp/"captures";photos.mkdir()
+        decrypt_save(save)
+        try:
+            result=execute(photos,save)
+            import_fieldwork(photos,result,Path("docs/QA_NEW_PRIVATE_FIELDWORK_2026_11_02.json"))
+        finally:
+            save.unlink(missing_ok=True)
+if __name__=="__main__":
+    main()
