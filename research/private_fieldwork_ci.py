@@ -17,6 +17,9 @@ import zlib
 
 from PIL import Image
 
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+
 from research.private_fieldwork_transport import decrypt_save
 from research.secure_mgba_boot import verified_rom
 
