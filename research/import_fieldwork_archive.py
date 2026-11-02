@@ -61,9 +61,24 @@ def validate_archive(path):
     totals=defaultdict(int)
     content={}
     total_size=0
+    skipped=[]
     with ZipFile(path) as z:
         for item in z.infolist():
             if item.is_dir():
+                continue
+            # Earlier archives also carry old reconnaissance pictures and
+            # raw trace logs; import ONLY approved canonical step screenshots.
+            # Refuse unknown, hidden or non-image payloads rather than stage
+            # accidental saves/ROM/keys.
+            parts=PurePosixPath(item.filename).parts
+            if len(parts)>=4 and parts[0]==ROOT_DIR and parts[3] in (
+                "passi_verificati","ricognizione_iniziale","raw","raw_a",
+                "raw02","raw_stairs"
+            ):
+                if item.filename.lower().endswith((".sav",".gba",".zip",".key",
+                                                   ".rawstate",".aesgcm")):
+                    raise ValueError("Forbidden private payload in archive")
+                skipped.append(item.filename)
                 continue
             area,map_id,mode,step=_validate_entry(item.filename)
             if item.filename in manifest:
@@ -95,7 +110,8 @@ def validate_archive(path):
             if center.tobytes()!=modes["originale"].tobytes():
                 raise ValueError(f"Center pixel mismatch at {key}")
     return content,{"pairs":len(pairs),"files":len(manifest),
-                    "bytes":total_size,"maps":len({x[:2] for x in pairs}),
+                    "bytes":total_size,"skipped_historical":len(skipped),
+                    "maps":len({x[:2] for x in pairs}),
                     "per_map":{f"{area}/{map_id}":n for (area,map_id,mode),n in totals.items() if mode=="hd"},
                     "sha256_by_path":manifest}
 
