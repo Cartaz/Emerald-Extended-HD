@@ -19,6 +19,7 @@ import tempfile
 import zlib
 
 from research.fieldwork_zone_plan import generate_nav, generate_zone_connections, zone_inventory
+from research.fieldwork_zone_warp_plan import generate_zone_warp_candidates
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM_FILE = ROOT / "encrypted-data/emerald_bpei_romzip_v1.aesgcm"
@@ -406,9 +407,12 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
             raise RuntimeError("Wrong authenticated Italian ROM")
         plan = generate_nav(raw, zone, temp / "zone_nav.csv")
         connection_plan = None
+        warp_plan = None
         if follow_connections:
             connection_plan = generate_zone_connections(
                 raw, zone, temp / "zone_links.csv")
+            warp_plan = generate_zone_warp_candidates(
+                raw, zone, temp / "zone_warps.csv")
         os.environ["SM_ZONE_ACTIVATE_FRAME"] = str(activation)
         env = private_environment(temp)
         if connection_plan is not None:
@@ -430,6 +434,10 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
         report["same_zone_link_exploration"] = follow_connections
         if connection_plan is not None:
             report["connection_plan"] = connection_plan
+        if warp_plan is not None:
+            # The controller does NOT use these hints to press buttons yet.
+            # Numeric access hypotheses only; never evidence of a visited map.
+            report["static_warp_candidate_plan"] = warp_plan
         report["starting_seed"] = ("ZONE_AUTHENTICATED_SEALED"
                                   if seed != SHARED_SAVE else "SHARED_AUTHENTICATED_SEALED")
         del raw
