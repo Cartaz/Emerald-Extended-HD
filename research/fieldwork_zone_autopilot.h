@@ -30,11 +30,36 @@ static ZoneMap*zone_lookup(ZoneAuto*a,int g,int n){
  for(int i=0;i<a->count;i++)if(a->maps[i].group==g&&a->maps[i].number==n)return &a->maps[i];
  return NULL;
 }
+/* A bounded portable reader for the 51 KiB numeric zone navigation rows.
+ * Unlike POSIX getline, this compiles on MinGW without nonstandard libc.
+ * The map format remains unchanged; do not truncate or reinterpret geometry. */
+static long zone_getline(char **buf, size_t *cap, FILE *f){
+ if(!buf||!cap||!f)return -1;
+ size_t n=0;
+ if(!*buf){*cap=1024;*buf=malloc(*cap);if(!*buf)return -1;}
+ for(;;){
+  int ch=fgetc(f);
+  if(ch==EOF){if(!n)return -1;break;}
+  if(n+2>*cap){
+   size_t grow=*cap*2;
+   const size_t max_row=ZONE_MAX_CELLS*2u+1024u;
+   if(*cap>=max_row)return -1;
+   if(grow>max_row)grow=max_row;
+   char*next=realloc(*buf,grow);
+   if(!next)return -1;
+   *buf=next;*cap=grow;
+  }
+  (*buf)[n++]=(char)ch;
+  if(ch=='\n')break;
+ }
+ (*buf)[n]=0;
+ return (long)n;
+}
 static int zone_load(ZoneAuto*a,const char*filename){
  FILE*f=fopen(filename,"r");if(!f)return -1;
  char*line=NULL;size_t cap=0;
- if(getline(&line,&cap,f)<=0){free(line);fclose(f);return -2;}
- while(getline(&line,&cap,f)>0){
+ if(zone_getline(&line,&cap,f)<=0){free(line);fclose(f);return -2;}
+ while(zone_getline(&line,&cap,f)>0){
   if(a->count==ZONE_MAX_MAPS){free(line);fclose(f);return -3;}
   char*fields[6],*context=NULL;
   fields[0]=strtok_r(line,",\r\n",&context);

@@ -19,7 +19,9 @@
 #include "fieldwork_zone_autopilot.h"
 #include <fcntl.h>
 #include <sys/stat.h>
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 
 static unsigned key_mask(int key) {
  switch(key){
@@ -307,6 +309,13 @@ int main(int argc,char**argv){
   * savedataClone is READ-ONLY; a later independent reboot and Flash sector
   * generation audit decide whether the bytes represent a real in-game save. */
  if(export_save){
+#ifdef _WIN32
+   /* The private seed exporter is Linux Actions-only; keep the Windows
+    * research viewer buildable and refuse seed export rather than
+    * weakening O_NOFOLLOW/fsync safety on native Windows. */
+   fputs("Private seed export is available only on authenticated Linux runners\n",stderr);
+   return 4;
+#else
    if(!save_path || !zone_survey.enabled || !zone_survey.started ||
       strcmp(zone_survey.reason,"verified_start_only")!=0 ||
       !core->savedataClone){
@@ -337,6 +346,7 @@ int main(int argc,char**argv){
    memset(snapshot_save,0,len);free(snapshot_save);
    if(!valid){unlink(export_save);fputs("Private save export failed\n",stderr);return 4;}
    fputs("Private Flash128 snapshot exported for authenticity audit\n",stderr);
+#endif
  }
 
  if(checkpoint_out){
