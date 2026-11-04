@@ -18,7 +18,10 @@ from zipfile import ZipFile
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from secure_rom_ci import AAD, ENCRYPTED_SHA256, MAGIC, ROM_SHA1, SECRET_NAME
+if __package__:
+    from .secure_rom_ci import AAD, ENCRYPTED_SHA256, MAGIC, ROM_SHA1, SECRET_NAME
+else:
+    from secure_rom_ci import AAD, ENCRYPTED_SHA256, MAGIC, ROM_SHA1, SECRET_NAME
 
 
 def verified_rom(encrypted: Path) -> bytes:
