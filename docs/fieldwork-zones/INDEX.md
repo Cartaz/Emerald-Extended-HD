@@ -2,7 +2,7 @@
 
 **Ownership completa dell'inventario ROM (non completamento dei sopralluoghi).** Data: 4 novembre 2026. Suddivisione per località, connessioni e strutture speciali; alcuni casi sono eventi, prototipi, link o mappe non raggiungibili. I numeri sono **mappe ROM**, non ambienti già perimetrati.
 
-**Prima di incaricare un agente:** [AGENTS.md](../../AGENTS.md) → [avvio ROM cifrata](../ROM_BOOTSTRAP_BPEI.md) → [protocollo comune](PROTOCOLLO.md) → prompt `Zxx.md`. L'attuale pipeline di sopralluogo resta hard-coded su Albanova/101: il coordinatore deve prima mettere in produzione il runner parametrico, isolato per zona. **Non sono state avviate 20 sessioni.**
+**Prima di incaricare un agente:** [AGENTS.md](../../AGENTS.md) → [avvio ROM cifrata](../ROM_BOOTSTRAP_BPEI.md) → [protocollo comune](PROTOCOLLO.md) → prompt `Zxx.md`. Il [coordinatore GitHub Actions](../HOENN_20_JOB_COORDINATOR.md) prepara 20 job indipendenti con report e artifact separati. **Questo non equivale a 20 ricognizioni eseguite**: senza partenza autentica ciascun agente deve bloccare la visita e segnalarla.
 
 | Zona e prompt per l'agente | Ambito | Mappe |
 |---|---|---:|

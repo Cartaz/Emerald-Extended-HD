@@ -16,6 +16,7 @@
 #include "emerald_world.h"
 #include <SDL.h>
 #include "fieldwork_autopilot.h"
+#include "fieldwork_zone_autopilot.h"
 
 static unsigned key_mask(int key) {
  switch(key){
@@ -143,8 +144,17 @@ int main(int argc,char**argv){
  int running=1,fullscreen=0;
  unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
  SmAuto autosurvey={0};
+ ZoneAuto zone_survey={0};
+ const char *zone_nav=getenv("SM_ZONE_NAV_FILE");
  const char *auto_target=getenv("SM_AUTO_TARGET");
- if(auto_target&&*auto_target){
+ if(zone_nav&&*zone_nav){
+  const char *zone_report=getenv("SM_ZONE_AUTONAV_REPORT");
+  const char *activation=getenv("SM_ZONE_ACTIVATE_FRAME");
+  if(!zone_report||!*zone_report){fputs("Zone agent requires isolated report path\n",stderr);return 4;}
+  unsigned start=activation?(unsigned)strtoul(activation,NULL,10):300u;
+  int initialized=zone_init(&zone_survey,zone_nav,zone_report,start);
+  if(initialized!=1){fprintf(stderr,"ZONE_INIT_FAILED status=%d\n",initialized);return 4;}
+ }else if(auto_target&&*auto_target){
   const char *auto_path=getenv("SM_AUTO_REPORT");
   if(!auto_path||!*auto_path)auto_path="/tmp/smeraldo-auto-trace.csv";
   int init=sm_auto_init(&autosurvey,auto_target,"data/fieldwork_outer_frontiers.csv",auto_path);
@@ -171,12 +181,13 @@ int main(int argc,char**argv){
   while(event_cursor<event_count&&events[event_cursor].frame<=frame_no){
    script_keys=events[event_cursor].mask;event_cursor++;
   }
-  core->setKeys(core,autosurvey.started? (unsigned)autosurvey.keys : held|script_keys);
+  core->setKeys(core,zone_survey.enabled ? (zone_survey.started ? (unsigned)zone_survey.keys : held|script_keys) : (autosurvey.started ? (unsigned)autosurvey.keys : held|script_keys));
   core->runFrame(core);
   if(autosurvey.enabled)sm_auto_tick(&autosurvey,core,frame_no);
+  if(zone_survey.enabled)zone_tick(&zone_survey,core,frame_no);
   /* ROM-first read-only probe: saveblock offsets may move after battle.
    * Bounded 256-byte window, emit only map coordinate candidates. */
-  if(autosurvey.enabled && (frame_no==18000u||frame_no==19400u||frame_no==20700u)){
+  if(autosurvey.enabled && !zone_survey.enabled && (frame_no==18000u||frame_no==19400u||frame_no==20700u)){
     for(int delta=-128;delta<=128;delta+=4){
       uint32_t base=(uint32_t)(0x02025a38+delta);
       unsigned xx=core->busRead8(core,base)|((unsigned)core->busRead8(core,base+1)<<8);
@@ -274,11 +285,16 @@ int main(int argc,char**argv){
            frame_no,map_index,use_world,registered);
   }
   if(autosurvey.enabled&&autosurvey.done)running=0;
+  if(zone_survey.enabled&&zone_survey.done)running=0;
   if(throttle)SDL_Delay(16);
  }
  if(autosurvey.enabled){
    if(!autosurvey.done)sm_auto_finish(&autosurvey,"frame_limit",frame_no,-1,-1);
    sm_auto_close(&autosurvey);
+ }
+ if(zone_survey.enabled){
+   if(!zone_survey.done)zone_finish(&zone_survey,"frame_limit",frame_no,-1,-1);
+   zone_close(&zone_survey);
  }
  fprintf(stderr,"world-runtime-finished frames=%u active_map_index=%d matched=%u transitions=%u\n",
          frame_no,map_index,matched,transitions);

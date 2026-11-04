@@ -68,5 +68,6 @@ Ultima ricognizione iniziale: **2026-11-01**.
 - [Istruzioni canoniche per avviare il payload AES-GCM BPEI da una nuova chat](docs/ROM_BOOTSTRAP_BPEI.md)
 - [20 microzone, 518 ID assegnati una sola volta, prompt per ogni agente](docs/fieldwork-zones/INDEX.md)
 - [Protocollo comune, criteri di completamento e sicurezza dei branch](docs/fieldwork-zones/PROTOCOLLO.md)
+- [Coordinatore 20 job da una sola chat e limiti dei salvataggi](docs/HOENN_20_JOB_COORDINATOR.md)
 
 L'attuale CI di sopralluogo è specializzata su Albanova/Percorso 101; i 20 prompt sono pronti per l'assegnazione, **non** attestano 20 sopralluoghi già avviati. La parametrizzazione sicura del runner per zona resta una precondizione tecnica.

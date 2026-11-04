@@ -51,11 +51,11 @@ def encrypt_save(pub_path:Path,save_path:Path,output:Path):
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(b64(packed)+"\n")
     print("AES-GCM sealed compressed save; plaintext never stored in GitHub")
-def decrypt_save(output:Path):
+def decrypt_save(output:Path, *, sealed_path:Path|None=None):
     wrap=un64((ROOT/"receiver_private.enc.b64").read_text())
     raw=AESGCM(secret()).decrypt(wrap[:12],wrap[12:],AAD+b":key")
     private=X25519PrivateKey.from_private_bytes(raw)
-    packed=un64((ROOT/"transported_save.enc.b64").read_text())
+    packed=un64((sealed_path or (ROOT/"transported_save.enc.b64")).read_text())
     sender,nonce,ct=packed[:32],packed[32:44],packed[44:]
     key=derive(private.exchange(X25519PublicKey.from_public_bytes(sender)))
     save=zlib.decompress(AESGCM(key).decrypt(nonce,ct,AAD+b":save"))

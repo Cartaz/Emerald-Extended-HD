@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""Isolated authenticated BPEI run for one of 20 Hoenn zones.
+
+Only actual read-only original-game movements are evidence. ROM and saves
+remain in memory / private runner temp. No auto push or completion claims.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import zlib
+
+from research.fieldwork_zone_plan import generate_nav, zone_inventory
+
+ROOT = Path(__file__).resolve().parents[1]
+ROM_FILE = ROOT / "encrypted-data/emerald_bpei_romzip_v1.aesgcm"
+SHARED_SAVE = ROOT / "fieldwork-inbox/secure-session/transported_save.enc.b64"
+BIN_DIR = ROOT / "fieldwork-bin"
+MAX_FRAMES = 300000
+ROM_SHA1 = "1692db322400c3141c5de2db38469913ceb1f4d4"
+TRACE_FIELDS = [
+    "global_step", "session", "step", "frame", "group", "number", "x", "y",
+    "kind", "source", "independently_stock_compared", "sha256_originale", "sha256_hd"
+]
+
+
+def starting_script(zone: str) -> Path | None:
+    specific = ROOT / "research/replays/zones" / (zone + ".txt")
+    if specific.is_file():
+        return specific
+    if zone == "Z01":
+        legacy = ROOT / "research/replays/2026-11-02_albanova_ci_perimeter.txt"
+        if legacy.is_file():
+            return legacy
+    return None
+
+
+def parse_replay(path: Path | None) -> list[tuple[int, int]]:
+    if not path:
+        return []
+    events = []
+    for line in path.read_text(encoding="ascii").splitlines():
+        if not line.strip():
+            continue
+        bits = line.split()
+        if len(bits) != 2:
+            raise ValueError("Invalid joypad replay line")
+        frame, mask = map(int, bits)
+        if frame < 1 or not (0 <= mask <= 1023):
+            raise ValueError("Joypad replay out of range")
+        events.append((frame, mask))
+    if events != sorted(events) or len({f for f, _ in events}) != len(events):
+        raise ValueError("Joypad script must be frame-ordered, no duplicates")
+    return events
+
+
+def read_rows(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def safe_subprocess(argv: list[str], rom: bytes, environment: dict[str, str],
+                    timeout: int) -> subprocess.CompletedProcess:
+    result = subprocess.run(
+        argv, input=rom, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        env=environment, cwd=ROOT, timeout=timeout, check=False)
+    return result
+
+
+def private_environment(temp: Path) -> dict[str, str]:
+    allow = ("PATH", "HOME", "LANG", "LC_ALL", "TZ", "XDG_CONFIG_HOME")
+    env = {k: os.environ[k] for k in allow if k in os.environ}
+    env.update({
+        "SDL_VIDEODRIVER": "dummy",
+        "LD_LIBRARY_PATH": str(BIN_DIR),
+        "LD_PRELOAD": str(BIN_DIR / "libfieldwork_zone_observer.so"),
+        "SM_ZONE_NAV_FILE": str(temp / "zone_nav.csv"),
+        "SM_ZONE_AUTONAV_REPORT": str(temp / "zone_autonav.csv"),
+        "SM_ZONE_ACTIVATE_FRAME": os.environ["SM_ZONE_ACTIVATE_FRAME"],
+        "SM_CAPTURE_DIR": str(temp / "captures"),
+    })
+    return env
+
+
+def write_trace(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=TRACE_FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def load_nav(path: Path) -> dict[tuple[int, int], dict]:
+    result = {}
+    with path.open(encoding="ascii", newline="") as f:
+        for r in csv.DictReader(f):
+            key = int(r["group"]), int(r["number"])
+            if key in result:
+                raise ValueError("Repeated navigation map")
+            width, height = int(r["width"]), int(r["height"])
+            free, goal = r["free_bits"], r["frontier_bits"]
+            if len(free) != width * height or len(goal) != width * height:
+                raise ValueError("Invalid numerical navigation bitmaps")
+            result[key] = {"width": width, "height": height, "goal": goal}
+    return result
+
+
+def image_evidence(capture: dict, raw_dir: Path, folder: Path,
+                   nth: int) -> tuple[str, str, int]:
+    """Write an authentic same-frame pair, verifying source dimensions."""
+    from PIL import Image
+
+    name = capture.get("rgba_z_file", "")
+    if not re.fullmatch(r"step_\d{5,}_frame_\d{6,}(?:\.rgba\.z)?", name):
+        raise ValueError("Untrusted screenshot capture name")
+    if not name.endswith(".rgba.z"):
+        name += ".rgba.z"
+    raw = zlib.decompress((raw_dir / name).read_bytes())
+    if len(raw) != 960 * 640 * 4:
+        raise ValueError("Invalid captured RGBA frame byte count")
+    hd = Image.frombytes("RGBA", (960, 640), raw)
+    original = hd.crop((360, 240, 600, 400))
+    if original.size != (240, 160):
+        raise ValueError("Original crop dimensions mismatch")
+    hashes = []
+    stem = f"step_{nth:05d}.png"
+    for kind, image in (("originale", original), ("hd", hd)):
+        target = folder / kind / stem
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target, optimize=True)
+        hashes.append(hashlib.sha256(target.read_bytes()).hexdigest())
+    # CRC used by independent stock scout on its original 240x160 pixels.
+    crc = zlib.crc32(original.convert("RGB").tobytes()) & 0xffffffff
+    return hashes[0], hashes[1], crc
+
+
+def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
+            plan: dict, returncode: int, log: list[str]) -> tuple[dict, list[tuple[int, int]]]:
+    """Validate movement ownership/adjacency and archive only admissible frames."""
+    allowed = {(int(m["group"]), int(m["number"])) for m in zone_maps}
+    nav = load_nav(temp / "zone_nav.csv")
+    observed = read_rows(temp / "captures/captured_steps.csv")
+    actions = read_rows(temp / "zone_autonav.csv")
+    started = [x for x in actions if x.get("event") == "START"]
+    finished = [x for x in actions if x.get("event") == "FINISHED"]
+    by_map = {key: [] for key in allowed}
+    samples = []
+    for r in observed:
+        group, number = int(r["group"]), int(r["number"])
+        x, y = int(r["x"]), int(r["y"])
+        key = group, number
+        if key not in allowed:
+            raise ValueError("Observer emitted a non-owned map")
+        width, height = nav[key]["width"], nav[key]["height"]
+        if not (0 <= x < width and 0 <= y < height):
+            raise ValueError("Observer position outside ROM layout")
+        if abs(int(r["previous_x"]) - x) + abs(int(r["previous_y"]) - y) != 1:
+            raise ValueError("Observer movement did not cross one real tile")
+        by_map[key].append(r)
+    map_results = []
+    for item in zone_maps:
+        g, n = int(item["group"]), int(item["number"])
+        key = g, n
+        captured = by_map[key]
+        output_dir = out / "maps" / f"{g}-{n}"
+        visited = set()
+        seen_photos = set()
+        trace = []
+        previous = None
+        section = 0
+        local_step = 0
+        for r in captured:
+            x, y, frame = int(r["x"]), int(r["y"]), int(r["frame"])
+            if previous is None or frame <= previous[2] or abs(x-previous[0]) + abs(y-previous[1]) != 1:
+                section += 1
+                local_step = 0
+            local_step += 1
+            nth = len(trace) + 1
+            original_hash = hd_hash = ""
+            if r["event"] == "CAPTURE_ERROR":
+                raise ValueError("Observer failed to capture a frontier frame")
+            name = r.get("rgba_z_file", "")
+            if name:
+                if nav[key]["goal"][y * nav[key]["width"] + x] != "1":
+                    raise ValueError("Interior/non-frontier frame rejected")
+                if (x, y) in seen_photos:
+                    raise ValueError("Duplicate screenshot for one frontier coordinate")
+                seen_photos.add((x, y))
+                original_hash, hd_hash, crc = image_evidence(
+                    r, temp / "captures", output_dir, nth)
+                samples.append((frame, crc))
+            visited.add((x, y))
+            trace.append({
+                "global_step": str(nth), "session": f"{zone}-run-{section}",
+                "step": str(local_step), "frame": str(frame),
+                "group": str(g), "number": str(n),
+                "x": str(x), "y": str(y), "kind": "position_change",
+                "source": "actual_original_BPEI_mGBA_EWRAM_movement",
+                "independently_stock_compared": "False",
+                "sha256_originale": original_hash, "sha256_hd": hd_hash
+            })
+            previous = x, y, frame
+        if captured:
+            write_trace(output_dir / "tracciato.csv", trace)
+        map_status = "IN_PROGRESS" if captured else "NOT_VISITED"
+        report = {
+            "mapid": f"{g}:{n}", "name": item["name"],
+            "status": map_status, "complete": False,
+            "trace_steps": len(trace), "unique_visited_tiles": len(visited),
+            "perimeter_screenshot_pairs": len(seen_photos),
+            "frontier_static_candidates": sum(c == "1" for c in nav[key]["goal"]),
+            "independent_stock_parity": "NOT_DONE",
+            "physical_perimeter_exhaustive": False,
+            "notes": "Original-game ROM-static frontier + actual movement; inaccessible tiles and warps remain unproven."
+        }
+        if captured:
+            (output_dir / "manifest.json").write_text(
+                json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8")
+        map_results.append(report)
+    reason = finished[-1]["detail"] if finished else "missing_autopilot_finish"
+    report = {
+        "schema_version": 1, "zone": zone, "rom_code": "BPEI",
+        "rom_sha1": ROM_SHA1, "method": "live_joypad_mGBA_0.10.5",
+        "map_count": len(zone_maps), "map_completion_claims": 0,
+        "emulator_exit": returncode, "controller_termination": reason,
+        "actual_movements": len(observed),
+        "retained_perimeter_pairs": len(samples),
+        "observed_maps": sum(m["trace_steps"] > 0 for m in map_results),
+        "controller_started": bool(started),
+        "controller_blocked_joypad_edges": sum(r.get("event") == "BLOCKED" for r in actions),
+        "controller_warps": sum(r.get("event") == "WARP" for r in actions),
+        "stock_independent_parity": "NOT_DONE",
+        "sanitized_log": log,
+        "maps": map_results,
+        "status": ("IN_PROGRESS" if observed else
+                   "BLOCKED_START_OR_NO_ACCESS" if not started else
+                   "NO_CONFIRMED_MOVEMENT"),
+        "note": "No zone/map certification inferred, even when static goals exhaust."
+    }
+    return report, samples
+
+
+def independent_stock(raw: bytes, save: Path, temp: Path,
+                      boot: list[tuple[int, int]],
+                      samples: list[tuple[int, int]]) -> dict:
+    """Independent stock libmGBA process, deterministic original joypad inputs."""
+    if not samples:
+        return {"status": "UNAVAILABLE_NO_FRAME_SAMPLES", "sampled_frames": 0}
+    actions = read_rows(temp / "zone_autonav.csv")
+    start = next((r for r in actions if r["event"] == "START"), None)
+    if not start:
+        return {"status": "UNAVAILABLE_NO_AUTOPILOT_START", "sampled_frames": 0}
+    activation = int(start["frame"])
+    events = [(frame, mask) for frame, mask in boot if frame <= activation]
+    events.append((activation+1, 0))
+    for r in actions:
+        if r["event"] not in ("INPUT_DOWN", "INPUT_UP"):
+            continue
+        frame = int(r["frame"])
+        if frame > activation:
+            mask = int(r["detail"].split("mask=")[-1])
+            events.append((frame, mask))
+    events.sort()
+    script_events = []
+    for event in events:
+        if script_events and script_events[-1][0] == event[0]:
+            if script_events[-1][1] != event[1]:
+                return {"status": "REPLAY_INPUT_CONFLICT", "frame": event[0]}
+            continue
+        script_events.append(event)
+    unique = sorted(set(samples))
+    if len(unique) > 12:
+        unique = [unique[i * (len(unique)-1) // 11] for i in range(12)]
+        unique = sorted(set(unique))
+    input_file = temp / "stock_inputs.txt"
+    frame_file = temp / "stock_frames.txt"
+    input_file.write_text(
+        "".join(f"{frame} {mask}\n" for frame, mask in script_events), encoding="ascii")
+    frame_file.write_text(
+        "".join(f"{frame}\n" for frame, _ in unique), encoding="ascii")
+    allowed_env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "LC_ALL")
+                   if k in os.environ}
+    allowed_env["LD_LIBRARY_PATH"] = str(BIN_DIR)
+    process = safe_subprocess(
+        [str(BIN_DIR / "mgba_local_scout"), "--save", str(save),
+         "--script", str(input_file), "--frames", str(unique[-1][0]),
+         "--sample-list", str(frame_file)],
+        raw, allowed_env, timeout=480
+    )
+    if process.returncode != 0:
+        return {"status": "STOCK_EXECUTION_FAILED", "returncode": process.returncode}
+    stock = {}
+    for line in process.stdout.decode("utf-8", "replace").splitlines():
+        parts = line.split()
+        if len(parts) == 3 and parts[0] == "STOCK_RGB_CRC":
+            stock[int(parts[1])] = int(parts[2], 16)
+    matching = sum(stock.get(frame) == crc for frame, crc in unique)
+    return {
+        "status": "PASS" if matching == len(unique) else "MISMATCH",
+        "method": "separate_unmodified_mGBA_process_joypad_replay",
+        "sampled_frames": len(unique), "matching_frames": matching,
+        "mismatched_frames": [f for f, crc in unique if stock.get(f) != crc],
+        "note": "Sample parity is NOT exhaustive zone verification."
+    }
+
+
+def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
+    from research.private_fieldwork_transport import decrypt_save
+    from research.secure_mgba_boot import verified_rom
+
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        raise RuntimeError("Private encrypted zone runs require GitHub Actions")
+    if not ROM_FILE.is_file():
+        raise RuntimeError("Authenticated encrypted ROM envelope absent")
+    script = starting_script(zone)
+    boot = parse_replay(script)
+    activation = max(300, (boot[-1][0] + 300) if boot else 300)
+    if frames < activation + 600:
+        raise ValueError("Frame budget cannot reach zone activation / access preflight")
+    bin_world = BIN_DIR / "mgba_sdl_world"
+    bin_scout = BIN_DIR / "mgba_local_scout"
+    bin_hook = BIN_DIR / "libfieldwork_zone_observer.so"
+    if not all(f.is_file() for f in (bin_world, bin_scout, bin_hook)):
+        raise RuntimeError("Missing compiled pinned mGBA/zone binaries")
+    with tempfile.TemporaryDirectory(prefix="bpei_zone_private_") as private_dir:
+        temp = Path(private_dir)
+        save = temp / "research.sav"
+        (temp / "captures").mkdir()
+        encrypted_save = ROOT / "fieldwork-inbox/zone-seeds" / zone / "transported_save.enc.b64"
+        seed = encrypted_save if encrypted_save.is_file() else SHARED_SAVE
+        if not seed.is_file():
+            raise RuntimeError("No authenticated global or zone-specific sealed save")
+        decrypt_save(save, sealed_path=seed)
+        raw = verified_rom(ROM_FILE)
+        if hashlib.sha1(raw).hexdigest() != ROM_SHA1:
+            raise RuntimeError("Wrong authenticated Italian ROM")
+        plan = generate_nav(raw, zone, temp / "zone_nav.csv")
+        os.environ["SM_ZONE_ACTIVATE_FRAME"] = str(activation)
+        env = private_environment(temp)
+        argv = [str(bin_world), "--save", str(save), "--frames", str(frames)]
+        if script:
+            argv.extend(["--script", str(script)])
+        process = safe_subprocess(argv, raw, env, timeout=900)
+        safe = [line for line in process.stderr.decode("utf-8", "replace").splitlines()
+                if line.startswith(("ZONE_START ", "ZONE_DONE ", "world-map-change:",
+                                    "world-runtime-finished", "Private Flash128"))]
+        report, samples = collect(output, temp, zone, items, plan,
+                                  process.returncode, safe[-80:])
+        if process.returncode == 0:
+            parity = independent_stock(raw, save, temp, boot, samples)
+        else:
+            parity = {"status": "NOT_RUN_EMULATOR_FAILED", "sampled_frames": 0}
+        report["stock_independent_parity"] = parity
+        report["starting_seed"] = ("ZONE_AUTHENTICATED_SEALED"
+                                  if seed != SHARED_SAVE else "SHARED_AUTHENTICATED_SEALED")
+        del raw
+        if process.returncode != 0:
+            report["status"] = "EMULATOR_FAILED"
+        elif parity["status"] in ("MISMATCH", "REPLAY_INPUT_CONFLICT", "STOCK_EXECUTION_FAILED"):
+            report["status"] = "PARITY_FAILURE"
+        return report
+
+
+def run_zone(zone: str, mode: str, frames: int, output: Path) -> dict:
+    items = zone_inventory(zone)
+    if mode not in ("dry-run", "live"):
+        raise ValueError("Unknown run mode")
+    if not 1000 <= frames <= MAX_FRAMES:
+        raise ValueError("Frame budget out of range")
+    output.mkdir(parents=True, exist_ok=True)
+    if mode == "dry-run":
+        return {
+            "schema_version": 1, "zone": zone,
+            "map_count": len(items), "map_completion_claims": 0,
+            "mode": "dry-run", "status": "PREPARED_NOT_EXECUTED",
+            "actual_movements": 0, "retained_perimeter_pairs": 0,
+            "maps": [{"mapid": item["id"], "status": "NOT_VISITED", "complete": False}
+                     for item in items],
+            "note": "No ROM opened, no mGBA booted, no visit or screenshot claimed."
+        }
+    return run_live(zone, frames, output, items)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--zone", required=True)
+    parser.add_argument("--mode", choices=("dry-run", "live"), default="dry-run")
+    parser.add_argument("--frames", type=int, default=65000)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        summary = run_zone(args.zone, args.mode, args.frames, args.output)
+        code = 1 if summary["status"] in ("PARITY_FAILURE", "EMULATOR_FAILED") else 0
+    except Exception as exc:
+        # Never include payload, secret, private stdout/stderr or full traceback.
+        summary = {
+            "schema_version": 1, "zone": args.zone,
+            "status": "ERROR", "mode": args.mode,
+            "map_completion_claims": 0, "error_type": type(exc).__name__,
+            "error_category": "PRIVATE_RUN_FAILED_SAFE_CLOSED",
+            "note": "Inspect versioned tools/preflight; never disclose or bypass secrets."
+        }
+        code = 1
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "result.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("ZONE_RESULT", json.dumps({
+        "zone": args.zone, "status": summary["status"],
+        "moves": summary.get("actual_movements", 0),
+        "pairs": summary.get("retained_perimeter_pairs", 0),
+        "stock": (summary.get("stock_independent_parity") or {}).get("status", "NOT_RUN"),
+        "error": summary.get("error_type")
+    }))
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

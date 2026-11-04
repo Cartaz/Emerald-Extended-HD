@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "request_id": "install-dry-run-20261104",
+  "mode": "dry-run",
+  "max_parallel": 4,
+  "frame_budget": 65000
+}
