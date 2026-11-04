@@ -62,3 +62,11 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 `docs/` per decisioni e prove, `research/` per strumenti riproducibili, `tests/` per test automatizzati. I file generati da ROM e gli screenshot fedeli al gioco rimangono **locali** e non vanno considerati inclusi finché non sono caricati e verificati esplicitamente.
 
 Ultima ricognizione iniziale: **2026-11-01**.
+
+## Avvio ROM cifrata e sopralluoghi paralleli (20 agenti)
+
+- [Istruzioni canoniche per avviare il payload AES-GCM BPEI da una nuova chat](docs/ROM_BOOTSTRAP_BPEI.md)
+- [20 microzone, 518 ID assegnati una sola volta, prompt per ogni agente](docs/fieldwork-zones/INDEX.md)
+- [Protocollo comune, criteri di completamento e sicurezza dei branch](docs/fieldwork-zones/PROTOCOLLO.md)
+
+L'attuale CI di sopralluogo è specializzata su Albanova/Percorso 101; i 20 prompt sono pronti per l'assegnazione, **non** attestano 20 sopralluoghi già avviati. La parametrizzazione sicura del runner per zona resta una precondizione tecnica.

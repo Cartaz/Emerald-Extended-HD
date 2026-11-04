@@ -1,0 +1,3797 @@
+{
+  "schema_version": 1,
+  "generated_from": "data/Classificazione_518_mappe.csv",
+  "created_on": "2026-11-04",
+  "repository": "Cartaz/Pokemon-emerald-extended-HD-research",
+  "rule": "Every one of 518 ROM map IDs assigned to exactly one zone. Assignment is NOT completion.",
+  "zone_count": 20,
+  "map_count": 518,
+  "zones": [
+    {
+      "id": "Z01",
+      "title": "Albanova, Solarosa e percorsi 101–103",
+      "map_count": 15,
+      "agent_prompt": "docs/fieldwork-zones/Z01.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 9,
+          "id": "0:9",
+          "name": "LittlerootTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 10,
+          "id": "0:10",
+          "name": "OldaleTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 16,
+          "id": "0:16",
+          "name": "Route101",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 17,
+          "id": "0:17",
+          "name": "Route102",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 18,
+          "id": "0:18",
+          "name": "Route103",
+          "type": "ROUTE"
+        },
+        {
+          "group": 1,
+          "number": 0,
+          "id": "1:0",
+          "name": "LittlerootTown_BrendansHouse_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 1,
+          "number": 1,
+          "id": "1:1",
+          "name": "LittlerootTown_BrendansHouse_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 1,
+          "number": 2,
+          "id": "1:2",
+          "name": "LittlerootTown_MaysHouse_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 1,
+          "number": 3,
+          "id": "1:3",
+          "name": "LittlerootTown_MaysHouse_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 1,
+          "number": 4,
+          "id": "1:4",
+          "name": "LittlerootTown_ProfessorBirchsLab",
+          "type": "INDOOR"
+        },
+        {
+          "group": 2,
+          "number": 0,
+          "id": "2:0",
+          "name": "OldaleTown_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 2,
+          "number": 1,
+          "id": "2:1",
+          "name": "OldaleTown_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 2,
+          "number": 2,
+          "id": "2:2",
+          "name": "OldaleTown_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 2,
+          "number": 3,
+          "id": "2:3",
+          "name": "OldaleTown_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 2,
+          "number": 4,
+          "id": "2:4",
+          "name": "OldaleTown_Mart",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z02",
+      "title": "Petalipoli, Bosco Petalo e percorso 104",
+      "map_count": 12,
+      "agent_prompt": "docs/fieldwork-zones/Z02.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 0,
+          "id": "0:0",
+          "name": "PetalburgCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 19,
+          "id": "0:19",
+          "name": "Route104",
+          "type": "ROUTE"
+        },
+        {
+          "group": 8,
+          "number": 0,
+          "id": "8:0",
+          "name": "PetalburgCity_WallysHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 8,
+          "number": 1,
+          "id": "8:1",
+          "name": "PetalburgCity_Gym",
+          "type": "INDOOR"
+        },
+        {
+          "group": 8,
+          "number": 2,
+          "id": "8:2",
+          "name": "PetalburgCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 8,
+          "number": 3,
+          "id": "8:3",
+          "name": "PetalburgCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 8,
+          "number": 4,
+          "id": "8:4",
+          "name": "PetalburgCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 8,
+          "number": 5,
+          "id": "8:5",
+          "name": "PetalburgCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 8,
+          "number": 6,
+          "id": "8:6",
+          "name": "PetalburgCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 17,
+          "number": 0,
+          "id": "17:0",
+          "name": "Route104_MrBrineysHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 17,
+          "number": 1,
+          "id": "17:1",
+          "name": "Route104_PrettyPetalFlowerShop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 11,
+          "id": "24:11",
+          "name": "PetalburgWoods",
+          "type": "ROUTE"
+        }
+      ]
+    },
+    {
+      "id": "Z03",
+      "title": "Ferrugipoli, percorsi 115–116 e Cascata Meteora",
+      "map_count": 27,
+      "agent_prompt": "docs/fieldwork-zones/Z03.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 3,
+          "id": "0:3",
+          "name": "RustboroCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 30,
+          "id": "0:30",
+          "name": "Route115",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 31,
+          "id": "0:31",
+          "name": "Route116",
+          "type": "ROUTE"
+        },
+        {
+          "group": 11,
+          "number": 0,
+          "id": "11:0",
+          "name": "RustboroCity_DevonCorp_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 1,
+          "id": "11:1",
+          "name": "RustboroCity_DevonCorp_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 2,
+          "id": "11:2",
+          "name": "RustboroCity_DevonCorp_3F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 3,
+          "id": "11:3",
+          "name": "RustboroCity_Gym",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 4,
+          "id": "11:4",
+          "name": "RustboroCity_PokemonSchool",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 5,
+          "id": "11:5",
+          "name": "RustboroCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 6,
+          "id": "11:6",
+          "name": "RustboroCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 7,
+          "id": "11:7",
+          "name": "RustboroCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 8,
+          "id": "11:8",
+          "name": "RustboroCity_Flat1_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 9,
+          "id": "11:9",
+          "name": "RustboroCity_Flat1_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 10,
+          "id": "11:10",
+          "name": "RustboroCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 11,
+          "id": "11:11",
+          "name": "RustboroCity_CuttersHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 12,
+          "id": "11:12",
+          "name": "RustboroCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 13,
+          "id": "11:13",
+          "name": "RustboroCity_Flat2_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 14,
+          "id": "11:14",
+          "name": "RustboroCity_Flat2_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 15,
+          "id": "11:15",
+          "name": "RustboroCity_Flat2_3F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 11,
+          "number": 16,
+          "id": "11:16",
+          "name": "RustboroCity_House3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 21,
+          "number": 0,
+          "id": "21:0",
+          "name": "Route116_TunnelersRestHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 0,
+          "id": "24:0",
+          "name": "MeteorFalls_1F_1R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 1,
+          "id": "24:1",
+          "name": "MeteorFalls_1F_2R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 2,
+          "id": "24:2",
+          "name": "MeteorFalls_B1F_1R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 3,
+          "id": "24:3",
+          "name": "MeteorFalls_B1F_2R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 4,
+          "id": "24:4",
+          "name": "RusturfTunnel",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 107,
+          "id": "24:107",
+          "name": "MeteorFalls_StevensCave",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z04",
+      "title": "Bluruvia, mare occidentale 105–108 e Nave Abbandonata",
+      "map_count": 29,
+      "agent_prompt": "docs/fieldwork-zones/Z04.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 11,
+          "id": "0:11",
+          "name": "DewfordTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 20,
+          "id": "0:20",
+          "name": "Route105",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 21,
+          "id": "0:21",
+          "name": "Route106",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 22,
+          "id": "0:22",
+          "name": "Route107",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 23,
+          "id": "0:23",
+          "name": "Route108",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 55,
+          "id": "0:55",
+          "name": "Underwater_Route105",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 3,
+          "number": 0,
+          "id": "3:0",
+          "name": "DewfordTown_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 3,
+          "number": 1,
+          "id": "3:1",
+          "name": "DewfordTown_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 3,
+          "number": 2,
+          "id": "3:2",
+          "name": "DewfordTown_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 3,
+          "number": 3,
+          "id": "3:3",
+          "name": "DewfordTown_Gym",
+          "type": "INDOOR"
+        },
+        {
+          "group": 3,
+          "number": 4,
+          "id": "3:4",
+          "name": "DewfordTown_Hall",
+          "type": "INDOOR"
+        },
+        {
+          "group": 3,
+          "number": 5,
+          "id": "3:5",
+          "name": "DewfordTown_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 7,
+          "id": "24:7",
+          "name": "GraniteCave_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 8,
+          "id": "24:8",
+          "name": "GraniteCave_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 9,
+          "id": "24:9",
+          "name": "GraniteCave_B2F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 10,
+          "id": "24:10",
+          "name": "GraniteCave_StevensRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 54,
+          "id": "24:54",
+          "name": "AbandonedShip_Deck",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 55,
+          "id": "24:55",
+          "name": "AbandonedShip_Corridors_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 56,
+          "id": "24:56",
+          "name": "AbandonedShip_Rooms_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 57,
+          "id": "24:57",
+          "name": "AbandonedShip_Corridors_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 58,
+          "id": "24:58",
+          "name": "AbandonedShip_Rooms_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 59,
+          "id": "24:59",
+          "name": "AbandonedShip_Rooms2_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 60,
+          "id": "24:60",
+          "name": "AbandonedShip_Underwater1",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 61,
+          "id": "24:61",
+          "name": "AbandonedShip_Room_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 62,
+          "id": "24:62",
+          "name": "AbandonedShip_Rooms2_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 63,
+          "id": "24:63",
+          "name": "AbandonedShip_CaptainsOffice",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 64,
+          "id": "24:64",
+          "name": "AbandonedShip_Underwater2",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 65,
+          "id": "24:65",
+          "name": "AbandonedShip_HiddenFloorCorridors",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 66,
+          "id": "24:66",
+          "name": "AbandonedShip_HiddenFloorRooms",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z05",
+      "title": "Porto Selcepoli, percorsi 109–110 e Casa degli Inganni",
+      "map_count": 31,
+      "agent_prompt": "docs/fieldwork-zones/Z05.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 1,
+          "id": "0:1",
+          "name": "SlateportCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 24,
+          "id": "0:24",
+          "name": "Route109",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 25,
+          "id": "0:25",
+          "name": "Route110",
+          "type": "ROUTE"
+        },
+        {
+          "group": 9,
+          "number": 0,
+          "id": "9:0",
+          "name": "SlateportCity_SternsShipyard_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 1,
+          "id": "9:1",
+          "name": "SlateportCity_SternsShipyard_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 2,
+          "id": "9:2",
+          "name": "SlateportCity_BattleTentLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 3,
+          "id": "9:3",
+          "name": "SlateportCity_BattleTentCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 4,
+          "id": "9:4",
+          "name": "SlateportCity_BattleTentBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 5,
+          "id": "9:5",
+          "name": "SlateportCity_NameRatersHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 6,
+          "id": "9:6",
+          "name": "SlateportCity_PokemonFanClub",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 7,
+          "id": "9:7",
+          "name": "SlateportCity_OceanicMuseum_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 8,
+          "id": "9:8",
+          "name": "SlateportCity_OceanicMuseum_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 9,
+          "id": "9:9",
+          "name": "SlateportCity_Harbor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 10,
+          "id": "9:10",
+          "name": "SlateportCity_House",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 11,
+          "id": "9:11",
+          "name": "SlateportCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 12,
+          "id": "9:12",
+          "name": "SlateportCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 9,
+          "number": 13,
+          "id": "9:13",
+          "name": "SlateportCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 28,
+          "number": 0,
+          "id": "28:0",
+          "name": "Route109_SeashoreHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 0,
+          "id": "29:0",
+          "name": "Route110_TrickHouseEntrance",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 1,
+          "id": "29:1",
+          "name": "Route110_TrickHouseEnd",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 2,
+          "id": "29:2",
+          "name": "Route110_TrickHouseCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 3,
+          "id": "29:3",
+          "name": "Route110_TrickHousePuzzle1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 4,
+          "id": "29:4",
+          "name": "Route110_TrickHousePuzzle2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 5,
+          "id": "29:5",
+          "name": "Route110_TrickHousePuzzle3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 6,
+          "id": "29:6",
+          "name": "Route110_TrickHousePuzzle4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 7,
+          "id": "29:7",
+          "name": "Route110_TrickHousePuzzle5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 8,
+          "id": "29:8",
+          "name": "Route110_TrickHousePuzzle6",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 9,
+          "id": "29:9",
+          "name": "Route110_TrickHousePuzzle7",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 10,
+          "id": "29:10",
+          "name": "Route110_TrickHousePuzzle8",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 11,
+          "id": "29:11",
+          "name": "Route110_SeasideCyclingRoadSouthEntrance",
+          "type": "INDOOR"
+        },
+        {
+          "group": 29,
+          "number": 12,
+          "id": "29:12",
+          "name": "Route110_SeasideCyclingRoadNorthEntrance",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z06",
+      "title": "Ciclamipoli, Mentania, percorsi 111 e 117–118",
+      "map_count": 27,
+      "agent_prompt": "docs/fieldwork-zones/Z06.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 2,
+          "id": "0:2",
+          "name": "MauvilleCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 14,
+          "id": "0:14",
+          "name": "VerdanturfTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 26,
+          "id": "0:26",
+          "name": "Route111",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 32,
+          "id": "0:32",
+          "name": "Route117",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 33,
+          "id": "0:33",
+          "name": "Route118",
+          "type": "ROUTE"
+        },
+        {
+          "group": 6,
+          "number": 0,
+          "id": "6:0",
+          "name": "VerdanturfTown_BattleTentLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 1,
+          "id": "6:1",
+          "name": "VerdanturfTown_BattleTentCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 2,
+          "id": "6:2",
+          "name": "VerdanturfTown_BattleTentBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 3,
+          "id": "6:3",
+          "name": "VerdanturfTown_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 4,
+          "id": "6:4",
+          "name": "VerdanturfTown_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 5,
+          "id": "6:5",
+          "name": "VerdanturfTown_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 6,
+          "id": "6:6",
+          "name": "VerdanturfTown_WandasHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 7,
+          "id": "6:7",
+          "name": "VerdanturfTown_FriendshipRatersHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 6,
+          "number": 8,
+          "id": "6:8",
+          "name": "VerdanturfTown_House",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 0,
+          "id": "10:0",
+          "name": "MauvilleCity_Gym",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 1,
+          "id": "10:1",
+          "name": "MauvilleCity_BikeShop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 2,
+          "id": "10:2",
+          "name": "MauvilleCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 3,
+          "id": "10:3",
+          "name": "MauvilleCity_GameCorner",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 4,
+          "id": "10:4",
+          "name": "MauvilleCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 5,
+          "id": "10:5",
+          "name": "MauvilleCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 6,
+          "id": "10:6",
+          "name": "MauvilleCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 10,
+          "number": 7,
+          "id": "10:7",
+          "name": "MauvilleCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 18,
+          "number": 0,
+          "id": "18:0",
+          "name": "Route111_WinstrateFamilysHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 18,
+          "number": 1,
+          "id": "18:1",
+          "name": "Route111_OldLadysRestStop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 22,
+          "number": 0,
+          "id": "22:0",
+          "name": "Route117_PokemonDayCare",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 52,
+          "id": "24:52",
+          "name": "NewMauville_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 53,
+          "id": "24:53",
+          "name": "NewMauville_Inside",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z07",
+      "title": "Brunifoglia, percorsi 113–114, deserto e Torre Miraggio",
+      "map_count": 21,
+      "agent_prompt": "docs/fieldwork-zones/Z07.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 13,
+          "id": "0:13",
+          "name": "FallarborTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 28,
+          "id": "0:28",
+          "name": "Route113",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 29,
+          "id": "0:29",
+          "name": "Route114",
+          "type": "ROUTE"
+        },
+        {
+          "group": 5,
+          "number": 0,
+          "id": "5:0",
+          "name": "FallarborTown_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 1,
+          "id": "5:1",
+          "name": "FallarborTown_BattleTentLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 2,
+          "id": "5:2",
+          "name": "FallarborTown_BattleTentCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 3,
+          "id": "5:3",
+          "name": "FallarborTown_BattleTentBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 4,
+          "id": "5:4",
+          "name": "FallarborTown_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 5,
+          "id": "5:5",
+          "name": "FallarborTown_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 6,
+          "id": "5:6",
+          "name": "FallarborTown_CozmosHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 5,
+          "number": 7,
+          "id": "5:7",
+          "name": "FallarborTown_MoveRelearnersHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 20,
+          "number": 0,
+          "id": "20:0",
+          "name": "Route114_FossilManiacsHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 20,
+          "number": 1,
+          "id": "20:1",
+          "name": "Route114_FossilManiacsTunnel",
+          "type": "INDOOR"
+        },
+        {
+          "group": 20,
+          "number": 2,
+          "id": "20:2",
+          "name": "Route114_LanettesHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 6,
+          "id": "24:6",
+          "name": "DesertRuins",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 94,
+          "id": "24:94",
+          "name": "MirageTower_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 95,
+          "id": "24:95",
+          "name": "MirageTower_2F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 96,
+          "id": "24:96",
+          "name": "MirageTower_3F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 97,
+          "id": "24:97",
+          "name": "MirageTower_4F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 98,
+          "id": "24:98",
+          "name": "DesertUnderpass",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 30,
+          "number": 0,
+          "id": "30:0",
+          "name": "Route113_GlassWorkshop",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z08",
+      "title": "Cuordilava, percorso 112, Monte Camino e Rifugio Magma",
+      "map_count": 22,
+      "agent_prompt": "docs/fieldwork-zones/Z08.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 12,
+          "id": "0:12",
+          "name": "LavaridgeTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 27,
+          "id": "0:27",
+          "name": "Route112",
+          "type": "ROUTE"
+        },
+        {
+          "group": 4,
+          "number": 0,
+          "id": "4:0",
+          "name": "LavaridgeTown_HerbShop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 4,
+          "number": 1,
+          "id": "4:1",
+          "name": "LavaridgeTown_Gym_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 4,
+          "number": 2,
+          "id": "4:2",
+          "name": "LavaridgeTown_Gym_B1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 4,
+          "number": 3,
+          "id": "4:3",
+          "name": "LavaridgeTown_House",
+          "type": "INDOOR"
+        },
+        {
+          "group": 4,
+          "number": 4,
+          "id": "4:4",
+          "name": "LavaridgeTown_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 4,
+          "number": 5,
+          "id": "4:5",
+          "name": "LavaridgeTown_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 4,
+          "number": 6,
+          "id": "4:6",
+          "name": "LavaridgeTown_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 19,
+          "number": 0,
+          "id": "19:0",
+          "name": "Route112_CableCarStation",
+          "type": "INDOOR"
+        },
+        {
+          "group": 19,
+          "number": 1,
+          "id": "19:1",
+          "name": "MtChimney_CableCarStation",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 12,
+          "id": "24:12",
+          "name": "MtChimney",
+          "type": "ROUTE"
+        },
+        {
+          "group": 24,
+          "number": 13,
+          "id": "24:13",
+          "name": "JaggedPass",
+          "type": "ROUTE"
+        },
+        {
+          "group": 24,
+          "number": 14,
+          "id": "24:14",
+          "name": "FieryPath",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 86,
+          "id": "24:86",
+          "name": "MagmaHideout_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 87,
+          "id": "24:87",
+          "name": "MagmaHideout_2F_1R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 88,
+          "id": "24:88",
+          "name": "MagmaHideout_2F_2R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 89,
+          "id": "24:89",
+          "name": "MagmaHideout_3F_1R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 90,
+          "id": "24:90",
+          "name": "MagmaHideout_3F_2R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 91,
+          "id": "24:91",
+          "name": "MagmaHideout_4F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 92,
+          "id": "24:92",
+          "name": "MagmaHideout_3F_3R",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 93,
+          "id": "24:93",
+          "name": "MagmaHideout_2F_3R",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z09",
+      "title": "Forestopoli, percorsi 119–120 e Istituto Meteo",
+      "map_count": 17,
+      "agent_prompt": "docs/fieldwork-zones/Z09.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 4,
+          "id": "0:4",
+          "name": "FortreeCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 34,
+          "id": "0:34",
+          "name": "Route119",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 35,
+          "id": "0:35",
+          "name": "Route120",
+          "type": "ROUTE"
+        },
+        {
+          "group": 12,
+          "number": 0,
+          "id": "12:0",
+          "name": "FortreeCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 1,
+          "id": "12:1",
+          "name": "FortreeCity_Gym",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 2,
+          "id": "12:2",
+          "name": "FortreeCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 3,
+          "id": "12:3",
+          "name": "FortreeCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 4,
+          "id": "12:4",
+          "name": "FortreeCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 5,
+          "id": "12:5",
+          "name": "FortreeCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 6,
+          "id": "12:6",
+          "name": "FortreeCity_House3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 7,
+          "id": "12:7",
+          "name": "FortreeCity_House4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 8,
+          "id": "12:8",
+          "name": "FortreeCity_House5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 12,
+          "number": 9,
+          "id": "12:9",
+          "name": "FortreeCity_DecorationShop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 73,
+          "id": "24:73",
+          "name": "ScorchedSlab",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 32,
+          "number": 0,
+          "id": "32:0",
+          "name": "Route119_WeatherInstitute_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 32,
+          "number": 1,
+          "id": "32:1",
+          "name": "Route119_WeatherInstitute_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 32,
+          "number": 2,
+          "id": "32:2",
+          "name": "Route119_House",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z10",
+      "title": "Zona Safari, percorsi 121–123 e Monte Pira",
+      "map_count": 20,
+      "agent_prompt": "docs/fieldwork-zones/Z10.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 36,
+          "id": "0:36",
+          "name": "Route121",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 37,
+          "id": "0:37",
+          "name": "Route122",
+          "type": "ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 38,
+          "id": "0:38",
+          "name": "Route123",
+          "type": "ROUTE"
+        },
+        {
+          "group": 23,
+          "number": 0,
+          "id": "23:0",
+          "name": "Route121_SafariZoneEntrance",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 15,
+          "id": "24:15",
+          "name": "MtPyre_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 16,
+          "id": "24:16",
+          "name": "MtPyre_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 17,
+          "id": "24:17",
+          "name": "MtPyre_3F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 18,
+          "id": "24:18",
+          "name": "MtPyre_4F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 19,
+          "id": "24:19",
+          "name": "MtPyre_5F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 20,
+          "id": "24:20",
+          "name": "MtPyre_6F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 21,
+          "id": "24:21",
+          "name": "MtPyre_Exterior",
+          "type": "ROUTE"
+        },
+        {
+          "group": 24,
+          "number": 22,
+          "id": "24:22",
+          "name": "MtPyre_Summit",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 0,
+          "id": "26:0",
+          "name": "SafariZone_Northwest",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 1,
+          "id": "26:1",
+          "name": "SafariZone_North",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 2,
+          "id": "26:2",
+          "name": "SafariZone_Southwest",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 3,
+          "id": "26:3",
+          "name": "SafariZone_South",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 11,
+          "id": "26:11",
+          "name": "SafariZone_RestHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 12,
+          "id": "26:12",
+          "name": "SafariZone_Northeast",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 13,
+          "id": "26:13",
+          "name": "SafariZone_Southeast",
+          "type": "ROUTE"
+        },
+        {
+          "group": 31,
+          "number": 0,
+          "id": "31:0",
+          "name": "Route123_BerryMastersHouse",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z11",
+      "title": "Porto Alghepoli e rifugio del Team Idro",
+      "map_count": 30,
+      "agent_prompt": "docs/fieldwork-zones/Z11.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 5,
+          "id": "0:5",
+          "name": "LilycoveCity",
+          "type": "CITY"
+        },
+        {
+          "group": 13,
+          "number": 0,
+          "id": "13:0",
+          "name": "LilycoveCity_CoveLilyMotel_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 1,
+          "id": "13:1",
+          "name": "LilycoveCity_CoveLilyMotel_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 2,
+          "id": "13:2",
+          "name": "LilycoveCity_LilycoveMuseum_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 3,
+          "id": "13:3",
+          "name": "LilycoveCity_LilycoveMuseum_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 4,
+          "id": "13:4",
+          "name": "LilycoveCity_ContestLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 5,
+          "id": "13:5",
+          "name": "LilycoveCity_ContestHall",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 6,
+          "id": "13:6",
+          "name": "LilycoveCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 7,
+          "id": "13:7",
+          "name": "LilycoveCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 8,
+          "id": "13:8",
+          "name": "LilycoveCity_UnusedMart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 9,
+          "id": "13:9",
+          "name": "LilycoveCity_PokemonTrainerFanClub",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 10,
+          "id": "13:10",
+          "name": "LilycoveCity_Harbor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 11,
+          "id": "13:11",
+          "name": "LilycoveCity_MoveDeletersHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 12,
+          "id": "13:12",
+          "name": "LilycoveCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 13,
+          "id": "13:13",
+          "name": "LilycoveCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 14,
+          "id": "13:14",
+          "name": "LilycoveCity_House3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 15,
+          "id": "13:15",
+          "name": "LilycoveCity_House4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 16,
+          "id": "13:16",
+          "name": "LilycoveCity_DepartmentStore_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 17,
+          "id": "13:17",
+          "name": "LilycoveCity_DepartmentStore_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 18,
+          "id": "13:18",
+          "name": "LilycoveCity_DepartmentStore_3F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 19,
+          "id": "13:19",
+          "name": "LilycoveCity_DepartmentStore_4F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 20,
+          "id": "13:20",
+          "name": "LilycoveCity_DepartmentStore_5F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 21,
+          "id": "13:21",
+          "name": "LilycoveCity_DepartmentStoreRooftop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 13,
+          "number": 22,
+          "id": "13:22",
+          "name": "LilycoveCity_DepartmentStoreElevator",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 23,
+          "id": "24:23",
+          "name": "AquaHideout_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 24,
+          "id": "24:24",
+          "name": "AquaHideout_B1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 25,
+          "id": "24:25",
+          "name": "AquaHideout_B2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 74,
+          "id": "24:74",
+          "name": "AquaHideout_UnusedRubyMap1",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 75,
+          "id": "24:75",
+          "name": "AquaHideout_UnusedRubyMap2",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 76,
+          "id": "24:76",
+          "name": "AquaHideout_UnusedRubyMap3",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z12",
+      "title": "Verdeazzupoli, percorsi 124–125 e Grotta Ondosa",
+      "map_count": 26,
+      "agent_prompt": "docs/fieldwork-zones/Z12.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 6,
+          "id": "0:6",
+          "name": "MossdeepCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 39,
+          "id": "0:39",
+          "name": "Route124",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 40,
+          "id": "0:40",
+          "name": "Route125",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 50,
+          "id": "0:50",
+          "name": "Underwater_Route124",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 0,
+          "number": 56,
+          "id": "0:56",
+          "name": "Underwater_Route125",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 14,
+          "number": 0,
+          "id": "14:0",
+          "name": "MossdeepCity_Gym",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 1,
+          "id": "14:1",
+          "name": "MossdeepCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 2,
+          "id": "14:2",
+          "name": "MossdeepCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 3,
+          "id": "14:3",
+          "name": "MossdeepCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 4,
+          "id": "14:4",
+          "name": "MossdeepCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 5,
+          "id": "14:5",
+          "name": "MossdeepCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 6,
+          "id": "14:6",
+          "name": "MossdeepCity_House3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 7,
+          "id": "14:7",
+          "name": "MossdeepCity_StevensHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 8,
+          "id": "14:8",
+          "name": "MossdeepCity_House4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 9,
+          "id": "14:9",
+          "name": "MossdeepCity_SpaceCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 10,
+          "id": "14:10",
+          "name": "MossdeepCity_SpaceCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 11,
+          "id": "14:11",
+          "name": "MossdeepCity_GameCorner_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 14,
+          "number": 12,
+          "id": "14:12",
+          "name": "MossdeepCity_GameCorner_B1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 46,
+          "id": "24:46",
+          "name": "ShoalCave_LowTideEntranceRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 47,
+          "id": "24:47",
+          "name": "ShoalCave_LowTideInnerRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 48,
+          "id": "24:48",
+          "name": "ShoalCave_LowTideStairsRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 49,
+          "id": "24:49",
+          "name": "ShoalCave_LowTideLowerRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 50,
+          "id": "24:50",
+          "name": "ShoalCave_HighTideEntranceRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 51,
+          "id": "24:51",
+          "name": "ShoalCave_HighTideInnerRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 83,
+          "id": "24:83",
+          "name": "ShoalCave_LowTideIceRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 33,
+          "number": 0,
+          "id": "33:0",
+          "name": "Route124_DivingTreasureHuntersHouse",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z13",
+      "title": "Ceneride, percorso 126 e Grotta dei Tempi",
+      "map_count": 25,
+      "agent_prompt": "docs/fieldwork-zones/Z13.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 7,
+          "id": "0:7",
+          "name": "SootopolisCity",
+          "type": "CITY"
+        },
+        {
+          "group": 0,
+          "number": 41,
+          "id": "0:41",
+          "name": "Route126",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 51,
+          "id": "0:51",
+          "name": "Underwater_Route126",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 15,
+          "number": 0,
+          "id": "15:0",
+          "name": "SootopolisCity_Gym_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 1,
+          "id": "15:1",
+          "name": "SootopolisCity_Gym_B1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 2,
+          "id": "15:2",
+          "name": "SootopolisCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 3,
+          "id": "15:3",
+          "name": "SootopolisCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 4,
+          "id": "15:4",
+          "name": "SootopolisCity_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 5,
+          "id": "15:5",
+          "name": "SootopolisCity_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 6,
+          "id": "15:6",
+          "name": "SootopolisCity_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 7,
+          "id": "15:7",
+          "name": "SootopolisCity_House3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 8,
+          "id": "15:8",
+          "name": "SootopolisCity_House4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 9,
+          "id": "15:9",
+          "name": "SootopolisCity_House5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 10,
+          "id": "15:10",
+          "name": "SootopolisCity_House6",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 11,
+          "id": "15:11",
+          "name": "SootopolisCity_House7",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 12,
+          "id": "15:12",
+          "name": "SootopolisCity_LotadAndSeedotHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 13,
+          "id": "15:13",
+          "name": "SootopolisCity_MysteryEventsHouse_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 15,
+          "number": 14,
+          "id": "15:14",
+          "name": "SootopolisCity_MysteryEventsHouse_B1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 5,
+          "id": "24:5",
+          "name": "Underwater_SootopolisCity",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 37,
+          "id": "24:37",
+          "name": "CaveOfOrigin_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 38,
+          "id": "24:38",
+          "name": "CaveOfOrigin_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 39,
+          "id": "24:39",
+          "name": "CaveOfOrigin_UnusedRubySapphireMap1",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 40,
+          "id": "24:40",
+          "name": "CaveOfOrigin_UnusedRubySapphireMap2",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 41,
+          "id": "24:41",
+          "name": "CaveOfOrigin_UnusedRubySapphireMap3",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 42,
+          "id": "24:42",
+          "name": "CaveOfOrigin_B1F",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z14",
+      "title": "Percorsi 127–129, Grotta dei Fondali e Grotta Marina",
+      "map_count": 20,
+      "agent_prompt": "docs/fieldwork-zones/Z14.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 42,
+          "id": "0:42",
+          "name": "Route127",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 43,
+          "id": "0:43",
+          "name": "Route128",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 44,
+          "id": "0:44",
+          "name": "Route129",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 52,
+          "id": "0:52",
+          "name": "Underwater_Route127",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 0,
+          "number": 53,
+          "id": "0:53",
+          "name": "Underwater_Route128",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 0,
+          "number": 54,
+          "id": "0:54",
+          "name": "Underwater_Route129",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 26,
+          "id": "24:26",
+          "name": "Underwater_SeafloorCavern",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 27,
+          "id": "24:27",
+          "name": "SeafloorCavern_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 28,
+          "id": "24:28",
+          "name": "SeafloorCavern_Room1",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 29,
+          "id": "24:29",
+          "name": "SeafloorCavern_Room2",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 30,
+          "id": "24:30",
+          "name": "SeafloorCavern_Room3",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 31,
+          "id": "24:31",
+          "name": "SeafloorCavern_Room4",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 32,
+          "id": "24:32",
+          "name": "SeafloorCavern_Room5",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 33,
+          "id": "24:33",
+          "name": "SeafloorCavern_Room6",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 34,
+          "id": "24:34",
+          "name": "SeafloorCavern_Room7",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 35,
+          "id": "24:35",
+          "name": "SeafloorCavern_Room8",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 36,
+          "id": "24:36",
+          "name": "SeafloorCavern_Room9",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 101,
+          "id": "24:101",
+          "name": "Underwater_MarineCave",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 102,
+          "id": "24:102",
+          "name": "MarineCave_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 103,
+          "id": "24:103",
+          "name": "MarineCave_End",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z15",
+      "title": "Iridopoli, Via Vittoria e Lega Pokémon",
+      "map_count": 19,
+      "agent_prompt": "docs/fieldwork-zones/Z15.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 8,
+          "id": "0:8",
+          "name": "EverGrandeCity",
+          "type": "CITY"
+        },
+        {
+          "group": 16,
+          "number": 0,
+          "id": "16:0",
+          "name": "EverGrandeCity_SidneysRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 1,
+          "id": "16:1",
+          "name": "EverGrandeCity_PhoebesRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 2,
+          "id": "16:2",
+          "name": "EverGrandeCity_GlaciasRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 3,
+          "id": "16:3",
+          "name": "EverGrandeCity_DrakesRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 4,
+          "id": "16:4",
+          "name": "EverGrandeCity_ChampionsRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 5,
+          "id": "16:5",
+          "name": "EverGrandeCity_Hall1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 6,
+          "id": "16:6",
+          "name": "EverGrandeCity_Hall2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 7,
+          "id": "16:7",
+          "name": "EverGrandeCity_Hall3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 8,
+          "id": "16:8",
+          "name": "EverGrandeCity_Hall4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 9,
+          "id": "16:9",
+          "name": "EverGrandeCity_Hall5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 10,
+          "id": "16:10",
+          "name": "EverGrandeCity_PokemonLeague_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 11,
+          "id": "16:11",
+          "name": "EverGrandeCity_HallOfFame",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 12,
+          "id": "16:12",
+          "name": "EverGrandeCity_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 13,
+          "id": "16:13",
+          "name": "EverGrandeCity_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 16,
+          "number": 14,
+          "id": "16:14",
+          "name": "EverGrandeCity_PokemonLeague_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 43,
+          "id": "24:43",
+          "name": "VictoryRoad_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 44,
+          "id": "24:44",
+          "name": "VictoryRoad_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 45,
+          "id": "24:45",
+          "name": "VictoryRoad_B2F",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z16",
+      "title": "Orocea, percorsi 130–134, Torre dei Cieli e camere antiche",
+      "map_count": 27,
+      "agent_prompt": "docs/fieldwork-zones/Z16.md",
+      "maps": [
+        {
+          "group": 0,
+          "number": 15,
+          "id": "0:15",
+          "name": "PacifidlogTown",
+          "type": "TOWN"
+        },
+        {
+          "group": 0,
+          "number": 45,
+          "id": "0:45",
+          "name": "Route130",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 46,
+          "id": "0:46",
+          "name": "Route131",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 47,
+          "id": "0:47",
+          "name": "Route132",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 48,
+          "id": "0:48",
+          "name": "Route133",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 0,
+          "number": 49,
+          "id": "0:49",
+          "name": "Route134",
+          "type": "OCEAN_ROUTE"
+        },
+        {
+          "group": 7,
+          "number": 0,
+          "id": "7:0",
+          "name": "PacifidlogTown_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 7,
+          "number": 1,
+          "id": "7:1",
+          "name": "PacifidlogTown_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 7,
+          "number": 2,
+          "id": "7:2",
+          "name": "PacifidlogTown_House1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 7,
+          "number": 3,
+          "id": "7:3",
+          "name": "PacifidlogTown_House2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 7,
+          "number": 4,
+          "id": "7:4",
+          "name": "PacifidlogTown_House3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 7,
+          "number": 5,
+          "id": "7:5",
+          "name": "PacifidlogTown_House4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 7,
+          "number": 6,
+          "id": "7:6",
+          "name": "PacifidlogTown_House5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 24,
+          "number": 67,
+          "id": "24:67",
+          "name": "IslandCave",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 68,
+          "id": "24:68",
+          "name": "AncientTomb",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 69,
+          "id": "24:69",
+          "name": "Underwater_Route134",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 70,
+          "id": "24:70",
+          "name": "Underwater_SealedChamber",
+          "type": "UNDERWATER"
+        },
+        {
+          "group": 24,
+          "number": 71,
+          "id": "24:71",
+          "name": "SealedChamber_OuterRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 72,
+          "id": "24:72",
+          "name": "SealedChamber_InnerRoom",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 77,
+          "id": "24:77",
+          "name": "SkyPillar_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 78,
+          "id": "24:78",
+          "name": "SkyPillar_Outside",
+          "type": "ROUTE"
+        },
+        {
+          "group": 24,
+          "number": 79,
+          "id": "24:79",
+          "name": "SkyPillar_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 80,
+          "id": "24:80",
+          "name": "SkyPillar_2F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 81,
+          "id": "24:81",
+          "name": "SkyPillar_3F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 82,
+          "id": "24:82",
+          "name": "SkyPillar_4F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 84,
+          "id": "24:84",
+          "name": "SkyPillar_5F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 85,
+          "id": "24:85",
+          "name": "SkyPillar_Top",
+          "type": "ROUTE"
+        }
+      ]
+    },
+    {
+      "id": "Z17",
+      "title": "Isole evento, Monte Cordone e grotte speciali",
+      "map_count": 31,
+      "agent_prompt": "docs/fieldwork-zones/Z17.md",
+      "maps": [
+        {
+          "group": 24,
+          "number": 104,
+          "id": "24:104",
+          "name": "TerraCave_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 105,
+          "id": "24:105",
+          "name": "TerraCave_End",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 106,
+          "id": "24:106",
+          "name": "AlteringCave",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 9,
+          "id": "26:9",
+          "name": "SouthernIsland_Exterior",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 10,
+          "id": "26:10",
+          "name": "SouthernIsland_Interior",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 56,
+          "id": "26:56",
+          "name": "FarawayIsland_Entrance",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 57,
+          "id": "26:57",
+          "name": "FarawayIsland_Interior",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 58,
+          "id": "26:58",
+          "name": "BirthIsland_Exterior",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 59,
+          "id": "26:59",
+          "name": "BirthIsland_Harbor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 66,
+          "id": "26:66",
+          "name": "NavelRock_Exterior",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 67,
+          "id": "26:67",
+          "name": "NavelRock_Harbor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 68,
+          "id": "26:68",
+          "name": "NavelRock_Entrance",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 69,
+          "id": "26:69",
+          "name": "NavelRock_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 70,
+          "id": "26:70",
+          "name": "NavelRock_Fork",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 71,
+          "id": "26:71",
+          "name": "NavelRock_Up1",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 72,
+          "id": "26:72",
+          "name": "NavelRock_Up2",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 73,
+          "id": "26:73",
+          "name": "NavelRock_Up3",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 74,
+          "id": "26:74",
+          "name": "NavelRock_Up4",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 75,
+          "id": "26:75",
+          "name": "NavelRock_Top",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 76,
+          "id": "26:76",
+          "name": "NavelRock_Down01",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 77,
+          "id": "26:77",
+          "name": "NavelRock_Down02",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 78,
+          "id": "26:78",
+          "name": "NavelRock_Down03",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 79,
+          "id": "26:79",
+          "name": "NavelRock_Down04",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 80,
+          "id": "26:80",
+          "name": "NavelRock_Down05",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 81,
+          "id": "26:81",
+          "name": "NavelRock_Down06",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 82,
+          "id": "26:82",
+          "name": "NavelRock_Down07",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 83,
+          "id": "26:83",
+          "name": "NavelRock_Down08",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 84,
+          "id": "26:84",
+          "name": "NavelRock_Down09",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 85,
+          "id": "26:85",
+          "name": "NavelRock_Down10",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 86,
+          "id": "26:86",
+          "name": "NavelRock_Down11",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 87,
+          "id": "26:87",
+          "name": "NavelRock_Bottom",
+          "type": "UNDERGROUND"
+        }
+      ]
+    },
+    {
+      "id": "Z18",
+      "title": "Parco Lotta ovest: Torre, Cupola, Palazzo, Piramide e Arena",
+      "map_count": 37,
+      "agent_prompt": "docs/fieldwork-zones/Z18.md",
+      "maps": [
+        {
+          "group": 25,
+          "number": 44,
+          "id": "25:44",
+          "name": "BattlePyramidSquare01",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 45,
+          "id": "25:45",
+          "name": "BattlePyramidSquare02",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 46,
+          "id": "25:46",
+          "name": "BattlePyramidSquare03",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 47,
+          "id": "25:47",
+          "name": "BattlePyramidSquare04",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 48,
+          "id": "25:48",
+          "name": "BattlePyramidSquare05",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 49,
+          "id": "25:49",
+          "name": "BattlePyramidSquare06",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 50,
+          "id": "25:50",
+          "name": "BattlePyramidSquare07",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 51,
+          "id": "25:51",
+          "name": "BattlePyramidSquare08",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 52,
+          "id": "25:52",
+          "name": "BattlePyramidSquare09",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 53,
+          "id": "25:53",
+          "name": "BattlePyramidSquare10",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 54,
+          "id": "25:54",
+          "name": "BattlePyramidSquare11",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 55,
+          "id": "25:55",
+          "name": "BattlePyramidSquare12",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 56,
+          "id": "25:56",
+          "name": "BattlePyramidSquare13",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 57,
+          "id": "25:57",
+          "name": "BattlePyramidSquare14",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 58,
+          "id": "25:58",
+          "name": "BattlePyramidSquare15",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 59,
+          "id": "25:59",
+          "name": "BattlePyramidSquare16",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 4,
+          "id": "26:4",
+          "name": "BattleFrontier_OutsideWest",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 5,
+          "id": "26:5",
+          "name": "BattleFrontier_BattleTowerLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 6,
+          "id": "26:6",
+          "name": "BattleFrontier_BattleTowerElevator",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 7,
+          "id": "26:7",
+          "name": "BattleFrontier_BattleTowerCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 8,
+          "id": "26:8",
+          "name": "BattleFrontier_BattleTowerBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 15,
+          "id": "26:15",
+          "name": "BattleFrontier_BattleTowerMultiPartnerRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 16,
+          "id": "26:16",
+          "name": "BattleFrontier_BattleTowerMultiCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 17,
+          "id": "26:17",
+          "name": "BattleFrontier_BattleTowerMultiBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 18,
+          "id": "26:18",
+          "name": "BattleFrontier_BattleDomeLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 19,
+          "id": "26:19",
+          "name": "BattleFrontier_BattleDomeCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 20,
+          "id": "26:20",
+          "name": "BattleFrontier_BattleDomePreBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 21,
+          "id": "26:21",
+          "name": "BattleFrontier_BattleDomeBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 22,
+          "id": "26:22",
+          "name": "BattleFrontier_BattlePalaceLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 23,
+          "id": "26:23",
+          "name": "BattleFrontier_BattlePalaceCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 24,
+          "id": "26:24",
+          "name": "BattleFrontier_BattlePalaceBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 25,
+          "id": "26:25",
+          "name": "BattleFrontier_BattlePyramidLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 26,
+          "id": "26:26",
+          "name": "BattleFrontier_BattlePyramidFloor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 27,
+          "id": "26:27",
+          "name": "BattleFrontier_BattlePyramidTop",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 28,
+          "id": "26:28",
+          "name": "BattleFrontier_BattleArenaLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 29,
+          "id": "26:29",
+          "name": "BattleFrontier_BattleArenaCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 30,
+          "id": "26:30",
+          "name": "BattleFrontier_BattleArenaBattleRoom",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z19",
+      "title": "Parco Lotta est, Collina Allenatori e Grotta Artistica",
+      "map_count": 35,
+      "agent_prompt": "docs/fieldwork-zones/Z19.md",
+      "maps": [
+        {
+          "group": 24,
+          "number": 99,
+          "id": "24:99",
+          "name": "ArtisanCave_B1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 24,
+          "number": 100,
+          "id": "24:100",
+          "name": "ArtisanCave_1F",
+          "type": "UNDERGROUND"
+        },
+        {
+          "group": 26,
+          "number": 14,
+          "id": "26:14",
+          "name": "BattleFrontier_OutsideEast",
+          "type": "ROUTE"
+        },
+        {
+          "group": 26,
+          "number": 31,
+          "id": "26:31",
+          "name": "BattleFrontier_BattleFactoryLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 32,
+          "id": "26:32",
+          "name": "BattleFrontier_BattleFactoryPreBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 33,
+          "id": "26:33",
+          "name": "BattleFrontier_BattleFactoryBattleRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 34,
+          "id": "26:34",
+          "name": "BattleFrontier_BattlePikeLobby",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 35,
+          "id": "26:35",
+          "name": "BattleFrontier_BattlePikeCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 36,
+          "id": "26:36",
+          "name": "BattleFrontier_BattlePikeThreePathRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 37,
+          "id": "26:37",
+          "name": "BattleFrontier_BattlePikeRoomNormal",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 38,
+          "id": "26:38",
+          "name": "BattleFrontier_BattlePikeRoomFinal",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 39,
+          "id": "26:39",
+          "name": "BattleFrontier_BattlePikeRoomWildMons",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 40,
+          "id": "26:40",
+          "name": "BattleFrontier_RankingHall",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 41,
+          "id": "26:41",
+          "name": "BattleFrontier_Lounge1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 42,
+          "id": "26:42",
+          "name": "BattleFrontier_ExchangeServiceCorner",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 43,
+          "id": "26:43",
+          "name": "BattleFrontier_Lounge2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 44,
+          "id": "26:44",
+          "name": "BattleFrontier_Lounge3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 45,
+          "id": "26:45",
+          "name": "BattleFrontier_Lounge4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 46,
+          "id": "26:46",
+          "name": "BattleFrontier_ScottsHouse",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 47,
+          "id": "26:47",
+          "name": "BattleFrontier_Lounge5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 48,
+          "id": "26:48",
+          "name": "BattleFrontier_Lounge6",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 49,
+          "id": "26:49",
+          "name": "BattleFrontier_Lounge7",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 50,
+          "id": "26:50",
+          "name": "BattleFrontier_ReceptionGate",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 51,
+          "id": "26:51",
+          "name": "BattleFrontier_Lounge8",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 52,
+          "id": "26:52",
+          "name": "BattleFrontier_Lounge9",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 53,
+          "id": "26:53",
+          "name": "BattleFrontier_PokemonCenter_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 54,
+          "id": "26:54",
+          "name": "BattleFrontier_PokemonCenter_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 55,
+          "id": "26:55",
+          "name": "BattleFrontier_Mart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 60,
+          "id": "26:60",
+          "name": "TrainerHill_Entrance",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 61,
+          "id": "26:61",
+          "name": "TrainerHill_1F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 62,
+          "id": "26:62",
+          "name": "TrainerHill_2F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 63,
+          "id": "26:63",
+          "name": "TrainerHill_3F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 64,
+          "id": "26:64",
+          "name": "TrainerHill_4F",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 65,
+          "id": "26:65",
+          "name": "TrainerHill_Roof",
+          "type": "INDOOR"
+        },
+        {
+          "group": 26,
+          "number": 88,
+          "id": "26:88",
+          "name": "TrainerHill_Elevator",
+          "type": "INDOOR"
+        }
+      ]
+    },
+    {
+      "id": "Z20",
+      "title": "Basi Segrete, multiplayer, gare e mappe prototipo",
+      "map_count": 47,
+      "agent_prompt": "docs/fieldwork-zones/Z20.md",
+      "maps": [
+        {
+          "group": 25,
+          "number": 0,
+          "id": "25:0",
+          "name": "SecretBase_RedCave1",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 1,
+          "id": "25:1",
+          "name": "SecretBase_BrownCave1",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 2,
+          "id": "25:2",
+          "name": "SecretBase_BlueCave1",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 3,
+          "id": "25:3",
+          "name": "SecretBase_YellowCave1",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 4,
+          "id": "25:4",
+          "name": "SecretBase_Tree1",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 5,
+          "id": "25:5",
+          "name": "SecretBase_Shrub1",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 6,
+          "id": "25:6",
+          "name": "SecretBase_RedCave2",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 7,
+          "id": "25:7",
+          "name": "SecretBase_BrownCave2",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 8,
+          "id": "25:8",
+          "name": "SecretBase_BlueCave2",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 9,
+          "id": "25:9",
+          "name": "SecretBase_YellowCave2",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 10,
+          "id": "25:10",
+          "name": "SecretBase_Tree2",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 11,
+          "id": "25:11",
+          "name": "SecretBase_Shrub2",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 12,
+          "id": "25:12",
+          "name": "SecretBase_RedCave3",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 13,
+          "id": "25:13",
+          "name": "SecretBase_BrownCave3",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 14,
+          "id": "25:14",
+          "name": "SecretBase_BlueCave3",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 15,
+          "id": "25:15",
+          "name": "SecretBase_YellowCave3",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 16,
+          "id": "25:16",
+          "name": "SecretBase_Tree3",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 17,
+          "id": "25:17",
+          "name": "SecretBase_Shrub3",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 18,
+          "id": "25:18",
+          "name": "SecretBase_RedCave4",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 19,
+          "id": "25:19",
+          "name": "SecretBase_BrownCave4",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 20,
+          "id": "25:20",
+          "name": "SecretBase_BlueCave4",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 21,
+          "id": "25:21",
+          "name": "SecretBase_YellowCave4",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 22,
+          "id": "25:22",
+          "name": "SecretBase_Tree4",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 23,
+          "id": "25:23",
+          "name": "SecretBase_Shrub4",
+          "type": "SECRET_BASE"
+        },
+        {
+          "group": 25,
+          "number": 24,
+          "id": "25:24",
+          "name": "BattleColosseum_2P",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 25,
+          "id": "25:25",
+          "name": "TradeCenter",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 26,
+          "id": "25:26",
+          "name": "RecordCorner",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 27,
+          "id": "25:27",
+          "name": "BattleColosseum_4P",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 28,
+          "id": "25:28",
+          "name": "ContestHall",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 29,
+          "id": "25:29",
+          "name": "UnusedContestHall1",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 30,
+          "id": "25:30",
+          "name": "UnusedContestHall2",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 31,
+          "id": "25:31",
+          "name": "UnusedContestHall3",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 32,
+          "id": "25:32",
+          "name": "UnusedContestHall4",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 33,
+          "id": "25:33",
+          "name": "UnusedContestHall5",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 34,
+          "id": "25:34",
+          "name": "UnusedContestHall6",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 35,
+          "id": "25:35",
+          "name": "ContestHallBeauty",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 36,
+          "id": "25:36",
+          "name": "ContestHallTough",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 37,
+          "id": "25:37",
+          "name": "ContestHallCool",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 38,
+          "id": "25:38",
+          "name": "ContestHallSmart",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 39,
+          "id": "25:39",
+          "name": "ContestHallCute",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 40,
+          "id": "25:40",
+          "name": "InsideOfTruck",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 41,
+          "id": "25:41",
+          "name": "SSTidalCorridor",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 42,
+          "id": "25:42",
+          "name": "SSTidalLowerDeck",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 43,
+          "id": "25:43",
+          "name": "SSTidalRooms",
+          "type": "INDOOR"
+        },
+        {
+          "group": 25,
+          "number": 60,
+          "id": "25:60",
+          "name": "UnionRoom",
+          "type": "INDOOR"
+        },
+        {
+          "group": 27,
+          "number": 0,
+          "id": "27:0",
+          "name": "Route104_Prototype",
+          "type": "ROUTE"
+        },
+        {
+          "group": 27,
+          "number": 1,
+          "id": "27:1",
+          "name": "Route104_PrototypePrettyPetalFlowerShop",
+          "type": "INDOOR"
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,12 @@
 
 This repository is a research/prototype project, NOT a finished emulator modification.
 
+## START HERE — encrypted BPEI boot and parallel fieldwork (all new agents)
+
+**Before any attempt to open the ROM or move the player**, read [docs/ROM_BOOTSTRAP_BPEI.md](docs/ROM_BOOTSTRAP_BPEI.md). The ROM is an **AES-256-GCM encrypted envelope**, not a .gba; use the existing authorized GitHub Actions `secure-rom-audit.yml` and `secure-mgba-boot.yml` + the verified memory-only loader `research/secure_mgba_boot.py`. Never request, print, extract, version, or expose `EMERALD_ROM_AES256_KEY_B64` or plaintext ROM; secret access through a GitHub connection is not assumed. Boot-only test is **not** a fieldwork completion.
+
+**For parallel Hoenn reconnaissance**, see [20-zone index](docs/fieldwork-zones/INDEX.md), [mandatory protocol](docs/fieldwork-zones/PROTOCOLLO.md), and [exact 518-map assignment](docs/fieldwork-zones/manifest.json). Every zone agent uses its own `fieldwork/Zxx-...` branch, its own evidence/report namespace and its dedicated `Zxx.md` prompt. **Do not run the existing `private-fieldwork-explore.yml` as a generalized 20-zone worker:** its code/CI/report/target are currently fixed to Albanova/Route101; a scoped parameterized runner and independent QA must be verified first. No shared-`main` automatic push by competing workers. No map is complete without the rigorous real-game perimeter, collision/warp, actual frames and independent stock replay requirements in the protocol. Map entries that are unused, gated or link-only must be accounted for honestly without fabricated visits.
+
 ## Mission
 
 Create a **fork of mGBA** that renders the Italian `Pokémon Versione Smeraldo` ROM (`BPEI`) using pixel-perfect expanded viewport (240×160 original, 480×320, 960×640), preserving the original game logic, sprite sizes, artwork, palette and save compatibility. On a 4K display the 960×640 viewport should use integer nearest-neighbour 3×; the 480×320 viewport can use 6×.

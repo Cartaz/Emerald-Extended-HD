@@ -2,6 +2,8 @@
 
 > **Stato aggiornato al 2 novembre 2026:** **937 movimenti confermati**, **88 coppie autentiche perimetrali** (176 PNG), 7 layout con tracce, **0/518 mappe completate**. [Rapporto consolidato](QA_FIELDWORK_STATUS_CURRENT_2026_11_02.md).
 
+> **Piano parallelo dal 4 novembre 2026:** [20 zone e prompt agenti](fieldwork-zones/INDEX.md); [manifest univoco delle 518 mappe](fieldwork-zones/manifest.json). Il piano non completa automaticamente alcuna mappa. L'ultimo archivio acquisizioni riporta **2.278 movimenti / 132 coppie**, ma **0/518 mappe certificate**. I contatori storici nel documento sottostante indicano lo stato di acquisizione al momento della loro compilazione.
+
 ## Fonti e perimetro dell'inventario
 
 - **Bulbapedia**: [Hoenn](https://bulbapedia.bulbagarden.net/wiki/Hoenn), [Template:Hoenn](https://bulbapedia.bulbagarden.net/wiki/Template:Hoenn), [elenco percorsi](https://bulbapedia.bulbagarden.net/wiki/List_of_routes), [Albanova](https://bulbapedia.bulbagarden.net/wiki/Littleroot_Town). Le pagine determinano l'ordine numerico dei **34 percorsi (101–134)** e il catalogo di città, paesi e località.
