@@ -407,6 +407,7 @@ def main() -> int:
             "schema_version": 1, "zone": args.zone,
             "status": "ERROR", "mode": args.mode,
             "map_completion_claims": 0, "error_type": type(exc).__name__,
+            "missing_module": exc.name if isinstance(exc, ModuleNotFoundError) else None,
             "error_category": "PRIVATE_RUN_FAILED_SAFE_CLOSED",
             "note": "Inspect versioned tools/preflight; never disclose or bypass secrets."
         }
@@ -419,7 +420,8 @@ def main() -> int:
         "moves": summary.get("actual_movements", 0),
         "pairs": summary.get("retained_perimeter_pairs", 0),
         "stock": (summary.get("stock_independent_parity") or {}).get("status", "NOT_RUN"),
-        "error": summary.get("error_type")
+        "error": summary.get("error_type"),
+        "missing_module": summary.get("missing_module")
     }))
     return code
 
