@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "request_id": "zone-z01-connection-preflight-20261104",
-  "mode": "dry-run",
+  "request_id": "zone-z01-original-cardinal-links-live-20261104-01",
+  "mode": "live",
   "zone": "Z01",
-  "frame_budget": 65000,
-  "follow_connections": false
+  "frame_budget": 120000,
+  "follow_connections": true
 }
