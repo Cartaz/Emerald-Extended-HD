@@ -22,12 +22,14 @@ STEP = re.compile(r"step_(\d{5})\.png\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
 
 
-def audit_and_install(source: Path, repo: Path, zone: str, run_id: int) -> dict:
+def audit_and_install(source: Path, repo: Path, zone: str, run_id: int, *,
+                      run_scoped: bool = False) -> dict:
     from PIL import Image
 
     inventory = zone_inventory(zone)
     allowed = {f'{m["group"]}-{m["number"]}': m["id"] for m in inventory}
-    if not (run_id > 0 and source.is_dir() and repo.is_dir()):
+    if not (type(run_id) is int and 0 < run_id < 10**13
+            and type(run_scoped) is bool and source.is_dir() and repo.is_dir()):
         raise ValueError("Invalid private source artifact")
     actual_files = {p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()}
     if any(p.is_symlink() for p in source.rglob("*")):
@@ -52,6 +54,11 @@ def audit_and_install(source: Path, repo: Path, zone: str, run_id: int) -> dict:
         {m.get("mapid") for m in actual_maps} != set(allowed.values()) or
         len({m.get("mapid") for m in actual_maps}) != len(inventory)):
         raise ValueError("Zone artifact must enumerate every distinct owned map")
+    # A new authenticated visit to the SAME physical map must be archived
+    # under its own run, not overwrite or merge earlier evidence/traces.
+    dest_root = repo / "osservazioni sul campo" / f"zone-{zone}"
+    if run_scoped:
+        dest_root = dest_root / "runs" / f"run-{run_id}"
     copied = {}
     total_moves = total_pairs = observed_maps = 0
     for item in result.get("maps", []):
@@ -131,7 +138,7 @@ def audit_and_install(source: Path, repo: Path, zone: str, run_id: int) -> dict:
         total_pairs += len(seen)
         for p in [trace, manifest, *sorted(prefix.rglob("*.png"))]:
             relative = p.relative_to(source).as_posix()
-            dest = repo / "osservazioni sul campo" / f"zone-{zone}" / relative.removeprefix("maps/")
+            dest = dest_root / relative.removeprefix("maps/")
             if dest.exists():
                 raise ValueError("Original fieldwork evidence would be overwritten")
             copied[dest] = p
@@ -157,7 +164,8 @@ def audit_and_install(source: Path, repo: Path, zone: str, run_id: int) -> dict:
     dest_report.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     return {"zone": zone, "run_id": run_id, "visited_maps": observed_maps,
             "movement_rows": total_moves, "perimeter_pairs": total_pairs,
-            "files_written": len(copied) + 1, "status": "EVIDENCE_IMPORTED_NOT_CERTIFIED"}
+            "files_written": len(copied) + 1, "run_scoped": run_scoped,
+            "status": "EVIDENCE_IMPORTED_NOT_CERTIFIED"}
 
 
 def main() -> int:
@@ -166,8 +174,11 @@ def main() -> int:
     p.add_argument("--repo", type=Path, required=True)
     p.add_argument("--zone", required=True)
     p.add_argument("--run-id", type=int, required=True)
+    p.add_argument("--run-scoped", action="store_true",
+                   help="archive all map traces and PNGs in zone-Zxx/runs/run-ID")
     a = p.parse_args()
-    print(json.dumps(audit_and_install(a.source, a.repo, a.zone, a.run_id),
+    print(json.dumps(audit_and_install(
+        a.source, a.repo, a.zone, a.run_id, run_scoped=a.run_scoped),
                      ensure_ascii=False))
     return 0
 

@@ -70,9 +70,22 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                 # namespace, and derive the exact PNG allowlist from paired
                 # trace hashes. Never silently downgrade legacy traces.
                 runtime_frontier_evidence = True
-                if not (folder.parent.name.startswith("zone-Z")
-                        and len(folder.parent.name) == len("zone-Z01")
-                        and folder.parent.name[6:].isdigit()):
+                zone_folder = folder.parent
+                is_direct = (zone_folder.name.startswith("zone-Z")
+                             and len(zone_folder.name) == len("zone-Z01")
+                             and zone_folder.name[6:].isdigit()
+                             and 1 <= int(zone_folder.name[6:]) <= 20)
+                is_run_scoped = (
+                    zone_folder.name.startswith("run-")
+                    and zone_folder.name[4:].isdigit()
+                    and 0 < int(zone_folder.name[4:]) < 10**13
+                    and zone_folder.parent.name == "runs"
+                    and zone_folder.parent.parent.name.startswith("zone-Z")
+                    and len(zone_folder.parent.parent.name) == len("zone-Z01")
+                    and zone_folder.parent.parent.name[6:].isdigit()
+                    and 1 <= int(zone_folder.parent.parent.name[6:]) <= 20
+                )
+                if not (is_direct or is_run_scoped):
                     map_errors.append("runtime zone evidence outside zone-owned directory")
                 if (manifest.get("mapid") != f"{group}:{number}" or
                     manifest.get("trace_steps") != len(rows) or
