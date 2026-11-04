@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "request_id": "install-dry-run-20261104",
-  "mode": "dry-run",
-  "max_parallel": 4,
+  "request_id": "hoenn-live-20261104-01",
+  "mode": "live",
+  "max_parallel": 20,
   "frame_budget": 65000
 }
