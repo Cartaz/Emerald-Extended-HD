@@ -21,23 +21,23 @@
       "mapid": "0:9",
       "new_moves": 124,
       "new_pairs": 0,
-      "total_moves": 1894,
+      "total_moves": 2018,
       "total_pairs": 69,
       "observed_unique": 183
     },
     {
       "mapid": "0:16",
       "new_moves": 18,
-      "new_pairs": 1,
-      "total_moves": 209,
+      "new_pairs": 0,
+      "total_moves": 227,
       "total_pairs": 15,
       "observed_unique": 54
     }
   ],
-  "new_pairs": 1,
+  "new_pairs": 0,
   "new_moves": 142,
   "cumulative": {
-    "moves": 2278,
+    "moves": 2420,
     "pairs": 132
   },
   "autonomous_probe": {
