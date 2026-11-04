@@ -23,3 +23,15 @@ Una volta esauriti i punti di frontiera statica raggiungibili **nella mappa corr
 6. Se la geometria o il cambiamento runtime non è confermato, report `IN_PROGRESS`/`BLOCKED`; non `COMPLETE_VERIFIED`.
 
 **Nessuna nuova osservazione del gioco è dichiarata da questa baseline.**
+
+## Prima prova BPEI e correzione del transitorio (verificato il 4 novembre 2026)
+
+Esecuzione autenticata, **solo Z01**: https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41898989708
+
+Il workflow è terminato correttamente, il core italiano originale mGBA ha prodotto **293 reali cambi di posizione**, **76 coppie PNG perimetrali** in **2 mappe** (`0:9`, `0:16`), e **PASS 12/12** frame per confronto stock campionario. Il controller ha usato `same_zone_link_exploration=true`; il piano ROM ha trovato **24 punti di uscita statici** su **8 connessioni direzionali**. Però il controller ha registrato **0 collegamenti verificati**, **0 bloccati** e terminazione `exited_assigned_zone`: questa esecuzione **NON** prova che il passaggio a una nuova mappa sia riuscito.
+
+**Ipotesi tecnica**: durante un passaggio cardinale la posizione SaveBlock1 può trovarsi temporaneamente oltre la dimensione del layout sorgente, prima che il nuovo ID mappa diventi stabile. L'implementazione precedente terminava immediatamente alla prima coppia `group:number, x:y` apparentemente fuori inventario. L'interpretazione *transitorio durante il cambio mappa* **non è ancora dimostrata**, quindi non va dichiarata come comportamento BPEI accertato.
+
+**Correzione strettamente nell'osservatore/joypad**: solo quando un collegamento cardinale **già selezionato** è pendente, sospendere i tasti e attendere al massimo 180 frame che il **vero** ID di mappa osservato torni valido. Registrare la corrispondente `INPUT_UP` nello script di replay stock, `LINK_TRANSITION_PENDING` e — soltanto al mutamento originale verso la destinazione prevista — `LINK_VERIFIED`. Se la nuova destinazione resta non confermata, chiudere con `link_destination_not_verified`, senza screenshot finti, né completion claim. In assenza di un collegamento pendente, la policy precedente di uscita non verificata resta invariata.
+
+Serve una seconda esecuzione live Z01 con questo fix prima di considerare confermati accesso a `OldaleTown` o nuovi passi in `Route101`.

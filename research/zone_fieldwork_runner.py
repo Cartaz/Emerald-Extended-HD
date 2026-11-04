@@ -271,6 +271,19 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "controller_warps": sum(r.get("event") == "WARP" for r in actions),
         "controller_links_verified": sum(r.get("event") == "LINK_VERIFIED" for r in actions),
         "controller_links_blocked": sum(r.get("event") == "LINK_BLOCKED" for r in actions),
+        "controller_transition_pending": sum(
+            r.get("event") == "LINK_TRANSITION_PENDING" for r in actions),
+        # Only numeric map/tile and allowlisted controller event types can enter
+        # the report; original logs, stdin ROM and saves remain private.
+        "controller_transition_tail": [
+            {"frame": int(r["frame"]), "event": r["event"],
+             "map": f'{r["group"]}:{r["number"]}',
+             "x": int(r["x"]), "y": int(r["y"]),
+             "direction": int(r["direction"])}
+            for r in actions if r.get("event") in (
+                "LINK_TRANSITION_PENDING", "LINK_VERIFIED",
+                "LINK_UNEXPECTED", "LINK_BLOCKED", "WARP", "FINISHED")
+        ][-32:],
         "verified_zone_connections": [
             {"frame": int(r["frame"]), "from": f'{r["group"]}:{r["number"]}',
              "to": r["detail"].removeprefix("destination=")}
@@ -476,6 +489,8 @@ def main() -> int:
         "zone": args.zone, "status": summary["status"],
         "moves": summary.get("actual_movements", 0),
         "pairs": summary.get("retained_perimeter_pairs", 0),
+        "links_verified": summary.get("controller_links_verified", 0),
+        "transitions_pending": summary.get("controller_transition_pending", 0),
         "stock": (summary.get("stock_independent_parity") or {}).get("status", "NOT_RUN"),
         "error": summary.get("error_type"),
         "missing_module": summary.get("missing_module")

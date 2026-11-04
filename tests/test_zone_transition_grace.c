@@ -1,0 +1,101 @@
+/* Synthetic original-core pointer/position tests. No ROM, secret, or save. */
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../research/fieldwork_zone_autopilot.h"
+
+#define FAKE_SAVE_PTR 0x020259b8u
+static uint8_t fake_save[6];
+
+static uint32_t fake_read8(struct mCore *core, uint32_t address) {
+ (void)core;
+ if(address>=FAKE_SAVE_PTR&&address<FAKE_SAVE_PTR+sizeof(fake_save))
+  return fake_save[address-FAKE_SAVE_PTR];
+ return 0;
+}
+static uint32_t fake_read32(struct mCore *core, uint32_t address) {
+ (void)core;
+ return address==0x03005d8cu?FAKE_SAVE_PTR:0;
+}
+static void fake_position(int group,int number,int x,int y) {
+ fake_save[0]=(uint8_t)x;fake_save[1]=(uint8_t)(x>>8);
+ fake_save[2]=(uint8_t)y;fake_save[3]=(uint8_t)(y>>8);
+ fake_save[4]=(uint8_t)group;fake_save[5]=(uint8_t)number;
+}
+static void initialize(struct mCore *core,ZoneAuto *agent) {
+ memset(core,0,sizeof(*core));core->busRead8=fake_read8;core->busRead32=fake_read32;
+ memset(agent,0,sizeof(*agent));agent->enabled=agent->started=1;
+ agent->activation=0;agent->log=tmpfile();assert(agent->log);
+ agent->count=2;agent->current=&agent->maps[0];agent->maps[0].entered=1;
+ for(int k=0;k<2;k++){
+  ZoneMap*m=&agent->maps[k];
+  m->group=0;m->number=k==0?9:16;m->width=20;m->height=20;
+  m->free_tiles=malloc(400);m->goals=calloc(400,1);
+  m->visited=calloc(400,1);m->blocked=calloc(400*4,1);
+  assert(m->free_tiles&&m->goals&&m->visited&&m->blocked);
+  memset(m->free_tiles,1,400);
+ }
+ agent->pending_link=0;agent->link_count=1;
+ agent->links[0]=(ZoneLink){0,9,0,16,2,10,0,0};
+ agent->keys=64;agent->dir=0;
+ agent->from_x=10;agent->from_y=0;agent->last_x=10;agent->last_y=0;
+ agent->phase=1;agent->phase_left=6;agent->attempts=1;
+}
+static int trace_contains(FILE*stream,const char*event) {
+ fflush(stream);
+ long offset=ftell(stream);assert(offset>=0);
+ rewind(stream);
+ int found=0;char line[256];
+ while(fgets(line,sizeof(line),stream)){
+  if(strstr(line,event)){found=1;break;}
+ }
+ clearerr(stream);
+ assert(fseek(stream,offset,SEEK_SET)==0);
+ return found;
+}
+static void test_transitional_outside_layout_confirms_only_real_target(void) {
+ struct mCore core;ZoneAuto agent;
+ initialize(&core,&agent);
+ /* Valid SaveBlock1 fields but Y is OUTSIDE layout height, as may occur
+  * at a genuine cardinal connection boundary. Never certify prematurely. */
+ fake_position(0,9,10,20);
+ zone_tick(&agent,&core,500);
+ assert(!agent.done&&agent.invalid==1&&agent.keys==0);
+ assert(agent.pending_link==0&&agent.phase==2&&agent.links_verified==0);
+ assert(trace_contains(agent.log,"LINK_TRANSITION_PENDING"));
+ assert(trace_contains(agent.log,"INPUT_UP"));
+ /* The first actual destination ID observed by the simulated mCore. */
+ fake_position(0,16,10,18);
+ zone_tick(&agent,&core,501);
+ assert(agent.links_verified==1);
+ assert(agent.current==&agent.maps[1]&&agent.maps[1].entered);
+ assert(trace_contains(agent.log,"LINK_VERIFIED"));
+ zone_close(&agent);
+}
+static void test_unverified_connection_times_out_without_fake_warp(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ fake_position(0,9,10,20);
+ for(unsigned frame=500;frame<680;frame++)zone_tick(&agent,&core,frame);
+ assert(agent.done&&strcmp(agent.reason,"link_destination_not_verified")==0);
+ assert(agent.links_verified==0);
+ assert(!trace_contains(agent.log,"LINK_VERIFIED"));
+ zone_close(&agent);
+}
+static void test_no_connection_does_not_obscure_unowned_map(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.pending_link=-1;
+ fake_position(0,9,10,20);
+ zone_tick(&agent,&core,500);
+ assert(agent.done&&strcmp(agent.reason,"exited_assigned_zone")==0);
+ assert(agent.links_verified==0);
+ zone_close(&agent);
+}
+int main(void) {
+ test_transitional_outside_layout_confirms_only_real_target();
+ test_unverified_connection_times_out_without_fake_warp();
+ test_no_connection_does_not_obscure_unowned_map();
+ puts("Synthetic cardinal transition grace / real warp / fail-closed tests passed");
+ return 0;
+}

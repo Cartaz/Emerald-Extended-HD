@@ -295,6 +295,28 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    zone_finish(a,"start_outside_zone_or_position_unverified",frame,x,y);
   return;
  }
+ /* The original engine can temporarily expose coordinates outside one
+  * MapLayout while executing a cardinal connection. Until a real map ID
+  * change is observed, such a frame is NOT proof of an unowned map. Releasing
+  * a pressed key must also be recorded for identical stock replay input. */
+ if((!valid||!m)&&a->pending_link>=0){
+  ZoneLink*l=&a->links[a->pending_link];
+  if(a->invalid==0){
+   fprintf(a->log,"%u,LINK_TRANSITION_PENDING,%d,%d,%d,%d,%d,%lu,await_original_map_id\n",
+           frame,l->group,l->number,l->x,l->y,l->dir,a->attempts);
+  }
+  if(a->keys){
+   a->keys=0;
+   a->phase=2;a->phase_left=22;
+   fprintf(a->log,"%u,INPUT_UP,%d,%d,%d,%d,-1,%lu,mask=0\n",
+           frame+1,l->group,l->number,l->x,l->y,a->attempts);
+   fflush(a->log);
+  }
+  if(++a->invalid>=180){
+   zone_finish(a,"link_destination_not_verified",frame,a->last_x,a->last_y);
+  }
+  return;
+ }
  if(!valid){
   a->keys=0;
   if(++a->invalid>=180)zone_finish(a,"untrusted_position_or_menu",frame,a->last_x,a->last_y);
