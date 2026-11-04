@@ -35,3 +35,11 @@ Il workflow è terminato correttamente, il core italiano originale mGBA ha prodo
 **Correzione strettamente nell'osservatore/joypad**: solo quando un collegamento cardinale **già selezionato** è pendente, sospendere i tasti e attendere al massimo 180 frame che il **vero** ID di mappa osservato torni valido. Registrare la corrispondente `INPUT_UP` nello script di replay stock, `LINK_TRANSITION_PENDING` e — soltanto al mutamento originale verso la destinazione prevista — `LINK_VERIFIED`. Se la nuova destinazione resta non confermata, chiudere con `link_destination_not_verified`, senza screenshot finti, né completion claim. In assenza di un collegamento pendente, la policy precedente di uscita non verificata resta invariata.
 
 Serve una seconda esecuzione live Z01 con questo fix prima di considerare confermati accesso a `OldaleTown` o nuovi passi in `Route101`.
+
+## Seconda prova: collegamento confermato, successiva uscita non identificata
+
+Run autentico https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/41930760462, ROM BPEI stock mGBA 0.10.5: **313** cambi di coordinate, **84** coppie originali/HD dello stesso frame, **PASS** sul confronto indipendente di **12/12** frame campionati. Due mappe osservate, `0:9` e `0:16`. Un unico collegamento verificato tramite cambio `group:number` del processo originale, `0:9` → `0:16` al frame **27643**, dopo un `LINK_TRANSITION_PENDING` al frame **27642**.
+
+Successivamente il controller è uscito con `exited_assigned_zone`, segnalando `0:16` come ultima mappa della zona corrente. **Non conosciamo ancora l'identità o la persistenza della posizione successiva**: l'evento FINISHED storico conserva il nome della mappa *precedente*, e non i campi `group:number` letti nel frame che provoca l'interruzione. Non si può dedurre che un'altra città sia stata raggiunta, né considerare esaurito il perimetro.
+
+Questo giustifica un *audit minimale dell'osservatore*: quando l'ID mappa reale non appartiene alla zona, riportare numericamente quell'ID come candidato e attendere fino a 180 frame **senza premere tasti** per escludere un transitorio. Dopo il timeout rifiutare l'accesso non verificato. Nessuna alterazione del gioco, nessuna scrittura RAM e nessuno screenshot per stati non osservati.

@@ -92,10 +92,45 @@ static void test_no_connection_does_not_obscure_unowned_map(void) {
  assert(agent.links_verified==0);
  zone_close(&agent);
 }
+static void test_unowned_royally_unverified_map_waits_without_input(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.pending_link=-1;agent.explore_links=1;
+ fake_position(0,0,3,2); /* Petalburg City is not a Z01-owned map */
+ zone_tick(&agent,&core,500);
+ assert(!agent.done&&agent.invalid==1&&agent.keys==0);
+ assert(trace_contains(agent.log,"UNOWNED_OR_UNTRUSTED_POSITION"));
+ assert(trace_contains(agent.log,"500,UNOWNED_OR_UNTRUSTED_POSITION,0,0,3,2"));
+ assert(!trace_contains(agent.log,"LINK_VERIFIED"));
+ for(unsigned frame=501;frame<680;frame++)zone_tick(&agent,&core,frame);
+ assert(agent.done);
+ assert(strcmp(agent.reason,"exited_assigned_zone_after_grace")==0);
+ assert(agent.links_verified==0);
+ zone_close(&agent);
+}
+static void test_unowned_transient_can_return_to_verified_zone(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.pending_link=-1;agent.explore_links=1;
+ fake_position(0,0,3,2);
+ for(unsigned frame=500;frame<530;frame++)zone_tick(&agent,&core,frame);
+ assert(agent.invalid==30&&!agent.done&&agent.keys==0);
+ /* A real owned map returns without teleports or forced memory changes. */
+ fake_position(0,16,9,9);
+ /* Keep one reachable unvisited goal; the controller is allowed to finish
+  * immediately if its current map genuinely has no other goal. */
+ agent.maps[1].goals[9*20+10]=1;
+ zone_tick(&agent,&core,530);
+ assert(!agent.done&&agent.invalid==0);
+ assert(agent.current==&agent.maps[1]);
+ assert(trace_contains(agent.log,"OWNED_ZONE_RESUMED"));
+ assert(trace_contains(agent.log,"WARP"));
+ zone_close(&agent);
+}
 int main(void) {
  test_transitional_outside_layout_confirms_only_real_target();
  test_unverified_connection_times_out_without_fake_warp();
  test_no_connection_does_not_obscure_unowned_map();
+ test_unowned_royally_unverified_map_waits_without_input();
+ test_unowned_transient_can_return_to_verified_zone();
  puts("Synthetic cardinal transition grace / real warp / fail-closed tests passed");
  return 0;
 }

@@ -317,10 +317,41 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
   }
   return;
  }
+ /* The former controller discarded the actual group/number when it first
+  * read a position outside the assigned zone and labeled the previous map
+  * as FINISHED. This opt-in 180-frame grace records the genuine, read-only
+  * candidate but NEVER navigates or captures inside an unowned map. */
+ if(a->explore_links&&(!valid||!m)){
+  if(a->invalid==0&&a->log){
+   fprintf(a->log,"%u,UNOWNED_OR_UNTRUSTED_POSITION,%d,%d,%d,%d,-1,%lu,previous=%d:%d\n",
+           frame,valid?g:-1,valid?n:-1,x,y,a->attempts,
+           a->current?a->current->group:-1,
+           a->current?a->current->number:-1);
+   fflush(a->log);
+  }
+  if(a->keys){
+   a->keys=0;a->phase=2;a->phase_left=22;
+   fprintf(a->log,"%u,INPUT_UP,%d,%d,%d,%d,-1,%lu,mask=0\n",
+           frame+1,a->current?a->current->group:-1,
+           a->current?a->current->number:-1,
+           a->last_x,a->last_y,a->attempts);
+   fflush(a->log);
+  }
+  if(++a->invalid>=180){
+   zone_finish(a,valid?"exited_assigned_zone_after_grace":
+                          "untrusted_position_after_grace",
+               frame,a->last_x,a->last_y);
+  }
+  return;
+ }
  if(!valid){
   a->keys=0;
   if(++a->invalid>=180)zone_finish(a,"untrusted_position_or_menu",frame,a->last_x,a->last_y);
   return;
+ }
+ if(a->invalid>0&&a->explore_links&&a->log){
+  fprintf(a->log,"%u,OWNED_ZONE_RESUMED,%d,%d,%d,%d,-1,%lu,read_only_recovery\n",
+          frame,g,n,x,y,a->attempts);
  }
  a->invalid=0;
  if(!m){zone_finish(a,"exited_assigned_zone",frame,x,y);return;}

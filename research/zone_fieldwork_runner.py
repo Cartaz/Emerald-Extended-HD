@@ -273,6 +273,8 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "controller_links_blocked": sum(r.get("event") == "LINK_BLOCKED" for r in actions),
         "controller_transition_pending": sum(
             r.get("event") == "LINK_TRANSITION_PENDING" for r in actions),
+        "controller_unowned_positions": sum(
+            r.get("event") == "UNOWNED_OR_UNTRUSTED_POSITION" for r in actions),
         # Only numeric map/tile and allowlisted controller event types can enter
         # the report; original logs, stdin ROM and saves remain private.
         "controller_transition_tail": [
@@ -282,7 +284,8 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
              "direction": int(r["direction"])}
             for r in actions if r.get("event") in (
                 "LINK_TRANSITION_PENDING", "LINK_VERIFIED",
-                "LINK_UNEXPECTED", "LINK_BLOCKED", "WARP", "FINISHED")
+                "LINK_UNEXPECTED", "LINK_BLOCKED", "WARP", "FINISHED",
+                "UNOWNED_OR_UNTRUSTED_POSITION", "OWNED_ZONE_RESUMED")
         ][-32:],
         "verified_zone_connections": [
             {"frame": int(r["frame"]), "from": f'{r["group"]}:{r["number"]}',
