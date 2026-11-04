@@ -87,6 +87,67 @@ class FieldworkAuditTests(unittest.TestCase):
             json.dumps({"screenshot_global_steps": [3]}) + "\n", encoding="utf-8")
         self.assertTrue(any("unexpected/missing" in e for e in self.run_audit()["errors"]))
 
+    def setup_authenticated_zone_trace(self):
+        # Representative public/synthetic fixture of the real zone runner
+        # format: every movement has a row, only frontier positions have PNG.
+        zone_dir = self.root / "zone-Z01"
+        self.folder.parent.rename(zone_dir)
+        self.folder = zone_dir / "0-9"
+        self.rows[0]["sha256_originale"] = ""
+        self.rows[0]["sha256_hd"] = ""
+        for mode in ("originale", "hd"):
+            (self.folder / mode / "step_00001.png").unlink()
+        for row in self.rows:
+            row["source"] = "actual_original_BPEI_mGBA_EWRAM_movement"
+        (self.folder / "manifest.json").write_text(json.dumps({
+            "mapid": "0:9", "status": "IN_PROGRESS", "complete": False,
+            "trace_steps": 2, "perimeter_screenshot_pairs": 1,
+            "frontier_static_candidates": 4
+        }), encoding="utf-8")
+        self.write_csv()
+
+    def test_authentic_zone_schema_interior_traversal_without_image(self):
+        self.setup_authenticated_zone_trace()
+        result = self.run_audit()
+        self.assertFalse(result["errors"], result["errors"])
+        self.assertEqual(result["totals"]["steps"], 2)
+        self.assertEqual(result["totals"]["pairs_checked"], 1)
+        self.assertEqual(result["maps"][0]["retained_screenshot_pairs"], 1)
+        self.assertEqual(result["complete_maps"], 0)
+        self.assertEqual(result["maps"][0]["screenshot_policy"],
+                         "authentic_rom_static_frontier_not_physically_certified")
+
+    def test_authenticated_zone_schema_rejects_unpaired_hash(self):
+        self.setup_authenticated_zone_trace()
+        self.rows[1]["sha256_hd"] = ""
+        self.write_csv()
+        self.assertTrue(any("unpaired" in e for e in self.run_audit()["errors"]))
+
+    def test_authenticated_zone_schema_rejects_wrong_image_count(self):
+        self.setup_authenticated_zone_trace()
+        manifest = self.folder / "manifest.json"
+        obj = json.loads(manifest.read_text())
+        obj["perimeter_screenshot_pairs"] = 2
+        manifest.write_text(json.dumps(obj))
+        self.assertTrue(any("screenshot count mismatch" in e
+                            for e in self.run_audit()["errors"]))
+
+    def test_authenticated_zone_schema_rejects_extra_png(self):
+        self.setup_authenticated_zone_trace()
+        # A valid PNG not selected in the original movement trace is
+        # evidence contamination and must not silently pass auditing.
+        Image.new("RGBA", (240, 160)).save(
+            self.folder / "originale" / "step_00001.png")
+        self.assertTrue(any("unexpected/missing" in e
+                            for e in self.run_audit()["errors"]))
+
+    def test_authenticated_zone_schema_rejects_fake_provenance(self):
+        self.setup_authenticated_zone_trace()
+        self.rows[0]["source"] = "synthetic-fixture"
+        self.write_csv()
+        self.assertTrue(any("unverified provenance" in e
+                            for e in self.run_audit()["errors"]))
+
     def test_reject_missing_png(self):
         (self.folder / "hd" / "step_00002.png").unlink()
         self.assertTrue(any("missing hd image" in e for e in self.run_audit()["errors"]))

@@ -48,6 +48,7 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
         visited, last_in_session, seen_global = set(), {}, set()
         map_errors = []
         screenshot_steps = None
+        runtime_frontier_evidence = False
         permitted_frontiers = set()
         manifest_path = folder / "manifest.json"
         if manifest_path.is_file():
@@ -61,6 +62,47 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                     screenshot_steps = set()
                 else:
                     screenshot_steps = set(selected)
+            elif {"mapid", "trace_steps", "perimeter_screenshot_pairs"} <= manifest.keys():
+                # The current authenticated zone observer records EVERY actual
+                # movement but only PNGs at ROM-static exterior-frontier tiles.
+                # It does not emit the legacy screenshot_global_steps allowlist.
+                # Recognize this schema ONLY in the zone-specific evidence
+                # namespace, and derive the exact PNG allowlist from paired
+                # trace hashes. Never silently downgrade legacy traces.
+                runtime_frontier_evidence = True
+                if not (folder.parent.name.startswith("zone-Z")
+                        and len(folder.parent.name) == len("zone-Z01")
+                        and folder.parent.name[6:].isdigit()):
+                    map_errors.append("runtime zone evidence outside zone-owned directory")
+                if (manifest.get("mapid") != f"{group}:{number}" or
+                    manifest.get("trace_steps") != len(rows) or
+                    manifest.get("complete") is not False or
+                    manifest.get("status") != "IN_PROGRESS"):
+                    map_errors.append("runtime zone manifest does not match verified trace")
+                screenshot_steps = set()
+                coords_with_images = set()
+                for row in rows:
+                    lo = row.get("sha256_originale", "")
+                    hi = row.get("sha256_hd", "")
+                    if bool(lo) != bool(hi):
+                        map_errors.append("runtime trace has unpaired PNG hashes")
+                    if lo or hi:
+                        try:
+                            step = int(row["global_step"])
+                            pos = (int(row["x"]), int(row["y"]))
+                            if pos in coords_with_images:
+                                map_errors.append("duplicate runtime frontier screenshot position")
+                            coords_with_images.add(pos)
+                            screenshot_steps.add(step)
+                        except (KeyError, TypeError, ValueError):
+                            map_errors.append("invalid runtime screenshot trace row")
+                if (type(manifest.get("perimeter_screenshot_pairs")) is not int or
+                    len(screenshot_steps) != manifest.get("perimeter_screenshot_pairs") or
+                    len(coords_with_images) != len(screenshot_steps)):
+                    map_errors.append("runtime frontier screenshot count mismatch")
+                if any(row.get("source") != "actual_original_BPEI_mGBA_EWRAM_movement"
+                       for row in rows):
+                    map_errors.append("runtime zone trace has unverified provenance")
         for row_index, row in enumerate(rows, 1):
             try:
                 n = int(row["global_step"])
@@ -92,7 +134,8 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                         continue  # Keep all movement metadata; no interior PNG required.
                     if (x not in (0, width - 1) and y not in (0, height - 1)
                         and not (group == 1 and number in (0, 1, 2, 3, 4) and y == 2)
-                        and (x,y) not in permitted_frontiers):
+                        and (x,y) not in permitted_frontiers
+                        and not runtime_frontier_evidence):
                         raise ValueError("retained screenshot not at ROM border or northern accessible wall inset")
                 stem = f"step_{n:05d}.png"
                 original = folder / "originale" / stem
@@ -134,7 +177,10 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                   "dimensions": [width, height], "steps": len(rows),
                   "unique_tiles": len(visited),
                   "retained_screenshot_pairs": len(screenshot_steps) if screenshot_steps is not None else len(rows),
-                  "screenshot_policy": "perimeter_only" if screenshot_steps is not None else "legacy_all_steps",
+                  "screenshot_policy": ("authentic_rom_static_frontier_not_physically_certified"
+                                        if runtime_frontier_evidence else
+                                        "perimeter_only" if screenshot_steps is not None
+                                        else "legacy_all_steps"),
                   "outer_rectangle_observed": len(outer),
                   "outer_rectangle_total": 2 * (width + height) - 4,
                   "neighbor_probe_candidates": len(frontier),
