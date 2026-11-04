@@ -37,7 +37,7 @@ static void initialize(struct mCore *core,ZoneAuto *agent) {
   assert(m->free_tiles&&m->goals&&m->visited&&m->blocked);
   memset(m->free_tiles,1,400);
  }
- agent->pending_link=0;agent->link_count=1;
+ agent->pending_link=0;agent->pending_warp=-1;agent->link_count=1;
  agent->links[0]=(ZoneLink){0,9,0,16,2,10,0,0};
  agent->keys=64;agent->dir=0;
  agent->from_x=10;agent->from_y=0;agent->last_x=10;agent->last_y=0;
@@ -125,12 +125,54 @@ static void test_unowned_transient_can_return_to_verified_zone(void) {
  assert(trace_contains(agent.log,"WARP"));
  zone_close(&agent);
 }
+static void test_original_warp_approach_needs_real_destination_map_id(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.pending_link=-1;agent.pending_warp=-1;agent.explore_warps=1;
+ agent.warp_count=1;
+ agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,0};
+ int selected=-1;
+ assert(zone_choose_warp(&agent,&agent.maps[0],10,1,&selected)==0);
+ assert(selected==0);
+ agent.pending_warp=selected;
+ fake_position(0,16,9,9);
+ zone_tick(&agent,&core,500);
+ assert(agent.warps_verified==1&&agent.pending_warp==-1);
+ assert(trace_contains(agent.log,"WARP_VERIFIED"));
+ zone_close(&agent);
+}
+static void test_original_warp_timeout_never_fakes_a_door(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.pending_link=-1;agent.pending_warp=0;agent.explore_warps=1;
+ agent.warp_count=1;
+ agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,0};
+ agent.phase=2;agent.phase_left=1;agent.keys=0;
+ fake_position(0,9,10,1);
+ for(unsigned frame=500;frame<681;frame++)zone_tick(&agent,&core,frame);
+ assert(agent.warps_verified==0&&agent.warps_failed==1);
+ assert(agent.warps[0].failed==1);
+ assert(trace_contains(agent.log,"WARP_NOT_CONFIRMED"));
+ assert(!trace_contains(agent.log,"WARP_VERIFIED"));
+ zone_close(&agent);
+}
+static void test_invalid_door_approach_does_not_create_verified_warp(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.explore_warps=1;agent.warp_count=1;
+ agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,1};
+ agent.maps[0].blocked[(1*20+10)*4+0]=1;
+ int candidate=-1;
+ assert(zone_choose_warp(&agent,&agent.maps[0],10,1,&candidate)==-1);
+ assert(candidate==-1&&agent.warps_verified==0);
+ zone_close(&agent);
+}
 int main(void) {
  test_transitional_outside_layout_confirms_only_real_target();
  test_unverified_connection_times_out_without_fake_warp();
  test_no_connection_does_not_obscure_unowned_map();
  test_unowned_royally_unverified_map_waits_without_input();
  test_unowned_transient_can_return_to_verified_zone();
+ test_original_warp_approach_needs_real_destination_map_id();
+ test_original_warp_timeout_never_fakes_a_door();
+ test_invalid_door_approach_does_not_create_verified_warp();
  puts("Synthetic cardinal transition grace / real warp / fail-closed tests passed");
  return 0;
 }

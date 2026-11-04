@@ -272,6 +272,9 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "controller_warps": sum(r.get("event") == "WARP" for r in actions),
         "controller_links_verified": sum(r.get("event") == "LINK_VERIFIED" for r in actions),
         "controller_links_blocked": sum(r.get("event") == "LINK_BLOCKED" for r in actions),
+        "controller_warp_events_verified": sum(r.get("event") == "WARP_VERIFIED" for r in actions),
+        "controller_warp_attempts_not_confirmed": sum(
+            r.get("event") == "WARP_NOT_CONFIRMED" for r in actions),
         "controller_transition_pending": sum(
             r.get("event") == "LINK_TRANSITION_PENDING" for r in actions),
         "controller_unowned_positions": sum(
@@ -286,7 +289,9 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
             for r in actions if r.get("event") in (
                 "LINK_TRANSITION_PENDING", "LINK_VERIFIED",
                 "LINK_UNEXPECTED", "LINK_BLOCKED", "WARP", "FINISHED",
-                "UNOWNED_OR_UNTRUSTED_POSITION", "OWNED_ZONE_RESUMED")
+                "UNOWNED_OR_UNTRUSTED_POSITION", "OWNED_ZONE_RESUMED",
+                "WARP_VERIFIED", "WARP_UNEXPECTED", "WARP_NOT_CONFIRMED",
+                "WARP_TRANSITION_PENDING")
         ][-32:],
         "verified_zone_connections": [
             {"frame": int(r["frame"]), "from": f'{r["group"]}:{r["number"]}',
@@ -369,7 +374,7 @@ def independent_stock(raw: bytes, save: Path, temp: Path,
 
 
 def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
-             follow_connections: bool = False) -> dict:
+             follow_connections: bool = False, follow_warps: bool = False) -> dict:
     from research.private_fieldwork_transport import decrypt_save
     from research.secure_mgba_boot import verified_rom
 
@@ -413,10 +418,15 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
                 raw, zone, temp / "zone_links.csv")
             warp_plan = generate_zone_warp_candidates(
                 raw, zone, temp / "zone_warps.csv")
+        elif follow_warps:
+            warp_plan = generate_zone_warp_candidates(
+                raw, zone, temp / "zone_warps.csv")
         os.environ["SM_ZONE_ACTIVATE_FRAME"] = str(activation)
         env = private_environment(temp)
         if connection_plan is not None:
             env["SM_ZONE_CONNECTION_FILE"] = str(temp / "zone_links.csv")
+        if follow_warps and warp_plan is not None:
+            env["SM_ZONE_WARP_FILE"] = str(temp / "zone_warps.csv")
         argv = [str(bin_world), "--save", str(save), "--frames", str(frames)]
         if script:
             argv.extend(["--script", str(script)])
@@ -432,6 +442,7 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
             parity = {"status": "NOT_RUN_EMULATOR_FAILED", "sampled_frames": 0}
         report["stock_independent_parity"] = parity
         report["same_zone_link_exploration"] = follow_connections
+        report["same_zone_warp_exploration"] = follow_warps
         if connection_plan is not None:
             report["connection_plan"] = connection_plan
         if warp_plan is not None:
@@ -449,7 +460,7 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
 
 
 def run_zone(zone: str, mode: str, frames: int, output: Path, *,
-             follow_connections: bool = False) -> dict:
+             follow_connections: bool = False, follow_warps: bool = False) -> dict:
     items = zone_inventory(zone)
     if mode not in ("dry-run", "live"):
         raise ValueError("Unknown run mode")
@@ -466,7 +477,8 @@ def run_zone(zone: str, mode: str, frames: int, output: Path, *,
                      for item in items],
             "note": "No ROM opened, no mGBA booted, no visit or screenshot claimed."
         }
-    return run_live(zone, frames, output, items, follow_connections=follow_connections)
+    return run_live(zone, frames, output, items,
+                    follow_connections=follow_connections, follow_warps=follow_warps)
 
 
 def main() -> int:
@@ -477,10 +489,13 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--follow-connections", action="store_true",
                         help="opt-in original-ROM same-zone cardinal links; joypad only")
+    parser.add_argument("--follow-warps", action="store_true",
+                        help="opt-in original BPEI door/stair warp joypad attempts")
     args = parser.parse_args()
     try:
         summary = run_zone(args.zone, args.mode, args.frames, args.output,
-                           follow_connections=args.follow_connections)
+                           follow_connections=args.follow_connections,
+                           follow_warps=args.follow_warps)
         code = 1 if summary["status"] in ("PARITY_FAILURE", "EMULATOR_FAILED") else 0
     except Exception as exc:
         # Never include payload, secret, private stdout/stderr or full traceback.
@@ -501,6 +516,7 @@ def main() -> int:
         "moves": summary.get("actual_movements", 0),
         "pairs": summary.get("retained_perimeter_pairs", 0),
         "links_verified": summary.get("controller_links_verified", 0),
+        "warps_verified": summary.get("controller_warp_events_verified", 0),
         "transitions_pending": summary.get("controller_transition_pending", 0),
         "stock": (summary.get("stock_independent_parity") or {}).get("status", "NOT_RUN"),
         "error": summary.get("error_type"),

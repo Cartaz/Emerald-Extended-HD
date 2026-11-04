@@ -157,6 +157,9 @@ class SingleZoneRequestTests(unittest.TestCase):
         req = self.example(mode="live", follow_connections=True)
         self.assertEqual(validate_one_zone_request(req)["zone"], "Z01")
         self.assertFalse(validate_one_zone_request(self.example())["follow_connections"])
+        self.assertFalse(validate_one_zone_request(self.example())["follow_warps"])
+        self.assertTrue(validate_one_zone_request(
+            self.example(follow_warps=True))["follow_warps"])
 
     def test_untrusted_zone_or_injected_shell_rejected(self):
         for changes in (
@@ -164,6 +167,7 @@ class SingleZoneRequestTests(unittest.TestCase):
             {"request_id": "../escape"}, {"schema_version": 2},
             {"mode": "LIVE"}, {"frame_budget": True}, {"frame_budget": 999999},
             {"follow_connections": "true"}, {"follow_connections": 1},
+            {"follow_warps": "true"}, {"follow_warps": 1},
             {"unexpected": "subcommand"},
         ):
             with self.subTest(changes=changes):
@@ -182,6 +186,10 @@ class SingleZoneRequestTests(unittest.TestCase):
             self.assertTrue(request_from_event(
                 "workflow_dispatch", control, zone="Z01", mode="live",
                 frame_budget="65000", follow_connections="true")["follow_connections"])
+            self.assertTrue(request_from_event(
+                "workflow_dispatch", control, zone="Z01", mode="live",
+                frame_budget="65000", follow_connections="true",
+                follow_warps="true")["follow_warps"])
 
 
 

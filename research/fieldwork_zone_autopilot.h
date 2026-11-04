@@ -9,6 +9,7 @@
 #define ZONE_MAX_MAPS 64
 #define ZONE_MAX_CELLS 25600
 #define ZONE_MAX_LINKS 4096
+#define ZONE_MAX_WARPS 4096
 typedef struct {
  int group,number,width,height;
  unsigned char *free_tiles,*goals,*visited,*blocked;
@@ -19,12 +20,17 @@ typedef struct {
  int group,number,dest_group,dest_number,dir,x,y,failed;
 } ZoneLink;
 typedef struct {
+ int group,number,dest_group,dest_number,warp_index,x,y,ax,ay,dir,elevation,failed;
+} ZoneWarp;
+typedef struct {
  int enabled,started,done,keys,phase,phase_left,dir,from_x,from_y,verify_only;
  int last_x,last_y,retry,wait,stable,invalid;
  int candidate_g,candidate_n,candidate_x,candidate_y;
  int explore_links,pending_link,link_count;
- unsigned long links_verified,links_blocked;
+ int explore_warps,pending_warp,warp_count,warp_wait;
+ unsigned long links_verified,links_blocked,warps_verified,warps_failed;
  ZoneLink links[ZONE_MAX_LINKS];
+ ZoneWarp warps[ZONE_MAX_WARPS];
  unsigned long attempts,moved,blocked,transitions;
  unsigned activation;
  ZoneMap maps[ZONE_MAX_MAPS],*current;
@@ -182,6 +188,87 @@ static int zone_choose_connection(ZoneAuto*a,ZoneMap*m,int x,int y,int*link_id){
  if(best_dist==0)return exit->dir==2?0:exit->dir==1?1:exit->dir==3?2:3;
  return first[exit->y*w+exit->x];
 }
+/* Input hypotheses from the original MapEvents/WarpEvent structs.
+ * Each candidate is one real directional button press, not a teleport. */
+static int zone_load_warps(ZoneAuto*a,const char*filename){
+ FILE*f=fopen(filename,"r");if(!f)return -30;
+ char*line=NULL;size_t cap=0;
+ if(zone_getline(&line,&cap,f)<=0){free(line);fclose(f);return -31;}
+ if(strcmp(line,"group,number,dest_group,dest_number,warp_index,x,y,approach_x,approach_y,direction,elevation\n")!=0){
+  free(line);fclose(f);return -32;
+ }
+ while(zone_getline(&line,&cap,f)>0){
+  if(a->warp_count>=ZONE_MAX_WARPS){free(line);fclose(f);return -33;}
+  int g,n,dg,dn,index,x,y,ax,ay,dir,elev;char extra=0;
+  if(sscanf(line,"%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d %c",
+            &g,&n,&dg,&dn,&index,&x,&y,&ax,&ay,&dir,&elev,&extra)!=11){
+   free(line);fclose(f);return -34;
+  }
+  ZoneMap*m=zone_lookup(a,g,n);
+  ZoneMap*dest=zone_lookup(a,dg,dn);
+  if(!m||!dest||(g==dg&&n==dn)||index<0||index>96||
+     x<0||y<0||x>=m->width||y>=m->height||
+     ax<0||ay<0||ax>=m->width||ay>=m->height||
+     !m->free_tiles[ay*m->width+ax]||dir<1||dir>4||
+     elev<0||elev>255||
+     (dir==1&&(ax!=x||ay!=y-1))||
+     (dir==2&&(ax!=x||ay!=y+1))||
+     (dir==3&&(ax!=x+1||ay!=y))||
+     (dir==4&&(ax!=x-1||ay!=y))){
+   free(line);fclose(f);return -35;
+  }
+  for(int k=0;k<a->warp_count;k++){
+   ZoneWarp*w=&a->warps[k];
+   if(w->group==g&&w->number==n&&w->warp_index==index&&
+      w->ax==ax&&w->ay==ay&&w->dir==dir){
+    free(line);fclose(f);return -36;
+   }
+  }
+  a->warps[a->warp_count++]=(ZoneWarp){g,n,dg,dn,index,x,y,ax,ay,dir,elev,0};
+ }
+ free(line);fclose(f);
+ return 1;
+}
+/* BFS selects a walkable approach to an unvisited original warp destination.
+ * Never infer that the warp actually happened from the static event pointer. */
+static int zone_choose_warp(ZoneAuto*a,ZoneMap*m,int x,int y,int*warp_id){
+ int w=m->width,h=m->height;
+ if(x<0||y<0||x>=w||y>=h)return -1;
+ int root=y*w+x;
+ if(!m->free_tiles[root])return -1;
+ int q[ZONE_MAX_CELLS],dist[ZONE_MAX_CELLS],first[ZONE_MAX_CELLS];
+ unsigned char seen[ZONE_MAX_CELLS]={0};
+ int head=0,count=1;
+ q[0]=root;dist[root]=0;first[root]=-1;seen[root]=1;
+ while(head<count){
+  int at=q[head++];
+  for(int d=0;d<4;d++){
+   int nx=at%w+zone_dx[d],ny=at/w+zone_dy[d];
+   if(nx<0||ny<0||nx>=w||ny>=h||m->blocked[at*4+d])continue;
+   int next=ny*w+nx;
+   if(seen[next]||!m->free_tiles[next])continue;
+   if(count>=ZONE_MAX_CELLS)break;
+   q[count++]=next;seen[next]=1;
+   dist[next]=dist[at]+1;first[next]=at==root?d:first[at];
+  }
+ }
+ int best=-1,best_dist=INT32_MAX;
+ for(int k=0;k<a->warp_count;k++){
+  ZoneWarp*wp=&a->warps[k];
+  if(wp->failed||wp->group!=m->group||wp->number!=m->number)continue;
+  ZoneMap*dest=zone_lookup(a,wp->dest_group,wp->dest_number);
+  if(!dest||dest->entered)continue;
+  int at=wp->ay*w+wp->ax;
+  int d=wp->dir==2?0:wp->dir==1?1:wp->dir==3?2:3;
+  if(!seen[at]||m->blocked[at*4+d])continue;
+  if(dist[at]<best_dist){best=k;best_dist=dist[at];}
+ }
+ if(best<0)return -1;
+ ZoneWarp*wp=&a->warps[best];
+ *warp_id=best_dist==0?best:-1;
+ if(best_dist==0)return wp->dir==2?0:wp->dir==1?1:wp->dir==3?2:3;
+ return first[wp->ay*w+wp->ax];
+}
 static int zone_pos(struct mCore*core,int*g,int*n,int*x,int*y){
  if(!core||!core->busRead8||!core->busRead32)return 0;
  uint32_t p=core->busRead32(core,0x03005d8cu);
@@ -212,12 +299,18 @@ static int zone_init(ZoneAuto*a,const char*nav,const char*path,unsigned activati
  a->log=fopen(path,"w");if(!a->log)return -10;
  fputs("frame,event,group,number,x,y,direction,attempt,detail\n",a->log);
  a->activation=activation;a->enabled=1;
- a->pending_link=-1;
+ a->pending_link=-1;a->pending_warp=-1;
  const char*links=getenv("SM_ZONE_CONNECTION_FILE");
  a->explore_links=links&&*links;
  if(a->explore_links){
   int links_ok=zone_load_links(a,links);
   if(links_ok!=1)return links_ok;
+ }
+ const char*warps=getenv("SM_ZONE_WARP_FILE");
+ a->explore_warps=warps&&*warps;
+ if(a->explore_warps){
+  int warps_ok=zone_load_warps(a,warps);
+  if(warps_ok!=1)return warps_ok;
  }
  a->candidate_g=a->candidate_n=a->candidate_x=a->candidate_y=-1;
  /* A read-only start probe used only while validating an authentic game save.
@@ -293,6 +386,25 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
   }else a->stable=0;
   if(++a->wait>=600&&!a->started)
    zone_finish(a,"start_outside_zone_or_position_unverified",frame,x,y);
+  return;
+ }
+ /* A door/stair event can make the original SaveBlock1 transiently
+  * unreadable. Only the original destination map ID can verify the warp. */
+ if((!valid||!m)&&a->pending_warp>=0){
+  ZoneWarp*wp=&a->warps[a->pending_warp];
+  if(a->invalid==0){
+   fprintf(a->log,"%u,WARP_TRANSITION_PENDING,%d,%d,%d,%d,%d,%lu,await_original_map_id\n",
+           frame,wp->group,wp->number,wp->x,wp->y,wp->dir,a->attempts);
+  }
+  if(a->keys){
+   a->keys=0;a->phase=3;a->warp_wait=180;
+   fprintf(a->log,"%u,INPUT_UP,%d,%d,%d,%d,-1,%lu,mask=0\n",
+           frame+1,wp->group,wp->number,wp->ax,wp->ay,a->attempts);
+   fflush(a->log);
+  }
+  if(++a->invalid>=180){
+   zone_finish(a,"warp_destination_not_verified",frame,a->last_x,a->last_y);
+  }
   return;
  }
  /* The original engine can temporarily expose coordinates outside one
@@ -371,6 +483,18 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    }
   }
   a->pending_link=-1;
+  if(a->pending_warp>=0){
+   ZoneWarp*wp=&a->warps[a->pending_warp];
+   if(wp->dest_group==g&&wp->dest_number==n){
+    fprintf(a->log,"%u,WARP_VERIFIED,%d,%d,%d,%d,%d,%lu,destination=%d:%d\n",
+            frame,wp->group,wp->number,wp->x,wp->y,wp->dir,a->attempts,g,n);
+    a->warps_verified++;
+   }else{
+    fprintf(a->log,"%u,WARP_UNEXPECTED,%d,%d,%d,%d,%d,%lu,destination=%d:%d\n",
+            frame,wp->group,wp->number,wp->x,wp->y,wp->dir,a->attempts,g,n);
+   }
+  }
+  a->pending_warp=-1;
   a->transitions++;a->current=m;m->entered=1;a->phase=0;a->keys=0;a->retry=0;
  }
  a->last_x=x;a->last_y=y;
@@ -390,6 +514,12 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
  if(a->phase==2){
   if(--a->phase_left>0)return;
   a->phase=0;a->keys=0;
+  if(a->pending_warp>=0){
+   /* A normal in-game door animation can outlast the initial joypad
+    * hold. Wait without sending new input, instead of assuming a warp. */
+   a->phase=3;a->warp_wait=180;
+   return;
+  }
   if(x==a->from_x&&y==a->from_y){
    if(++a->retry<3){
     zone_press(a,a->dir,x,y,a->retry==1?11:18,frame);
@@ -413,16 +543,30 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
   a->retry=0;
   a->pending_link=-1;
  }
+ if(a->phase==3){
+  if(--a->warp_wait>0)return;
+  if(a->pending_warp>=0){
+   ZoneWarp*wp=&a->warps[a->pending_warp];
+   wp->failed=1;a->warps_failed++;
+   fprintf(a->log,"%u,WARP_NOT_CONFIRMED,%d,%d,%d,%d,%d,%lu,original_map_unchanged\n",
+           frame,wp->group,wp->number,wp->x,wp->y,wp->dir,a->attempts);
+   a->pending_warp=-1;
+  }
+  a->phase=0;
+ }
  if(a->phase==0){
   int direction=zone_choose(m,x,y);
-  int candidate=-1;
+  int candidate=-1,warp=-1;
   if(direction<0&&a->explore_links){
    direction=zone_choose_connection(a,m,x,y,&candidate);
   }
+  if(direction<0&&a->explore_warps){
+   direction=zone_choose_warp(a,m,x,y,&warp);
+  }
   if(direction<0){zone_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
   if(a->attempts>=12000){zone_finish(a,"attempt_budget_exceeded",frame,x,y);return;}
-  a->pending_link=candidate;
-  zone_press(a,direction,x,y,6,frame);
+  a->pending_link=candidate;a->pending_warp=warp;
+  zone_press(a,direction,x,y,warp>=0?14:6,frame);
   if(a->attempts%20==0)fflush(a->log);
  }
 }
