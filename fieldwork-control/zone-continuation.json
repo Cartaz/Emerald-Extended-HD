@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "request_id": "z01-live-authentic-warp-inventory-20261105-b",
+  "request_id": "z01-authentic-door-stairs-warp-20261105-pilot-01",
   "mode": "live",
   "zone": "Z01",
   "frame_budget": 120000,
-  "follow_connections": true
+  "follow_connections": true,
+  "follow_warps": true
 }
