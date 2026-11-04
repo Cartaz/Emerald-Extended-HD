@@ -12,7 +12,7 @@ from research.hoenn_matrix_control import (
     ALLOWED_FIELDS, EXPECTED_ZONES, select_request, validate_request,
     validate_manifest,
 )
-from research.zone_fieldwork_runner import parse_replay, run_zone
+from research.zone_fieldwork_runner import parse_replay, preserve_stock_seed, run_zone
 
 
 class ZoneFrontierTests(unittest.TestCase):
@@ -106,6 +106,27 @@ class EvidenceTests(unittest.TestCase):
                 parse_replay(path)
             path.write_text("1 0\n2 16\n", encoding="ascii")
             self.assertEqual(parse_replay(path), [(1, 0), (2, 16)])
+
+    def test_stock_parity_reuses_unchanged_initial_flash128_seed(self):
+        # No proprietary save, ROM or key is used in this ROM-free regression.
+        with tempfile.TemporaryDirectory() as d:
+            directory = Path(d)
+            primary = directory / "live.sav"
+            primary.write_bytes(b"A" * 131072)
+            stock = preserve_stock_seed(primary, directory)
+            self.assertNotEqual(primary, stock)
+            self.assertEqual(stock.read_bytes(), b"A" * 131072)
+            primary.write_bytes(b"B" * 131072)
+            self.assertEqual(stock.read_bytes(), b"A" * 131072)
+            self.assertEqual(stock.stat().st_mode & 0o777, 0o600)
+
+    def test_stock_parity_rejects_invalid_initial_save(self):
+        with tempfile.TemporaryDirectory() as d:
+            directory = Path(d)
+            primary = directory / "invalid.sav"
+            primary.write_bytes(b"invalid")
+            with self.assertRaises(ValueError):
+                preserve_stock_seed(primary, directory)
 
     def test_aggregator_rejects_missing_artifact(self):
         with tempfile.TemporaryDirectory() as d:

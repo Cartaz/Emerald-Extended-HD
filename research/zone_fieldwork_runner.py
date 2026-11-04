@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import zlib
@@ -59,6 +60,22 @@ def parse_replay(path: Path | None) -> list[tuple[int, int]]:
     if events != sorted(events) or len({f for f, _ in events}) != len(events):
         raise ValueError("Joypad script must be frame-ordered, no duplicates")
     return events
+
+
+def preserve_stock_seed(save: Path, temp: Path) -> Path:
+    """Snapshot the authenticated initial save before live gameplay can mutate it.
+
+    Both files live only in the private runner's temporary directory.
+    The independent stock replay MUST start from the same pre-input save.
+    """
+    if save.stat().st_size != 131072:
+        raise ValueError("Private Flash128 save length invalid")
+    stock_seed = temp / "stock_initial.sav"
+    if stock_seed == save:
+        raise ValueError("Stock seed must not alias the primary save")
+    shutil.copyfile(save, stock_seed)
+    stock_seed.chmod(0o600)
+    return stock_seed
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -341,6 +358,7 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         if not seed.is_file():
             raise RuntimeError("No authenticated global or zone-specific sealed save")
         decrypt_save(save, sealed_path=seed)
+        stock_initial_save = preserve_stock_seed(save, temp)
         raw = verified_rom(ROM_FILE)
         if hashlib.sha1(raw).hexdigest() != ROM_SHA1:
             raise RuntimeError("Wrong authenticated Italian ROM")
@@ -357,7 +375,7 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         report, samples = collect(output, temp, zone, items, plan,
                                   process.returncode, safe[-80:])
         if process.returncode == 0:
-            parity = independent_stock(raw, save, temp, boot, samples)
+            parity = independent_stock(raw, stock_initial_save, temp, boot, samples)
         else:
             parity = {"status": "NOT_RUN_EMULATOR_FAILED", "sampled_frames": 0}
         report["stock_independent_parity"] = parity
