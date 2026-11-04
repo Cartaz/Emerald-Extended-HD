@@ -1,5 +1,7 @@
 # Coordinatore unico Hoenn — 20 job GitHub Actions
 
+**Nota di sicurezza:** il vecchio `.github/workflows/private-fieldwork-explore.yml` è ora esclusivamente `workflow_dispatch`: non deve partire automaticamente dopo modifiche ai binari condivisi e non è un worker generalizzato delle 20 zone. I risultati si importano su branch isolati e PR con audit, non con push concorrenti da workflow legacy.
+
 Il workflow `.github/workflows/hoenn-fieldwork-coordinator.yml` lancia una
 **matrix di 20 job**, uno per ciascuna delle zone `Z01`–`Z20`. Il
 parallelismo configurabile è 4, 8, 12 o 20, entro i limiti del piano
