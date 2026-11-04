@@ -17,6 +17,9 @@
 #include <SDL.h>
 #include "fieldwork_autopilot.h"
 #include "fieldwork_zone_autopilot.h"
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 static unsigned key_mask(int key) {
  switch(key){
@@ -37,13 +40,14 @@ static int drawable_type(unsigned type) {
  return type>=1 && type<=6;
 }
 int main(int argc,char**argv){
- const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL,*checkpoint_in=NULL,*checkpoint_out=NULL;
+ const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL,*checkpoint_in=NULL,*checkpoint_out=NULL,*export_save=NULL;
  unsigned max_frames=0,snapshot_frame=0;
  for(int i=1;i<argc;i++){
   if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
   else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
   else if(!strcmp(argv[i],"--script")&&i+1<argc)script=argv[++i];
   else if(!strcmp(argv[i],"--save")&&i+1<argc)save_path=argv[++i];
+  else if(!strcmp(argv[i],"--export-save")&&i+1<argc)export_save=argv[++i];
   else if(!strcmp(argv[i],"--load-state")&&i+1<argc)checkpoint_in=argv[++i];
   else if(!strcmp(argv[i],"--save-state")&&i+1<argc)checkpoint_out=argv[++i];
   else if(!strcmp(argv[i],"--snapshot")&&i+1<argc)snapshot=argv[++i];
@@ -298,6 +302,43 @@ int main(int argc,char**argv){
  }
  fprintf(stderr,"world-runtime-finished frames=%u active_map_index=%d matched=%u transitions=%u\n",
          frame_no,map_index,matched,transitions);
+ /* The caller must explicitly request game-save export, and the original
+  * emulation must have reached an allowed zone using joypad-only input.
+  * savedataClone is READ-ONLY; a later independent reboot and Flash sector
+  * generation audit decide whether the bytes represent a real in-game save. */
+ if(export_save){
+   if(!save_path || !zone_survey.enabled || !zone_survey.started ||
+      strcmp(zone_survey.reason,"verified_start_only")!=0 ||
+      !core->savedataClone){
+     fputs("Refused save export without verified original-game start\n",stderr);
+     return 4;
+   }
+   void *snapshot_save=NULL;
+   size_t len=core->savedataClone(core,&snapshot_save);
+   if(len!=128u*1024u||!snapshot_save){
+     free(snapshot_save);
+     fputs("Refused export of non-Flash128 save\n",stderr);
+     return 4;
+   }
+   int fd=open(export_save,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0600);
+   if(fd<0){
+     memset(snapshot_save,0,len);free(snapshot_save);
+     fputs("Private save-export path refused\n",stderr);
+     return 4;
+   }
+   size_t written=0;
+   while(written<len){
+     ssize_t n=write(fd,(const unsigned char*)snapshot_save+written,len-written);
+     if(n<=0)break;
+     written+=(size_t)n;
+   }
+   int valid=(written==len&&fsync(fd)==0);
+   if(close(fd)!=0)valid=0;
+   memset(snapshot_save,0,len);free(snapshot_save);
+   if(!valid){unlink(export_save);fputs("Private save export failed\n",stderr);return 4;}
+   fputs("Private Flash128 snapshot exported for authenticity audit\n",stderr);
+ }
+
  if(checkpoint_out){
    size_t bytes=core->stateSize(core);
    if(!bytes||bytes>8u*1024u*1024u){fputs("Invalid checkpoint size\n",stderr);return 4;}

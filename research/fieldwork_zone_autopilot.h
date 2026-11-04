@@ -14,8 +14,9 @@ typedef struct {
  unsigned long goals_total,goals_seen;
 } ZoneMap;
 typedef struct {
- int enabled,started,done,keys,phase,phase_left,dir,from_x,from_y;
+ int enabled,started,done,keys,phase,phase_left,dir,from_x,from_y,verify_only;
  int last_x,last_y,retry,wait,stable,invalid;
+ int candidate_g,candidate_n,candidate_x,candidate_y;
  unsigned long attempts,moved,blocked,transitions;
  unsigned activation;
  ZoneMap maps[ZONE_MAX_MAPS],*current;
@@ -100,6 +101,11 @@ static int zone_init(ZoneAuto*a,const char*nav,const char*path,unsigned activati
  a->log=fopen(path,"w");if(!a->log)return -10;
  fputs("frame,event,group,number,x,y,direction,attempt,detail\n",a->log);
  a->activation=activation;a->enabled=1;
+ a->candidate_g=a->candidate_n=a->candidate_x=a->candidate_y=-1;
+ /* A read-only start probe used only while validating an authentic game save.
+  * Prevent all automatic zone movement when verification is requested. */
+ const char*only=getenv("SM_ZONE_VERIFY_ONLY");
+ a->verify_only=only&&strcmp(only,"1")==0;
  fprintf(a->log,"0,INIT,-1,-1,-1,-1,-1,0,zone_maps=%d\n",a->count);
  fflush(a->log);
  return 1;
@@ -149,6 +155,12 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
  if(m&&(x<0||y<0||x>=m->width||y>=m->height))m=NULL;
  if(!a->started){
   if(m){
+   /* The same ROM-backed position must persist for all 16 frames.
+    * A moving player or transition cannot be certified as a stable seed. */
+   if(a->candidate_g!=g||a->candidate_n!=n||a->candidate_x!=x||a->candidate_y!=y){
+    a->candidate_g=g;a->candidate_n=n;a->candidate_x=x;a->candidate_y=y;
+    a->stable=0;
+   }
    if(++a->stable>=16){
     a->started=1;a->current=m;a->keys=0;a->phase=0;
     a->last_x=x;a->last_y=y;
@@ -157,6 +169,7 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
     fprintf(a->log,"%u,START,%d,%d,%d,%d,-1,0,verified_original_ram\n",frame,g,n,x,y);
     fflush(a->log);
     fprintf(stderr,"ZONE_START map=%d:%d x=%d y=%d frame=%u\n",g,n,x,y,frame);
+    if(a->verify_only)zone_finish(a,"verified_start_only",frame,x,y);
    }
   }else a->stable=0;
   if(++a->wait>=600&&!a->started)

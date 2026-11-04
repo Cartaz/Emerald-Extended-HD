@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import struct
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,7 +13,8 @@ from research.hoenn_matrix_control import (
     ALLOWED_FIELDS, EXPECTED_ZONES, select_request, validate_request,
     validate_manifest,
 )
-from research.zone_fieldwork_runner import parse_replay, preserve_stock_seed, run_zone
+from research.zone_fieldwork_runner import parse_replay, preserve_stock_seed, run_zone, starting_script, validate_sealed_zone_seed
+from research.zone_seed_authenticator import validate_native_save_transition, probe_start
 
 
 class ZoneFrontierTests(unittest.TestCase):
@@ -88,6 +90,58 @@ class RequestTests(unittest.TestCase):
             self.assertEqual(result["max_parallel"], 8)
 
 
+class AuthenticZoneReplayTests(unittest.TestCase):
+    def test_z18_and_z19_scripts_are_exact_prefixes_of_verified_z01_source(self):
+        source = Path("research/replays/2026-11-02_albanova_ci_perimeter.txt")
+        recorded = parse_replay(source)
+        for zone, last, expected_count in (("Z19", 3870, 10), ("Z18", 6820, 22)):
+            with self.subTest(zone=zone):
+                script = starting_script(zone)
+                self.assertIsNotNone(script)
+                expected = [e for e in recorded if e[0] <= last]
+                self.assertEqual(len(expected), expected_count)
+                self.assertEqual(parse_replay(script), expected)
+                self.assertEqual(expected[-1][0], last)
+
+    def test_passive_start_requires_owned_position_and_no_joypad_movement(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "trace.csv"
+            path.write_text(
+                "frame,event,group,number,x,y,direction,attempt,detail\n"
+                "315,START,26,31,4,8,-1,0,verified_original_ram\n"
+                "315,FINISHED,26,31,4,8,-1,0,verified_start_only\n"
+            )
+            self.assertEqual(probe_start(path, "Z19"), (26, 31, 4, 8))
+            with self.assertRaises(ValueError):
+                probe_start(path, "Z18")
+            path.write_text(path.read_text() + "316,INPUT_DOWN,26,31,4,8,0,1,mask=64\n")
+            with self.assertRaises(ValueError):
+                probe_start(path, "Z19")
+
+    @staticmethod
+    def fake_flash(counter, complete=True):
+        # Pure synthetic Flash sectors: none of these bytes is a game save.
+        data = bytearray(131072)
+        for section in range(14 if complete else 13):
+            struct.pack_into("<HHII", data, section*4096 + 0xFF4,
+                             section, 0, 0x08012025, counter)
+        return bytes(data)
+
+    def test_sealed_seed_must_advance_valid_native_flash_generation(self):
+        before = self.fake_flash(11)
+        after = self.fake_flash(12)
+        self.assertEqual(validate_native_save_transition(before, after),
+                         {"source_generation": 11, "verified_generation": 12})
+        with self.assertRaises(ValueError):
+            validate_native_save_transition(before, before)
+        with self.assertRaises(ValueError):
+            validate_native_save_transition(before, self.fake_flash(10))
+        with self.assertRaises(ValueError):
+            validate_native_save_transition(before, self.fake_flash(12, complete=False))
+        with self.assertRaises(ValueError):
+            validate_native_save_transition(before, b"untrusted")
+
+
 class EvidenceTests(unittest.TestCase):
     def test_no_automatic_live_movement_in_dry_run(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -106,6 +160,29 @@ class EvidenceTests(unittest.TestCase):
                 parse_replay(path)
             path.write_text("1 0\n2 16\n", encoding="ascii")
             self.assertEqual(parse_replay(path), [(1, 0), (2, 16)])
+
+    def test_zone_specific_save_requires_authenticity_provenance_and_matching_hash(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            sealed = root / "transported_save.enc.b64"
+            sealed.write_text("synthetic-ciphertext-not-a-real-save")
+            with self.assertRaises(ValueError):
+                validate_sealed_zone_seed(sealed, "Z18")
+            proof = {
+                "zone": "Z18",
+                "game_code": "BPEI",
+                "rom_sha1": "1692db322400c3141c5de2db38469913ceb1f4d4",
+                "status": "AUTHENTIC_SAVED_GAME_REPLAY_AND_REBOOT_VERIFIED",
+                "sealed_save_sha256": hashlib.sha256(sealed.read_bytes()).hexdigest(),
+            }
+            (root / "seed_provenance.json").write_text(json.dumps(proof))
+            validate_sealed_zone_seed(sealed, "Z18")
+            with self.assertRaises(ValueError):
+                validate_sealed_zone_seed(sealed, "Z19")
+            sealed.write_text("changed")
+            with self.assertRaises(ValueError):
+                validate_sealed_zone_seed(sealed, "Z18")
 
     def test_stock_parity_reuses_unchanged_initial_flash128_seed(self):
         # No proprietary save, ROM or key is used in this ROM-free regression.

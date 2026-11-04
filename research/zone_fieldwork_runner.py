@@ -78,6 +78,19 @@ def preserve_stock_seed(save: Path, temp: Path) -> Path:
     return stock_seed
 
 
+def validate_sealed_zone_seed(sealed: Path, zone: str) -> None:
+    """Never treat arbitrary encrypted bytes as an authenticated zone start."""
+    provenance = sealed.with_name("seed_provenance.json")
+    if not provenance.is_file():
+        raise ValueError("Zone-specific seed has no native-gameplay provenance")
+    proof = json.loads(provenance.read_text(encoding="utf-8"))
+    if (proof.get("zone") != zone or proof.get("game_code") != "BPEI"
+        or proof.get("rom_sha1") != ROM_SHA1
+        or proof.get("status") != "AUTHENTIC_SAVED_GAME_REPLAY_AND_REBOOT_VERIFIED"
+        or proof.get("sealed_save_sha256") != hashlib.sha256(sealed.read_bytes()).hexdigest()):
+        raise ValueError("Zone-specific sealed save provenance mismatch")
+
+
 def read_rows(path: Path) -> list[dict]:
     if not path.is_file():
         return []
@@ -339,7 +352,13 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         raise RuntimeError("Private encrypted zone runs require GitHub Actions")
     if not ROM_FILE.is_file():
         raise RuntimeError("Authenticated encrypted ROM envelope absent")
-    script = starting_script(zone)
+    per_zone_save = ROOT / "fieldwork-inbox/zone-seeds" / zone / "transported_save.enc.b64"
+    has_zone_seed = per_zone_save.is_file()
+    if has_zone_seed:
+        validate_sealed_zone_seed(per_zone_save, zone)
+    # A zone-local native Save already begins in the destination. Replaying
+    # the travel instructions for the shared save would move it elsewhere.
+    script = None if has_zone_seed else starting_script(zone)
     boot = parse_replay(script)
     activation = max(300, (boot[-1][0] + 300) if boot else 300)
     if frames < activation + 600:
@@ -353,8 +372,7 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         temp = Path(private_dir)
         save = temp / "research.sav"
         (temp / "captures").mkdir()
-        encrypted_save = ROOT / "fieldwork-inbox/zone-seeds" / zone / "transported_save.enc.b64"
-        seed = encrypted_save if encrypted_save.is_file() else SHARED_SAVE
+        seed = per_zone_save if has_zone_seed else SHARED_SAVE
         if not seed.is_file():
             raise RuntimeError("No authenticated global or zone-specific sealed save")
         decrypt_save(save, sealed_path=seed)

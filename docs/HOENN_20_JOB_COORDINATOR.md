@@ -70,6 +70,30 @@ Per ogni zona lontana dalla posizione del salvataggio condiviso è previsto:
 - una traccia di joypad autentica e revisionata sotto
   `research/replays/zones/Zxx.txt` (righe `frame mask`).
 
+**Regola aggiuntiva per i salvataggi di zona:** aggiungere anche
+`fieldwork-inbox/zone-seeds/Zxx/seed_provenance.json` dallo stesso
+artifact verificato, non costruito a mano. Il runner controlla zona,
+SHA-1 BPEI, stato di verifica e SHA-256 del payload sigillato, altrimenti
+rifiuta il seed. Se il salvataggio di zona esiste ed è autenticato,
+**non** riprodurre le istruzioni di viaggio del salvataggio condiviso.
+
+Il workflow esplicito `Verify and seal one authentic BPEI zone start`
+(`.github/workflows/zone-seed-authenticate.yml`) produce il seed
+**soltanto** dopo un replay joypad che esegue il normale comando Salva:
+controllo dei settori Gen III, generazione incrementata e un nuovo boot
+stock mGBA dallo stesso Flash sulle stesse coordinate. I replay Z18/Z19
+sono soltanto prefissi osservati da Z01, **non** includono ancora Salva.
+Perciò sono candidati per esplorazione live, non seed già validi.
+
+Per conservare screenshot/tracce autentici prima della scadenza degli
+artifact, usare `Preserve verified zone evidence on isolated branch`
+(`.github/workflows/hoenn-preserve-zone-evidence.yml`) oppure il
+controllo versionato `fieldwork-control/evidence-import.json`. Questo
+importatore verifica manifest, hash, originali 240x160 e crop HD,
+tracciati e namespace, poi produce un **nuovo branch dedicato** senza
+sovrascrivere osservazioni; un PR separata va revisionata prima del merge.
+Non riattivare il vecchio importatore indiscriminato.
+
 Se non esiste una partenza valida, il job conclude
 `BLOCKED_START_OR_NO_ACCESS`. Non deve dichiarare una ricognizione finta,
 né manipolare coordinate in memoria, né ignorare il blocco. Sono inoltre
