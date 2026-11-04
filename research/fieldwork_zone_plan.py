@@ -67,6 +67,87 @@ def outside_frontier(free: list[bool], width: int, height: int) -> list[bool]:
     return goals
 
 
+
+def connection_exit_candidates(source: dict, dest: dict, code: int,
+                               offset: int, src_free: list[bool],
+                               dst_free: list[bool]) -> list[tuple[int, int]]:
+    """ROM-static boundary hypotheses, never evidence of a real transition.
+
+    Coordinates obey the ORIGINAL MapConnection direction and offset rules,
+    but dynamic scripts/NPCs, surf requirements and camera restrictions still
+    require original mGBA gameplay. Require a free cell on BOTH sides.
+    """
+    sw, sh = source["width"], source["height"]
+    tw, th = dest["width"], dest["height"]
+    if (not 1 <= sw <= 160 or not 1 <= sh <= 160
+        or not 1 <= tw <= 160 or not 1 <= th <= 160
+        or len(src_free) != sw * sh or len(dst_free) != tw * th
+        or type(offset) is not int or not -160 <= offset <= 160
+        or code not in (1, 2, 3, 4)):
+        raise ValueError("Invalid source/destination/offset connection geometry")
+    candidates = []
+    if code in (1, 2):  # south, north: offset shifts destination X
+        sy = sh - 1 if code == 1 else 0
+        ty = 0 if code == 1 else th - 1
+        for x in range(max(0, offset), min(sw, offset + tw)):
+            if src_free[sy * sw + x] and dst_free[ty * tw + x - offset]:
+                candidates.append((x, sy))
+    else:  # west, east: offset shifts destination Y
+        sx = 0 if code == 3 else sw - 1
+        tx = tw - 1 if code == 3 else 0
+        for y in range(max(0, offset), min(sh, offset + th)):
+            if src_free[y * sw + sx] and dst_free[(y - offset) * tw + tx]:
+                candidates.append((sx, y))
+    return candidates
+
+
+def generate_zone_connections(rom_data: bytes, zone_id: str, output: Path) -> dict:
+    """ROM-owned same-zone connection exit hints; no ROM byte leak."""
+    from research.rom_audit import read_connections
+
+    owned = {(int(m["group"]), int(m["number"])) for m in zone_inventory(zone_id)}
+    rom = ROM(rom_data)
+    maps = read_maps(rom)
+    if len(maps) != 518:
+        raise ValueError("Unexpected ROM map inventory")
+    invalid = read_connections(rom, maps)
+    if invalid:
+        raise ValueError("BPEI connection graph has unverified map pointers")
+    by_id = {(m["group"], m["number"]): m for m in maps}
+    free = {}
+    def static_free(key: tuple[int, int]) -> list[bool]:
+        if key not in free:
+            m = by_id[key]
+            ptr = rom.ptr(m["layout"] + 12, align=2)
+            free[key] = [((rom.u16(ptr + 2*i) >> 10) & 3) == 0
+                         for i in range(m["width"] * m["height"])]
+        return free[key]
+
+    rows = ["group,number,dest_group,dest_number,direction,x,y\n"]
+    counts = {}
+    for source_id in sorted(owned):
+        src = by_id[source_id]
+        for edge in src["connections"]:
+            dest_id = tuple(edge["dest"])
+            if dest_id not in owned or dest_id == source_id:
+                continue
+            dest = by_id[dest_id]
+            positions = connection_exit_candidates(
+                src, dest, edge["code"], edge["offset"],
+                static_free(source_id), static_free(dest_id)
+            )
+            counts[f"{source_id[0]}:{source_id[1]}->{dest_id[0]}:{dest_id[1]}"] = len(positions)
+            for x, y in positions:
+                rows.append(f"{source_id[0]},{source_id[1]},"
+                            f"{dest_id[0]},{dest_id[1]},"
+                            f"{edge['code']},{x},{y}\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("".join(rows), encoding="ascii")
+    return {"zone": zone_id, "connection_exit_candidates": len(rows) - 1,
+            "directed_links": len(counts), "nonempty_links": sum(n > 0 for n in counts.values()),
+            "status": "ROM_STATIC_ONLY_NOT_YET_TRAVERSED"}
+
+
 def generate_nav(rom_data: bytes, zone_id: str, output: Path) -> dict:
     assignments = zone_inventory(zone_id)
     rom = ROM(rom_data)

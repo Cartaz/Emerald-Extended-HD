@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "request_id": "zone-z01-connection-preflight-20261104",
+  "mode": "dry-run",
+  "zone": "Z01",
+  "frame_budget": 65000,
+  "follow_connections": false
+}

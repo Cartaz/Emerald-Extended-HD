@@ -8,7 +8,8 @@ import tempfile
 import unittest
 
 from research.aggregate_hoenn_fieldwork import summarize
-from research.fieldwork_zone_plan import outside_frontier, zone_inventory
+from research.fieldwork_zone_plan import connection_exit_candidates, outside_frontier, zone_inventory
+from research.hoenn_one_zone_control import validate_request as validate_one_zone_request, request_from_event
 from research.hoenn_matrix_control import (
     ALLOWED_FIELDS, EXPECTED_ZONES, select_request, validate_request,
     validate_manifest,
@@ -51,6 +52,61 @@ class ZoneFrontierTests(unittest.TestCase):
                 zone_inventory(bad)
 
 
+    def test_cardinal_connection_overlap_with_real_original_offset_rule(self):
+        # Synthetic numeric maps, no Nintendo ROM or saved-game bytes.
+        src = {"width": 5, "height": 4}
+        dst = {"width": 3, "height": 3}
+        src_free = [True] * 20
+        dst_free = [True] * 9
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 2, 1, src_free, dst_free),
+            [(1, 0), (2, 0), (3, 0)])
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 1, 1, src_free, dst_free),
+            [(1, 3), (2, 3), (3, 3)])
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 3, -1, src_free, dst_free),
+            [(0, 0), (0, 1)])
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 4, -1, src_free, dst_free),
+            [(4, 0), (4, 1)])
+
+    def test_blocked_or_missing_partner_border_never_produces_link(self):
+        src, dst = {"width": 5, "height": 4}, {"width": 3, "height": 3}
+        source = [True] * 20
+        target = [True] * 9
+        target[6] = False  # dest northern link would hit a solid tile
+        target[7] = False
+        target[8] = False
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 2, 1, source, target), [])
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 1, 1, source, target),
+            [(1, 3), (2, 3), (3, 3)])
+        source[0] = False
+        source[5] = False
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 3, -1, source, [True] * 9),
+            [])
+        self.assertEqual(
+            connection_exit_candidates(src, dst, 2, 100, source, target),
+            [])
+
+    def test_reject_invalid_static_link_geometry(self):
+        src, dst = {"width": 5, "height": 4}, {"width": 3, "height": 3}
+        for code, offset, first, second in (
+            (0, 0, [True] * 20, [True] * 9),
+            (5, 0, [True] * 20, [True] * 9),
+            (2, 500, [True] * 20, [True] * 9),
+            (2, 0, [True] * 8, [True] * 9),
+            (2, 0, [True] * 20, [True] * 8),
+        ):
+            with self.subTest(code=code, offset=offset):
+                with self.assertRaises(ValueError):
+                    connection_exit_candidates(src, dst, code, offset, first, second)
+
+
+
 class RequestTests(unittest.TestCase):
     def request(self, **updates):
         base = {
@@ -88,6 +144,46 @@ class RequestTests(unittest.TestCase):
             result = select_request("workflow_dispatch", path, mode="dry-run",
                                     parallel="8", frames="65000")
             self.assertEqual(result["max_parallel"], 8)
+
+class SingleZoneRequestTests(unittest.TestCase):
+    def example(self, **changes):
+        sample = dict(schema_version=1, request_id="zone-z01-targeted-0001",
+                      zone="Z01", mode="dry-run", frame_budget=65000,
+                      follow_connections=False)
+        sample.update(changes)
+        return sample
+
+    def test_valid_single_zone_request(self):
+        req = self.example(mode="live", follow_connections=True)
+        self.assertEqual(validate_one_zone_request(req)["zone"], "Z01")
+        self.assertFalse(validate_one_zone_request(self.example())["follow_connections"])
+
+    def test_untrusted_zone_or_injected_shell_rejected(self):
+        for changes in (
+            {"zone": "Z21"}, {"zone": "Z1"}, {"zone": "Z01;echo hacked"},
+            {"request_id": "../escape"}, {"schema_version": 2},
+            {"mode": "LIVE"}, {"frame_budget": True}, {"frame_budget": 999999},
+            {"follow_connections": "true"}, {"follow_connections": 1},
+            {"unexpected": "subcommand"},
+        ):
+            with self.subTest(changes=changes):
+                with self.assertRaises(ValueError):
+                    validate_one_zone_request(self.example(**changes))
+
+    def test_push_and_manual_request_are_isolated(self):
+        with tempfile.TemporaryDirectory() as folder:
+            control = Path(folder) / "req.json"
+            control.write_text(json.dumps(self.example()))
+            self.assertEqual(
+                request_from_event("push", control)["request_id"],
+                "zone-z01-targeted-0001")
+            with self.assertRaises(ValueError):
+                request_from_event("manual", control)
+            self.assertTrue(request_from_event(
+                "workflow_dispatch", control, zone="Z01", mode="live",
+                frame_budget="65000", follow_connections="true")["follow_connections"])
+
+
 
 
 class AuthenticZoneReplayTests(unittest.TestCase):

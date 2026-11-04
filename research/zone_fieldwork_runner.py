@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import zlib
 
-from research.fieldwork_zone_plan import generate_nav, zone_inventory
+from research.fieldwork_zone_plan import generate_nav, generate_zone_connections, zone_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM_FILE = ROOT / "encrypted-data/emerald_bpei_romzip_v1.aesgcm"
@@ -269,6 +269,13 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "controller_started": bool(started),
         "controller_blocked_joypad_edges": sum(r.get("event") == "BLOCKED" for r in actions),
         "controller_warps": sum(r.get("event") == "WARP" for r in actions),
+        "controller_links_verified": sum(r.get("event") == "LINK_VERIFIED" for r in actions),
+        "controller_links_blocked": sum(r.get("event") == "LINK_BLOCKED" for r in actions),
+        "verified_zone_connections": [
+            {"frame": int(r["frame"]), "from": f'{r["group"]}:{r["number"]}',
+             "to": r["detail"].removeprefix("destination=")}
+            for r in actions if r.get("event") == "LINK_VERIFIED"
+        ],
         "stock_independent_parity": "NOT_DONE",
         "sanitized_log": log,
         "maps": map_results,
@@ -344,7 +351,8 @@ def independent_stock(raw: bytes, save: Path, temp: Path,
     }
 
 
-def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
+def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
+             follow_connections: bool = False) -> dict:
     from research.private_fieldwork_transport import decrypt_save
     from research.secure_mgba_boot import verified_rom
 
@@ -381,8 +389,14 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         if hashlib.sha1(raw).hexdigest() != ROM_SHA1:
             raise RuntimeError("Wrong authenticated Italian ROM")
         plan = generate_nav(raw, zone, temp / "zone_nav.csv")
+        connection_plan = None
+        if follow_connections:
+            connection_plan = generate_zone_connections(
+                raw, zone, temp / "zone_links.csv")
         os.environ["SM_ZONE_ACTIVATE_FRAME"] = str(activation)
         env = private_environment(temp)
+        if connection_plan is not None:
+            env["SM_ZONE_CONNECTION_FILE"] = str(temp / "zone_links.csv")
         argv = [str(bin_world), "--save", str(save), "--frames", str(frames)]
         if script:
             argv.extend(["--script", str(script)])
@@ -397,6 +411,9 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         else:
             parity = {"status": "NOT_RUN_EMULATOR_FAILED", "sampled_frames": 0}
         report["stock_independent_parity"] = parity
+        report["same_zone_link_exploration"] = follow_connections
+        if connection_plan is not None:
+            report["connection_plan"] = connection_plan
         report["starting_seed"] = ("ZONE_AUTHENTICATED_SEALED"
                                   if seed != SHARED_SAVE else "SHARED_AUTHENTICATED_SEALED")
         del raw
@@ -407,7 +424,8 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict]) -> dict:
         return report
 
 
-def run_zone(zone: str, mode: str, frames: int, output: Path) -> dict:
+def run_zone(zone: str, mode: str, frames: int, output: Path, *,
+             follow_connections: bool = False) -> dict:
     items = zone_inventory(zone)
     if mode not in ("dry-run", "live"):
         raise ValueError("Unknown run mode")
@@ -424,7 +442,7 @@ def run_zone(zone: str, mode: str, frames: int, output: Path) -> dict:
                      for item in items],
             "note": "No ROM opened, no mGBA booted, no visit or screenshot claimed."
         }
-    return run_live(zone, frames, output, items)
+    return run_live(zone, frames, output, items, follow_connections=follow_connections)
 
 
 def main() -> int:
@@ -433,9 +451,12 @@ def main() -> int:
     parser.add_argument("--mode", choices=("dry-run", "live"), default="dry-run")
     parser.add_argument("--frames", type=int, default=65000)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--follow-connections", action="store_true",
+                        help="opt-in original-ROM same-zone cardinal links; joypad only")
     args = parser.parse_args()
     try:
-        summary = run_zone(args.zone, args.mode, args.frames, args.output)
+        summary = run_zone(args.zone, args.mode, args.frames, args.output,
+                           follow_connections=args.follow_connections)
         code = 1 if summary["status"] in ("PARITY_FAILURE", "EMULATOR_FAILED") else 0
     except Exception as exc:
         # Never include payload, secret, private stdout/stderr or full traceback.

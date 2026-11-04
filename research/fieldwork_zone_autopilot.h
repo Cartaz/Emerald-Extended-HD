@@ -8,15 +8,23 @@
 #include <string.h>
 #define ZONE_MAX_MAPS 64
 #define ZONE_MAX_CELLS 25600
+#define ZONE_MAX_LINKS 4096
 typedef struct {
  int group,number,width,height;
  unsigned char *free_tiles,*goals,*visited,*blocked;
  unsigned long goals_total,goals_seen;
+ int entered;
 } ZoneMap;
+typedef struct {
+ int group,number,dest_group,dest_number,dir,x,y,failed;
+} ZoneLink;
 typedef struct {
  int enabled,started,done,keys,phase,phase_left,dir,from_x,from_y,verify_only;
  int last_x,last_y,retry,wait,stable,invalid;
  int candidate_g,candidate_n,candidate_x,candidate_y;
+ int explore_links,pending_link,link_count;
+ unsigned long links_verified,links_blocked;
+ ZoneLink links[ZONE_MAX_LINKS];
  unsigned long attempts,moved,blocked,transitions;
  unsigned activation;
  ZoneMap maps[ZONE_MAX_MAPS],*current;
@@ -96,6 +104,84 @@ static int zone_load(ZoneAuto*a,const char*filename){
  free(line);fclose(f);
  return a->count>0?1:-9;
 }
+/* Same-zone connection endpoints are ROM-static hypotheses. Actual RAM map
+ * transitions, not this geometry, are required to verify link traversal. */
+static int zone_load_links(ZoneAuto*a,const char*filename){
+ FILE*f=fopen(filename,"r");if(!f)return -20;
+ char*line=NULL;size_t cap=0;
+ if(zone_getline(&line,&cap,f)<=0){free(line);fclose(f);return -21;}
+ if(strcmp(line,"group,number,dest_group,dest_number,direction,x,y\n")!=0){
+  free(line);fclose(f);return -22;
+ }
+ while(zone_getline(&line,&cap,f)>0){
+  if(a->link_count>=ZONE_MAX_LINKS){free(line);fclose(f);return -23;}
+  int g,n,dg,dn,dir,x,y;char trailing=0;
+  if(sscanf(line,"%d,%d,%d,%d,%d,%d,%d %c",
+            &g,&n,&dg,&dn,&dir,&x,&y,&trailing)!=7){
+   free(line);fclose(f);return -24;
+  }
+  ZoneMap*m=zone_lookup(a,g,n);
+  if(!m||!zone_lookup(a,dg,dn)||(g==dg&&n==dn)||
+     x<0||y<0||x>=m->width||y>=m->height||
+     dir<1||dir>4||!m->free_tiles[y*m->width+x]||
+     (dir==1&&y!=m->height-1)||
+     (dir==2&&y!=0)||
+     (dir==3&&x!=0)||
+     (dir==4&&x!=m->width-1)){
+   free(line);fclose(f);return -25;
+  }
+  for(int k=0;k<a->link_count;k++){
+   ZoneLink*l=&a->links[k];
+   if(l->group==g&&l->number==n&&l->dest_group==dg&&
+      l->dest_number==dn&&l->dir==dir&&l->x==x&&l->y==y){
+    free(line);fclose(f);return -26;
+   }
+  }
+  a->links[a->link_count++]=(ZoneLink){g,n,dg,dn,dir,x,y,0};
+ }
+ free(line);fclose(f);
+ return 1;
+}
+/* BFS on static walkable tiles, excluding dynamically blocked joypad edges.
+ * Candidate selection merely chooses INPUT_DOWN; no synthetic transition. */
+static int zone_choose_connection(ZoneAuto*a,ZoneMap*m,int x,int y,int*link_id){
+ int w=m->width,h=m->height;
+ if(x<0||y<0||x>=w||y>=h)return -1;
+ int root=y*w+x;
+ if(!m->free_tiles[root])return -1;
+ int q[ZONE_MAX_CELLS],dist[ZONE_MAX_CELLS],first[ZONE_MAX_CELLS];
+ unsigned char seen[ZONE_MAX_CELLS]={0};
+ int head=0,count=1;
+ q[0]=root;dist[root]=0;first[root]=-1;seen[root]=1;
+ while(head<count){
+  int at=q[head++];
+  for(int d=0;d<4;d++){
+   int nx=at%w+zone_dx[d],ny=at/w+zone_dy[d];
+   if(nx<0||ny<0||nx>=w||ny>=h||m->blocked[at*4+d])continue;
+   int next=ny*w+nx;
+   if(seen[next]||!m->free_tiles[next])continue;
+   if(count>=ZONE_MAX_CELLS)break;
+   q[count++]=next;seen[next]=1;
+   dist[next]=dist[at]+1;first[next]=at==root?d:first[at];
+  }
+ }
+ int best=-1,best_dist=INT32_MAX;
+ for(int k=0;k<a->link_count;k++){
+  ZoneLink*l=&a->links[k];
+  if(l->failed||l->group!=m->group||l->number!=m->number)continue;
+  ZoneMap*dest=zone_lookup(a,l->dest_group,l->dest_number);
+  if(!dest||dest->entered)continue;
+  int pos=l->y*w+l->x;
+  int d=l->dir==2?0:l->dir==1?1:l->dir==3?2:3;
+  if(!seen[pos]||m->blocked[pos*4+d])continue;
+  if(dist[pos]<best_dist){best=k;best_dist=dist[pos];}
+ }
+ if(best<0)return -1;
+ ZoneLink*exit=&a->links[best];
+ *link_id=best_dist==0?best:-1;
+ if(best_dist==0)return exit->dir==2?0:exit->dir==1?1:exit->dir==3?2:3;
+ return first[exit->y*w+exit->x];
+}
 static int zone_pos(struct mCore*core,int*g,int*n,int*x,int*y){
  if(!core||!core->busRead8||!core->busRead32)return 0;
  uint32_t p=core->busRead32(core,0x03005d8cu);
@@ -126,6 +212,13 @@ static int zone_init(ZoneAuto*a,const char*nav,const char*path,unsigned activati
  a->log=fopen(path,"w");if(!a->log)return -10;
  fputs("frame,event,group,number,x,y,direction,attempt,detail\n",a->log);
  a->activation=activation;a->enabled=1;
+ a->pending_link=-1;
+ const char*links=getenv("SM_ZONE_CONNECTION_FILE");
+ a->explore_links=links&&*links;
+ if(a->explore_links){
+  int links_ok=zone_load_links(a,links);
+  if(links_ok!=1)return links_ok;
+ }
  a->candidate_g=a->candidate_n=a->candidate_x=a->candidate_y=-1;
  /* A read-only start probe used only while validating an authentic game save.
   * Prevent all automatic zone movement when verification is requested. */
@@ -188,6 +281,7 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    }
    if(++a->stable>=16){
     a->started=1;a->current=m;a->keys=0;a->phase=0;
+    m->entered=1;
     a->last_x=x;a->last_y=y;
     int at=y*m->width+x;m->visited[at]=1;
     if(m->goals[at])m->goals_seen++;
@@ -212,7 +306,19 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
   fprintf(a->log,"%u,WARP,%d,%d,%d,%d,-1,%lu,destination=%d:%d\n",frame,
           a->current->group,a->current->number,a->last_x,a->last_y,
           a->attempts,g,n);
-  a->transitions++;a->current=m;a->phase=0;a->keys=0;a->retry=0;
+  if(a->pending_link>=0){
+   ZoneLink*l=&a->links[a->pending_link];
+   if(l->dest_group==g&&l->dest_number==n){
+    fprintf(a->log,"%u,LINK_VERIFIED,%d,%d,%d,%d,%d,%lu,destination=%d:%d\n",
+            frame,l->group,l->number,l->x,l->y,l->dir,a->attempts,g,n);
+    a->links_verified++;
+   }else{
+    fprintf(a->log,"%u,LINK_UNEXPECTED,%d,%d,%d,%d,%d,%lu,destination=%d:%d\n",
+            frame,l->group,l->number,l->x,l->y,l->dir,a->attempts,g,n);
+   }
+  }
+  a->pending_link=-1;
+  a->transitions++;a->current=m;m->entered=1;a->phase=0;a->keys=0;a->retry=0;
  }
  a->last_x=x;a->last_y=y;
  int cell=y*m->width+x;
@@ -238,6 +344,12 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    }
    m->blocked[(a->from_y*m->width+a->from_x)*4+a->dir]=1;
    a->blocked++;
+   if(a->pending_link>=0){
+    a->links[a->pending_link].failed=1;
+    a->links_blocked++;
+    fprintf(a->log,"%u,LINK_BLOCKED,%d,%d,%d,%d,%d,%lu,three_joypad_attempts\n",
+            frame,g,n,x,y,a->dir,a->attempts);
+   }
    fprintf(a->log,"%u,BLOCKED,%d,%d,%d,%d,%d,%lu,three_joypad_attempts\n",
            frame,g,n,x,y,a->dir,a->attempts);
   }else{
@@ -246,11 +358,17 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
            frame,g,n,x,y,a->dir,a->attempts);
   }
   a->retry=0;
+  a->pending_link=-1;
  }
  if(a->phase==0){
   int direction=zone_choose(m,x,y);
+  int candidate=-1;
+  if(direction<0&&a->explore_links){
+   direction=zone_choose_connection(a,m,x,y,&candidate);
+  }
   if(direction<0){zone_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
   if(a->attempts>=12000){zone_finish(a,"attempt_budget_exceeded",frame,x,y);return;}
+  a->pending_link=candidate;
   zone_press(a,direction,x,y,6,frame);
   if(a->attempts%20==0)fflush(a->log);
  }
