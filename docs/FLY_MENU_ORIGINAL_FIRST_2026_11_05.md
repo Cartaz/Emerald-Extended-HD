@@ -21,5 +21,20 @@
 
 - Lo script di diagnostica Python deve essere importabile e testabile senza file Pokémon, AES secrets e stato di gioco.
 - Un crop originale deve essere 240×160; hash e frame espliciti; nessun ROM/save o file RGBA grezzo nell'artifact caricato.
-- Il workflow deve avere soltanto l'attivazione manuale **oppure** il push esplicito del solo `fieldwork-control/fly-menu-probe.json` validato con schema `scan`, senza trigger su modifiche al codice; non avviare 20 job e non modificare `fieldwork-control/launch.json`. Il controllo non esiste nel branch di proposta: va creato su `main` solo dopo test e merge riusciti.
+- Il workflow deve avere soltanto l'attivazione manuale **oppure** il push esplicito del solo `fieldwork-control/fly-menu-probe.json` validato con schema e modalità consentita (`scan` o `variants`), senza trigger su modifiche al codice; non avviare 20 job e non modificare `fieldwork-control/launch.json`. Il controllo non esiste nel branch di proposta: va creato su `main` solo dopo test e merge riusciti.
 - Se l'azione non supera l'original-core boot/CI, terminare senza alcuna asserzione di progresso.
+
+## Risultato original-first della scansione (5 novembre 2026)
+
+Run protetto riuscito: https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/42032897642, artifact privato `bpei-original-fly-menu-seven-frames`. Sette PNG 240×160 prodotti da autentico mGBA 0.10.5 in frame 8600, 9400, 9900, 10300, 10800, 11400, 11900; tutti corrispondono agli SHA-256 del manifest e al medesimo replay `2026-11-02_albanova_ci_perimeter.txt`. Lo screen frame **10800** mostra **VOLO per dove?** e **PARCO LOTTA** sulla mappa di Hoenn; il frame **11400** mostra il cursore spostato verso il sudovest, coerentemente con l'input originale `11050 32` (`LEFT` tenuto fino al release `11150 0`).
+
+Nel codice originale `pret/pokeemerald`, revisionato `731ad5bfd6e6f265508d0efcca0ba42f9dcf5881`, `src/region_map.c` contiene `ProcessRegionMapInput_Full` (linee ~648–687: `JOY_HELD(DPAD_LEFT/RIGHT/UP/DOWN)`) e `CB_HandleFlyMapInput` (linee ~1951–1977, `MAP_INPUT_A_BUTTON` solo se `MAPSECTYPE_CITY_CANFLY` oppure Battle Frontier). Fonte originale: https://github.com/pret/pokeemerald/blob/731ad5bfd6e6f265508d0efcca0ba42f9dcf5881/src/region_map.c. Il sorgente inglese indica il contratto comportamentale, mentre l'evidenza runtime italiana è fornita dai frame appena acquisiti.
+
+### Seconda prova mirata (senza teleport)
+
+Ora è legittimo generare variazioni **soltanto del normale intervallo in cui il D-pad è tenuto su SINISTRA**:
+
+- Replay di ingresso originale IMMUTATO fino al frame 11050; sostituire soltanto `11150 0` (rilascio del tasto sinistra) con un release tra `11075` e `11230` incluso, lasciando invariati gli altri eventi fino a `12308 0`; ignorare il resto dei movimenti post-Volo così non alterano l'osservazione.
+- Nel processo mGBA originale catturare la mappa di scelta al frame `12280` (prima della conferma A) e osservare **senza ulteriori tasti** il primo identificativo di mappa reale dopo il frame 12300, sino al frame 16000. Un risultato validato numericamente indica al massimo un **accesso potenziale per un futuro replay**, non una visita certificata.
+- Le nuove destinazioni non possono essere inventate: se il cursore è su mare o destinazione non abilitata, A non produce alcuna nuova mappa e la variante viene registrata `NOT_CONFIRMED`. Se arriva una mappa diversa, riprodurre nuovamente gli input in mGBA stock e poi compiere sopralluogo di quella zona con le regole originarie.
+- Ogni variante parte dalla STESSA copia autenticata Flash128; nessuna scrittura SRAM/ROM/RAM, nessun salvataggio autoprodotto e nessun screenshot diagnostico nella cartella perimetrale.
