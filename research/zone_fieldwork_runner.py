@@ -273,6 +273,7 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "controller_links_verified": sum(r.get("event") == "LINK_VERIFIED" for r in actions),
         "controller_links_blocked": sum(r.get("event") == "LINK_BLOCKED" for r in actions),
         "controller_warp_events_verified": sum(r.get("event") == "WARP_VERIFIED" for r in actions),
+        "controller_real_backtracks": sum(r.get("event") == "BACKTRACK_VERIFIED" for r in actions),
         "controller_warp_attempts_not_confirmed": sum(
             r.get("event") == "WARP_NOT_CONFIRMED" for r in actions),
         "controller_transition_pending": sum(
@@ -291,7 +292,7 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
                 "LINK_UNEXPECTED", "LINK_BLOCKED", "WARP", "FINISHED",
                 "UNOWNED_OR_UNTRUSTED_POSITION", "OWNED_ZONE_RESUMED",
                 "WARP_VERIFIED", "WARP_UNEXPECTED", "WARP_NOT_CONFIRMED",
-                "WARP_TRANSITION_PENDING")
+                "WARP_TRANSITION_PENDING", "BACKTRACK_VERIFIED")
         ][-32:],
         "verified_zone_connections": [
             {"frame": int(r["frame"]), "from": f'{r["group"]}:{r["number"]}',

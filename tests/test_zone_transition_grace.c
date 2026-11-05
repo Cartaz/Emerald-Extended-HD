@@ -131,7 +131,7 @@ static void test_original_warp_approach_needs_real_destination_map_id(void) {
  agent.warp_count=1;
  agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,0};
  int selected=-1;
- assert(zone_choose_warp(&agent,&agent.maps[0],10,1,&selected)==0);
+ assert(zone_choose_warp(&agent,&agent.maps[0],10,1,&selected,0)==0);
  assert(selected==0);
  agent.pending_warp=selected;
  fake_position(0,16,9,9);
@@ -160,8 +160,72 @@ static void test_invalid_door_approach_does_not_create_verified_warp(void) {
  agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,1};
  agent.maps[0].blocked[(1*20+10)*4+0]=1;
  int candidate=-1;
- assert(zone_choose_warp(&agent,&agent.maps[0],10,1,&candidate)==-1);
+ assert(zone_choose_warp(&agent,&agent.maps[0],10,1,&candidate,0)==-1);
  assert(candidate==-1&&agent.warps_verified==0);
+ zone_close(&agent);
+}
+static void test_only_original_parent_can_be_revisited_after_new_targets(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ ZoneMap*child=&agent.maps[0];ZoneMap*parent=&agent.maps[1];
+ child->has_parent=1;child->parent_group=0;child->parent_number=16;
+ parent->entered=1;
+ agent.explore_warps=1;agent.warp_count=1;
+ agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,0};
+ int chosen=-1;
+ assert(zone_choose_warp(&agent,child,10,1,&chosen,0)==-1);
+ assert(chosen==-1);
+ assert(zone_choose_warp(&agent,child,10,1,&chosen,1)==0);
+ assert(chosen==0);
+ /* A parent is not "returned" merely for choosing its static record. */
+ assert(!child->returned);
+ agent.pending_link=-1;agent.pending_warp=0;
+ fake_position(0,16,9,9);
+ zone_tick(&agent,&core,700);
+ assert(child->returned);
+ assert(trace_contains(agent.log,"BACKTRACK_VERIFIED"));
+ assert(trace_contains(agent.log,"WARP_VERIFIED"));
+ chosen=-1;
+ assert(zone_choose_warp(&agent,child,10,1,&chosen,1)==-1);
+ zone_close(&agent);
+}
+static void test_prefer_unvisited_warp_over_already_visited_parent(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ ZoneMap*child=&agent.maps[0];ZoneMap*parent=&agent.maps[1];
+ child->has_parent=1;child->parent_group=0;child->parent_number=16;
+ parent->entered=1;
+ agent.explore_warps=1;agent.warp_count=2;
+ agent.warps[0]=(ZoneWarp){0,9,0,16,0,10,0,10,1,2,0,0};
+ /* A second synthetic unentered original map, with independent memory. */
+ agent.count=3;ZoneMap*other=&agent.maps[2];
+ other->group=2;other->number=0;other->width=20;other->height=20;
+ other->free_tiles=malloc(400);other->goals=calloc(400,1);
+ other->visited=calloc(400,1);other->blocked=calloc(400*4,1);
+ assert(other->free_tiles&&other->goals&&other->visited&&other->blocked);
+ memset(other->free_tiles,1,400);
+ agent.warps[1]=(ZoneWarp){0,9,2,0,1,14,0,14,1,2,0,0};
+ int selected=-1;
+ assert(zone_choose_warp(&agent,child,10,1,&selected,0)==3);
+ assert(selected==-1); /* Travel toward x=14, not parent return */
+ zone_close(&agent);
+}
+static void test_original_cardinal_parent_return_is_demand_driven(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ ZoneMap*child=&agent.maps[0];ZoneMap*parent=&agent.maps[1];
+ child->has_parent=1;child->parent_group=0;child->parent_number=16;
+ parent->entered=1;
+ agent.links[0]=(ZoneLink){0,9,0,16,2,10,0,0};
+ int candidate=-1;
+ assert(zone_choose_connection(&agent,child,10,0,&candidate,0)==-1);
+ assert(candidate==-1);
+ assert(zone_choose_connection(&agent,child,10,0,&candidate,1)==0);
+ assert(candidate==0);
+ agent.pending_link=candidate;agent.pending_warp=-1;
+ fake_position(0,16,10,19);
+ zone_tick(&agent,&core,720);
+ assert(child->returned);
+ assert(agent.links_verified==1);
+ assert(trace_contains(agent.log,"BACKTRACK_VERIFIED"));
+ assert(trace_contains(agent.log,"LINK_VERIFIED"));
  zone_close(&agent);
 }
 int main(void) {
@@ -173,6 +237,9 @@ int main(void) {
  test_original_warp_approach_needs_real_destination_map_id();
  test_original_warp_timeout_never_fakes_a_door();
  test_invalid_door_approach_does_not_create_verified_warp();
+ test_only_original_parent_can_be_revisited_after_new_targets();
+ test_prefer_unvisited_warp_over_already_visited_parent();
+ test_original_cardinal_parent_return_is_demand_driven();
  puts("Synthetic cardinal transition grace / real warp / fail-closed tests passed");
  return 0;
 }

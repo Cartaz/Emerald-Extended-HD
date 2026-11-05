@@ -14,7 +14,7 @@ typedef struct {
  int group,number,width,height;
  unsigned char *free_tiles,*goals,*visited,*blocked;
  unsigned long goals_total,goals_seen;
- int entered;
+ int entered,has_parent,parent_group,parent_number,returned;
 } ZoneMap;
 typedef struct {
  int group,number,dest_group,dest_number,dir,x,y,failed;
@@ -150,7 +150,7 @@ static int zone_load_links(ZoneAuto*a,const char*filename){
 }
 /* BFS on static walkable tiles, excluding dynamically blocked joypad edges.
  * Candidate selection merely chooses INPUT_DOWN; no synthetic transition. */
-static int zone_choose_connection(ZoneAuto*a,ZoneMap*m,int x,int y,int*link_id){
+static int zone_choose_connection(ZoneAuto*a,ZoneMap*m,int x,int y,int*link_id,int allow_parent){
  int w=m->width,h=m->height;
  if(x<0||y<0||x>=w||y>=h)return -1;
  int root=y*w+x;
@@ -171,16 +171,23 @@ static int zone_choose_connection(ZoneAuto*a,ZoneMap*m,int x,int y,int*link_id){
    dist[next]=dist[at]+1;first[next]=at==root?d:first[at];
   }
  }
- int best=-1,best_dist=INT32_MAX;
+ int best=-1,best_dist=INT32_MAX,best_priority=2;
  for(int k=0;k<a->link_count;k++){
   ZoneLink*l=&a->links[k];
   if(l->failed||l->group!=m->group||l->number!=m->number)continue;
   ZoneMap*dest=zone_lookup(a,l->dest_group,l->dest_number);
-  if(!dest||dest->entered)continue;
+  if(!dest)continue;
+  int backtrack=(dest->entered&&m->has_parent&&!m->returned&&
+                 dest->group==m->parent_group&&
+                 dest->number==m->parent_number);
+  if(dest->entered&&(!allow_parent||!backtrack))continue;
   int pos=l->y*w+l->x;
   int d=l->dir==2?0:l->dir==1?1:l->dir==3?2:3;
   if(!seen[pos]||m->blocked[pos*4+d])continue;
-  if(dist[pos]<best_dist){best=k;best_dist=dist[pos];}
+  int priority=dest->entered?1:0;
+  if(priority<best_priority||(priority==best_priority&&dist[pos]<best_dist)){
+   best=k;best_dist=dist[pos];best_priority=priority;
+  }
  }
  if(best<0)return -1;
  ZoneLink*exit=&a->links[best];
@@ -231,7 +238,7 @@ static int zone_load_warps(ZoneAuto*a,const char*filename){
 }
 /* BFS selects a walkable approach to an unvisited original warp destination.
  * Never infer that the warp actually happened from the static event pointer. */
-static int zone_choose_warp(ZoneAuto*a,ZoneMap*m,int x,int y,int*warp_id){
+static int zone_choose_warp(ZoneAuto*a,ZoneMap*m,int x,int y,int*warp_id,int allow_parent){
  int w=m->width,h=m->height;
  if(x<0||y<0||x>=w||y>=h)return -1;
  int root=y*w+x;
@@ -252,16 +259,23 @@ static int zone_choose_warp(ZoneAuto*a,ZoneMap*m,int x,int y,int*warp_id){
    dist[next]=dist[at]+1;first[next]=at==root?d:first[at];
   }
  }
- int best=-1,best_dist=INT32_MAX;
+ int best=-1,best_dist=INT32_MAX,best_priority=2;
  for(int k=0;k<a->warp_count;k++){
   ZoneWarp*wp=&a->warps[k];
   if(wp->failed||wp->group!=m->group||wp->number!=m->number)continue;
   ZoneMap*dest=zone_lookup(a,wp->dest_group,wp->dest_number);
-  if(!dest||dest->entered)continue;
+  if(!dest)continue;
+  int backtrack=(dest->entered&&m->has_parent&&!m->returned&&
+                 dest->group==m->parent_group&&
+                 dest->number==m->parent_number);
+  if(dest->entered&&(!allow_parent||!backtrack))continue;
   int at=wp->ay*w+wp->ax;
   int d=wp->dir==2?0:wp->dir==1?1:wp->dir==3?2:3;
   if(!seen[at]||m->blocked[at*4+d])continue;
-  if(dist[at]<best_dist){best=k;best_dist=dist[at];}
+  int priority=dest->entered?1:0;
+  if(priority<best_priority||(priority==best_priority&&dist[at]<best_dist)){
+   best=k;best_dist=dist[at];best_priority=priority;
+  }
  }
  if(best<0)return -1;
  ZoneWarp*wp=&a->warps[best];
@@ -495,6 +509,20 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    }
   }
   a->pending_warp=-1;
+  /* Only an ORIGINAL-CORE observed map transition records a navigation
+   * parent. This is exploration state, never written to game RAM/save. */
+  ZoneMap*previous=a->current;
+  if(!m->entered){
+   m->has_parent=1;m->parent_group=previous->group;
+   m->parent_number=previous->number;
+  }else if(previous->has_parent&&!previous->returned&&
+           m->group==previous->parent_group&&
+           m->number==previous->parent_number){
+   previous->returned=1;
+   fprintf(a->log,"%u,BACKTRACK_VERIFIED,%d,%d,%d,%d,-1,%lu,parent=%d:%d\n",
+           frame,previous->group,previous->number,
+           a->last_x,a->last_y,a->attempts,g,n);
+  }
   a->transitions++;a->current=m;m->entered=1;a->phase=0;a->keys=0;a->retry=0;
  }
  a->last_x=x;a->last_y=y;
@@ -557,12 +585,17 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
  if(a->phase==0){
   int direction=zone_choose(m,x,y);
   int candidate=-1,warp=-1;
-  if(direction<0&&a->explore_links){
-   direction=zone_choose_connection(a,m,x,y,&candidate);
-  }
-  if(direction<0&&a->explore_warps){
-   direction=zone_choose_warp(a,m,x,y,&warp);
-  }
+  /* First try NEW owned maps by cardinal links or game warp events.
+   * Only then backtrack to the last ACTUALLY observed parent map.
+   * No virtual transitions, no completion inferred. */
+  if(direction<0&&a->explore_links)
+   direction=zone_choose_connection(a,m,x,y,&candidate,0);
+  if(direction<0&&a->explore_warps)
+   direction=zone_choose_warp(a,m,x,y,&warp,0);
+  if(direction<0&&a->explore_links)
+   direction=zone_choose_connection(a,m,x,y,&candidate,1);
+  if(direction<0&&a->explore_warps)
+   direction=zone_choose_warp(a,m,x,y,&warp,1);
   if(direction<0){zone_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
   if(a->attempts>=12000){zone_finish(a,"attempt_budget_exceeded",frame,x,y);return;}
   a->pending_link=candidate;a->pending_warp=warp;
