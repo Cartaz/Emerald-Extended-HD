@@ -596,7 +596,33 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    direction=zone_choose_connection(a,m,x,y,&candidate,1);
   if(direction<0&&a->explore_warps)
    direction=zone_choose_warp(a,m,x,y,&warp,1);
-  if(direction<0){zone_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;}
+  if(direction<0){
+   /* Diagnostic only: static candidates are NOT evidence of access.
+    * Preserve fail-closed termination and never send extra joypad inputs. */
+   unsigned links_here=0,links_failed=0,links_entered=0;
+   unsigned warps_here=0,warps_failed=0,warps_entered=0;
+   for(int i=0;i<a->link_count;i++){
+    ZoneLink*l=&a->links[i];
+    if(l->group!=g||l->number!=n)continue;
+    links_here++;
+    if(l->failed)links_failed++;
+    ZoneMap*dest=zone_lookup(a,l->dest_group,l->dest_number);
+    if(dest&&dest->entered)links_entered++;
+   }
+   for(int i=0;i<a->warp_count;i++){
+    ZoneWarp*wp=&a->warps[i];
+    if(wp->group!=g||wp->number!=n)continue;
+    warps_here++;
+    if(wp->failed)warps_failed++;
+    ZoneMap*dest=zone_lookup(a,wp->dest_group,wp->dest_number);
+    if(dest&&dest->entered)warps_entered++;
+   }
+   fprintf(a->log,"%u,EXHAUSTION_DIAGNOSTIC,%d,%d,%d,%d,-1,%lu,links=%u;links_failed=%u;links_dest_entered=%u;warp_approaches=%u;warp_failed=%u;warp_dest_entered=%u\n",
+           frame,g,n,x,y,a->attempts,links_here,links_failed,links_entered,
+           warps_here,warps_failed,warps_entered);
+   fflush(a->log);
+   zone_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;
+  }
   if(a->attempts>=12000){zone_finish(a,"attempt_budget_exceeded",frame,x,y);return;}
   a->pending_link=candidate;a->pending_warp=warp;
   zone_press(a,direction,x,y,warp>=0?14:6,frame);
