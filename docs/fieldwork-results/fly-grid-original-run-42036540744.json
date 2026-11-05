@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "source_run_id": 42036540744,
+  "source_artifact_id": 13420645000,
+  "source_kind": "private_original_BPEI_stock_mGBA_0.10.5",
+  "rom_sha1": "1692db322400c3141c5de2db38469913ceb1f4d4",
+  "original_verified_replay_sha256": "5a0e9479ef26c56b3f59661b606096113b9838a04a1e69d78f1983923093d79b",
+  "snapshot_frame": 12280,
+  "calibration_mapid": "0:9",
+  "observed_landings": [
+    {
+      "city": "LittlerootTown",
+      "owned_zone": "Z01",
+      "observed_mapid": "0:9",
+      "original_grid": [
+        4,
+        11
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "6d7b115bb21835987b19833375a0f482e7f14cd7b97e22e53fdc12c80312c8f2",
+      "menu_original_sha256": "dfee154643bcfe185cead971995ffeec674b844a7d887b202b51bb6434d263af",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "OldaleTown",
+      "owned_zone": "Z01",
+      "observed_mapid": "0:10",
+      "original_grid": [
+        4,
+        9
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "243f06d3c76a791fba5025fea5f628cfa581dd0a283167171bd72230fb75c41f",
+      "menu_original_sha256": "6a3862951a2107860e2714f3cc807a14588fcd743ffea3a53945e9b6a5f45cd0",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "PetalburgCity",
+      "owned_zone": "Z02",
+      "observed_mapid": "0:0",
+      "original_grid": [
+        1,
+        9
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "c40fdb815d28f4d7a5b0bce70ba10eb110c8e8f422dde3bcce8900ca7c4e9d02",
+      "menu_original_sha256": "acb2f0575be1690b1a61fea21eec8f8abf2bea009f5e24bdecb450d317dff48c",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "RustboroCity",
+      "owned_zone": "Z03",
+      "observed_mapid": "0:3",
+      "original_grid": [
+        0,
+        5
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "9db1cf18311f0b706a76e098e88dd82528fe4ba6397575daad7c2e9b948fe75e",
+      "menu_original_sha256": "0a2d909172ce2d1d6917967085de454250e96979c806039380d60563b758b296",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "DewfordTown",
+      "owned_zone": "Z04",
+      "observed_mapid": "0:11",
+      "original_grid": [
+        2,
+        14
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "71371a761fc71f258483c2422856aac11da04312896dd68e6490c6443f9e905b",
+      "menu_original_sha256": "a4d992cee94465d3721e4b18fd528b4090b408dd3160bc3680bcc62c501201ba",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "SlateportCity",
+      "owned_zone": "Z05",
+      "observed_mapid": "0:1",
+      "original_grid": [
+        8,
+        10
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "2de1f235f725e09f7528cffccfff0f99c1c2858cb42e7dbc1d1e02c0848cc9e4",
+      "menu_original_sha256": "73c6f61283392bb23524b390a5f2e8b84a77a1527645509b4b457e57c27410f9",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "MauvilleCity",
+      "owned_zone": "Z06",
+      "observed_mapid": "0:2",
+      "original_grid": [
+        8,
+        6
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "f9a3b015962b02082a43647d2ae7e8421b07bcec48ffcdeb0d344800acd7ef07",
+      "menu_original_sha256": "9e0e6df04112e68c0b1ccd02a60ce454e47e22f91ebb6cca5c3b87f925f637ee",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "VerdanturfTown",
+      "owned_zone": "Z06",
+      "observed_mapid": "0:14",
+      "original_grid": [
+        4,
+        6
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "16a5b33aaeab6df051b2d258355a8d54c0938fbcb7c767ec66bb1a766ef400ee",
+      "menu_original_sha256": "b1e691c02e39151baf0fb54e55ce41ec424eaf9c04f704ee344689b27091384d",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "FallarborTown",
+      "owned_zone": "Z07",
+      "observed_mapid": "0:13",
+      "original_grid": [
+        3,
+        0
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "e8700dc65af5e8be0da19e66c6b3191f5b21d739f9181fbe703866e40c26ecdf",
+      "menu_original_sha256": "90c14c51089dc6268275b512049fd3d82865e6197043fe7abcb93d368e52ccb4",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "LavaridgeTown",
+      "owned_zone": "Z08",
+      "observed_mapid": "0:12",
+      "original_grid": [
+        5,
+        3
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "3560439f77d4304013aeeb92ca0289b999e5d50738ba33ad4d295fd44e112a14",
+      "menu_original_sha256": "8e8e5e23d5402f51699f2f7db74c2a16a8c337df3d2389378e7684e6311c0fd8",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "FortreeCity",
+      "owned_zone": "Z09",
+      "observed_mapid": "0:4",
+      "original_grid": [
+        12,
+        0
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "4a7e6236c0cfdbd4d5790d36c65fde200f642ae8e95117b88ba5b18511fd8c5e",
+      "menu_original_sha256": "14a7303510bbec986d45330738a217aea3e9dfee2b06101f94c7e74ec9fd9f9c",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "LilycoveCity",
+      "owned_zone": "Z11",
+      "observed_mapid": "0:5",
+      "original_grid": [
+        18,
+        3
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "6e3474b4da4a080caa76685935788af443ca4bf33786aa07cf5bef3b87cb8c40",
+      "menu_original_sha256": "6e5c90379cef7d8a01765d69bc7ec4c2aa830ddff8b5e2a6eb1b877333d0c11c",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "MossdeepCity",
+      "owned_zone": "Z12",
+      "observed_mapid": "0:6",
+      "original_grid": [
+        24,
+        5
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "ca52e77f320eda69fef31ea8f81c86ebd0503f06a8f8b16510ac4673dd286646",
+      "menu_original_sha256": "e3e181c56802a338882b4b741c1aa895439f2fff836ecd16cba561bd833827e7",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "SootopolisCity",
+      "owned_zone": "Z13",
+      "observed_mapid": "0:7",
+      "original_grid": [
+        21,
+        7
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "b8b6a717507ffd718f200e4102bec65eb4eeb41121febda74e180d1acd0e3e60",
+      "menu_original_sha256": "46505b390625c65f6d9f3b82a3117d624a05823571097f3b998a398b716effe6",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "EverGrandeCity",
+      "owned_zone": "Z15",
+      "observed_mapid": "0:8",
+      "original_grid": [
+        27,
+        8
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "6ceb38cc75d5cc2c2f550e678ec3391204de88feecb0d39c2e01903c59819e9f",
+      "menu_original_sha256": "050e870bca9e0aff89b718a0b18a49e5a010d3187962cdffe1576adf6b61c2df",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    },
+    {
+      "city": "PacifidlogTown",
+      "owned_zone": "Z16",
+      "observed_mapid": "0:15",
+      "original_grid": [
+        17,
+        10
+      ],
+      "landing_frame": 12570,
+      "joypad_sha256": "414b1ff7656c46a738d835f120c0492f97c8e6dcbe522004e6ec0a899e86bbf4",
+      "menu_original_sha256": "43b60809d3fea3cd60e8cf57177106a1e240d93d149b2a36ff333de86fb0667b",
+      "status": "OBSERVED_ORIGINAL_GAME_MAP_CHANGE_NOT_PERIMETER_CERTIFIED"
+    }
+  ],
+  "certified_maps": 0,
+  "perimeter_screenshot_pairs": 0,
+  "note": "Each observed map ID was read after genuine A-triggered Fly transition in a fresh original game process. The data is not an exhaustive frontier visitation proof. Private images remain in Actions artifact."
+}

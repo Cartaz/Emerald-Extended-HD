@@ -125,3 +125,13 @@ Il test sintetico non sostituisce una compilazione C o un run originale.
 Fonti: `AGENTS.md`, `docs/ROM_BOOTSTRAP_BPEI.md`,
 `docs/fieldwork-zones/PROTOCOLLO.md`,
 https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations.
+
+## Aggiornamento autenticato 5 novembre 2026: partenze Fly realmente provate
+
+Il run privato originale mGBA 0.10.5 **42036540744** (https://github.com/Cartaz/Pokemon-emerald-extended-HD-research/actions/runs/42036540744) ha verificato un vero cambio di `group:number` al frame **12570** per **tutte le 16 località** del menu Volo selezionate attraverso **normali tasti joypad** sulla griglia ROM originale. La prova numerica, con SHA-256 del replay e di ciascuno screenshot diagnostico 240×160, è in `docs/fieldwork-results/fly-grid-original-run-42036540744.json`; i PNG diagnostici restano nell'artifact temporaneo privato `13420645000`. Queste **NON sono certificazioni di perimetri**, e i PNG del menu **NON** vanno importati come osservazioni perimetrali.
+
+Da tale prova, il repo contiene ora replay originali di accesso alle zone `Z02,Z03,Z04,Z05,Z06,Z07,Z08,Z09,Z11,Z12,Z13,Z15,Z16`, esattamente sotto `research/replays/zones/Zxx.txt`; verificare sempre che il nuovo worker riproduca l'ID mappa nella propria zona tramite la RAM osservata nell'emulatore. La preesistente `Z01` conserva il proprio replay di Albanova e `Z18,Z19` i prefissi originali del Parco Lotta. Totale **16/20 zone con un punto di partenza candidato riprodotto nel core originale**; le zone `Z10,Z14,Z17,Z20` restano senza un replay di accesso diretto e richiedono viaggio normale dagli ambienti vicini o salvataggi nativi autentici.
+
+Altre partenze già confermate ma non impostate di default: `research/replays/zone-alternates/Z01-OldaleTown.txt` (mappa `0:10`) e `research/replays/zone-alternates/Z06-VerdanturfTown.txt` (mappa `0:14`). Non sovrascrivere una partenza preesistente senza controllo dell'effetto sugli screenshot storici. I replay Fly si arrestano al rilascio di A al frame 12308, seguiti dall'attivazione automatica del controller 300 frame dopo; il trasferimento originale avviene al frame 12570. I test sintetici confrontano **byte per byte e SHA-256** tutti i replay con l'artifact originale verificato.
+
+Un unico coordinamento live successivo all'integrazione può ora esplorare più mappe con screenshot autentici, senza teleport, modifiche di ROM/salvataggi o attribuzioni di mappe mai visitate. `COMPLETE_VERIFIED` resta **0** sino a dimostrazione completa delle frontiere fisiche e controllo stock indipendente per ciascuna mappa.
