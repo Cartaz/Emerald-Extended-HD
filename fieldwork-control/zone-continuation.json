@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "request_id": "z13-authenticated-stock-full-20261106-01",
+  "request_id": "z15-authenticated-stock-full-20261106-01",
   "mode": "live",
-  "zone": "Z13",
+  "zone": "Z15",
   "frame_budget": 120000,
   "follow_connections": true,
   "follow_warps": true
