@@ -46,6 +46,16 @@ File generati:
 - `local-output/hoenn_518_2026_11_06/native_parity_518.json` — render C/Python.
 - `local-output/hoenn_518_2026_11_06/zone-plans/` — obiettivi e accessi statici.
 
+## Nuovo sopralluogo reale su Windows: Z01
+
+- Avviata la ROM originale dal reset con solo normale input joypad: Z01 ha confermato Albanova `0:9`, posizione `(4,10)`, frame **8115**; tentativo di navigazione successivo con **12 pressioni e nessuno spostamento**. La presenza di ostacoli/eventi di storia è un problema di accesso, non prova di un perimetro chiuso.
+- Con un replay autentico di dialoghi/ingresso via mGBA, Z01 ha confermato la casa del protagonista PT `1:0`, posizione `(8,7)`, frame **12115**. Il controller ha osservato uno spostamento cardinalmente valido **`(8,7)` → `(8,8)` al frame 12177**, 12 tentativi, tre direzioni bloccate, nessuna transizione/warp verificata. Il giro **non** è stato completato.
+- Gli eventi `INPUT_DOWN` e `INPUT_UP` del controller sono stati ricostruiti con `research/local_zone_stock_replay.py` assieme al replay iniziale, per confrontare **due mGBA indipendenti** sullo stesso frame di movimento. Risultato frame 12177: **38.400/38.400 pixel RGB centrali esatti**, 0 mismatch; **576.000/576.000 pixel periferici neri**, comportamento previsto negli interni. Questo campione non è una verifica delle pareti o della periferia delle mappe esterne.
+- Prove diagnostiche locali (non committate) in `_migration/Z01-local-joypad-60000.csv`, `_migration/Z01-house-joypad-60000.csv`, `_migration/windows-hd-stock-parity-frame-012177.json`; il replay usato per la prova e la cattura del singolo frame stock sono in `_migration/`. Il test genera esclusivamente osservazioni, non altera ROM/salvataggi.
+- Il salvataggio Flash128 della sessione originale locale non ha firme valide di settori di salvataggio. Una ricerca limitata dei normali percorsi utente `Downloads`, `Documents`, `Desktop` e `Salvataggi_privati` non ha individuato l'originale salvataggio avanzato.
+
+**Aggiornamento delle certificazioni:** restano **0/518 complete**, **29 mappe con archivi storici**, **489 senza**, mentre i campioni stock indipendenti includono ora **tre frame in due mappe** (7000, 10700, 12177; più il frame iniziale 420 senza mappa di campo). I movimenti di queste prove locali sono tenuti separati dai contatori degli archivi storici.
+
 ## Blocco reale per la ricognizione completa
 
 Il solo salvataggio Flash128 della sessione mGBA originale locale (128 KiB) è stato ispezionato **in sola lettura** con `research/save_preflight.py` ed è risultato privo di settori con firma/checksum validi (salvataggio vuoto, non una partita avanzata autentica). L'archivio `fieldwork-inbox/secure-session/transported_save.enc.b64` è cifrato con una chiave che **non è presente localmente**; non è corretto trattarlo come un `.sav`.

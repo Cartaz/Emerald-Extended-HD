@@ -21,6 +21,7 @@ ROM_SHA1 = "1692db322400c3141c5de2db38469913ceb1f4d4"
 PARITY = (
     (7000, "0:9", True),
     (10700, "1:0", False),
+    (12177, "1:0", False),
 )
 FIELDS = (
     "zone", "map_id", "name", "category", "width", "height",

@@ -34,7 +34,7 @@ Prima di caricare un salvataggio avanzato in mGBA stock, ottenere una copia `.sa
 
 ## Test del 6 novembre 2026
 
-- Suite `python -m unittest discover -s tests -v`: **124/124 superati su Windows con GCC**, nessuno saltato. Un test nativo è stato corretto per liberare il DLL caricato prima della cancellazione della directory temporanea; non cambia il comportamento del gioco.
+- Suite `python -m unittest discover -s tests -v`: **134/134 superati su Windows con GCC** nell'ultimo controllo integrale (124 iniziali più 10 nuovi test dei registri/replay, nessuno saltato). Un test nativo e lo script `compare_native.py` sono stati corretti per liberare i DLL caricati prima della cancellazione della directory temporanea; non cambia il comportamento del gioco.
 - Audit `research/rom_audit.py`: SHA-1 e BPEI validi, 518 mappe e 134 connessioni planari censite, nessuna connessione malformata.
 - Build MSYS2 del renderer HD: compilazione C di mGBA e dei due prototipi **PASS**, artefatti in `HD_compilato_locale`.
 - `research/local_bpei_smoke.py` ha completato **420/420 frame** sulla ROM italiana autentica con `local-build/bin/mgba_local_scout.exe` e codifica binaria stdin corretta per Windows. **Non ancora verificati**: boot grafico interattivo con save avanzato, esecuzione dei 20 worker interamente locali, replay stock su tutte le mappe e fedeltà completa del prototipo HD.
@@ -42,6 +42,7 @@ Prima di caricare un salvataggio avanzato in mGBA stock, ottenere una copia `.sa
 ## Controllo completo delle 518 mappe — livello di prova STATICO
 
 - `Controlla_Hoenn_518.bat`: ripete sulla ROM locale tutti gli audit statici, decoder C/Python, archivio e collisioni per 20 zone; esegue la suite di test. Non avvia sopralluoghi virtuali o teletrasporti.
+- `research/local_zone_stock_replay.py`: ricostruisce gli input realmente registrati dal controller Z01, a partire dal replay iniziale di gioco; verifica un frame indipendente stock/HD senza attribuire completamenti falsi. Nuovo campione house `1:0` al frame 12177 con **38.400/38.400 RGB identici** e periferia interna nera.
 - `Apri_Controllo_Hoenn_518.bat`: apre la tabella interattiva offline `local-output\\hoenn_518_2026_11_06\\hoenn_518_dashboard.html`, con tutte le 518 mappe filtrabili per zona, tipo e stato.
 - Resoconto e limiti: `docs/LOCAL_HOENN_518_AUDIT_2026_11_06.md`. **518/518 statiche verificate; 29 con tracciati storici; 489 senza; 0/518 perimetri completi certificati**. Il salvataggio avanzato autentico non è ancora stato recuperato localmente: nessun agente deve descrivere gli obiettivi statici come screenshot di gioco.
 
