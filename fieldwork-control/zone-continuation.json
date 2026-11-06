@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "request_id": "z07-authenticated-stock-full-20261106-01",
+  "request_id": "z08-authenticated-stock-full-20261106-01",
   "mode": "live",
-  "zone": "Z07",
+  "zone": "Z08",
   "frame_budget": 120000,
   "follow_connections": true,
   "follow_warps": true
