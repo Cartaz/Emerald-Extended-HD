@@ -9,11 +9,12 @@ Il dump privato `Pokemon - Versione Smeraldo.gba` era già in questa cartella. �
 
 ## Avvio
 
-- `Avvia_Smeraldo_Originale.bat`: mGBA ufficiale 0.10.5, via `mGBA_stock\mGBA-0.10.5-win64\mGBA.exe`. È il riferimento di fedeltà e la scelta per giocare con veri salvataggi.
+- `Avvia_Smeraldo_Originale.bat`: mGBA ufficiale 0.10.5, via `mGBA_stock\mGBA-0.10.5-win64\mGBA.exe`. Crea una **copia separata** del dump in `Salvataggi_privati\sessioni\originale` e conserva lì i futuri salvataggi; non avvia direttamente il dump sorgente.
 - `Avvia_Smeraldo_HD_Sperimentale.bat`: `HD_prototipo\SmeraldoHD_World.exe` e DLL della build Windows GitHub Actions n. 41883381550, 4 novembre 2026. È **solo un prototipo grafico**, non è verificato su Windows reale e non garantisce salvataggi SRAM persistenti; non usare salvataggi importanti.
 - `Avvia_Smeraldo_HD_Locale.bat`: apre la build compilata direttamente sul PC, in `HD_compilato_locale`. Restano le stesse limitazioni sperimentali sui salvataggi e sul rendering esteso.
 - `Compila_Smeraldo_HD.bat`: compila il fork di ricerca contro il codice **upstream mGBA 0.10.5** presente in `upstream\mgba`, usando la toolchain `C:\msys64` e lo script `scripts\build-local.sh`; log in `_migration\build-local.log`.
 - `Verifica_Smeraldo_Locale.bat`: lancia i test Python senza ROM e l'audit della ROM locale; risultati in `_migration\unittest.log` e `_migration\rom-audit.log`.
+- `Verifica_Parita_HD_Locale.bat`: verifica due processi indipendenti mGBA sugli stessi input/frame (420, 7000 Albanova, 10700 casa), registra report in `_migration` e fallisce se il centro RGB differisce o l'interno non ha periferia nera.
 
 Dipendenze già installate: Python 3.12.10, ambiente `.venv` con `cryptography==46.0.4` e Pillow; mGBA 0.10.5 stock portable; build sperimentale Windows con libmgba.dll e SDL2.dll. Toolchain locale MSYS2/MinGW64 con GCC, CMake, Ninja, pkg-config e SDL2 **già disponibile e utilizzata con successo**. La compilazione del 6 novembre 2026 ha prodotto entrambi gli eseguibili e la DLL mGBA con exit code 0.
 

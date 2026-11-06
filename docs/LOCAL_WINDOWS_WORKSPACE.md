@@ -20,7 +20,7 @@ Data predisposizione: 6 novembre 2026.
 ## Strumenti e avvio
 
 - `mGBA_stock/mGBA-0.10.5-win64/mGBA.exe`: mGBA ufficiale di riferimento.
-- `Avvia_Smeraldo_Originale.bat`: apre la ROM privata in stock mGBA; non modifica la ROM, ma mGBA può scrivere un salvataggio vicino al file del gioco.
+- `Avvia_Smeraldo_Originale.bat`: apre in stock mGBA una **copia di sessione** in `Salvataggi_privati/sessioni/originale/`; conserva i salvataggi accanto alla copia e non scrive nella cartella del dump sorgente.
 - `HD_prototipo/SmeraldoHD_World.exe` e `Avvia_Smeraldo_HD_Sperimentale.bat`: prototipo HD 960×640, **non** il gioco HD completo. Non affidargli salvataggi importanti.
 - `.venv/Scripts/python.exe`: Python locale con `cryptography` e `Pillow`.
 - `Verifica_Smeraldo_Locale.bat`: suite sintetica e audit ROM.
@@ -31,7 +31,8 @@ Data predisposizione: 6 novembre 2026.
 - Audit privato su ROM locale: **518 mappe**, **134 connessioni cardinali**, nessuna connessione ROM malformata.
 - Suite Python ricontrollata con GCC disponibile: **124/124 PASS, zero skip**. Il test nativo che carica una DLL rilascia esplicitamente la libreria su Windows.
 - Albero delle osservazioni: corrispondenza bit-per-bit con GitHub, Git tree sopra.
-- Smoke test sul dump BPEI autentico: `research/local_bpei_smoke.py` con scout Windows compilato localmente, **420/420 frame PASS** dopo correzione dello stdin binario. Non è stata ancora dichiarata una visita completa di Hoenn, né una parità HD generalizzata.
+- Smoke test sul dump BPEI autentico: `research/local_bpei_smoke.py` con scout Windows compilato localmente, **420/420 frame PASS** dopo correzione dello stdin binario.
+- Test stock/HD riproducibile con `Verifica_Parita_HD_Locale.bat`: **3/3 frame verificati (420, 7000, 10700), centro originale 38.400/38.400 RGB identico**, periferia nera 576.000/576.000 pixel nella casa (frame 10700), Albanova HD estesa attiva nel frame 7000. Rapporto in `docs/LOCAL_PARITY_AUDIT_2026_11_06.md`. Non è una certificazione degli sfondi HD periferici né di tutti i perimetri.
 
 ## Salvataggi privati
 
