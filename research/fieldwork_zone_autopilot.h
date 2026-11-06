@@ -217,15 +217,21 @@ static int zone_load_warps(ZoneAuto*a,const char*filename){
   }
   ZoneMap*m=zone_lookup(a,g,n);
   ZoneMap*dest=zone_lookup(a,dg,dn);
+  /* Door entrances step INTO a warp; original arrow-warp exits can
+   * require stepping OUT of the warp tile, notably at map bottom edges.
+   * These are input hypotheses only, never a fabricated map transition. */
+  int into=(dir==1&&(ax==x&&ay==y-1))||
+           (dir==2&&(ax==x&&ay==y+1))||
+           (dir==3&&(ax==x+1&&ay==y))||
+           (dir==4&&(ax==x-1&&ay==y));
+  int outward=m&&ax==x&&ay==y&&
+       ((dir==1&&y==m->height-1)||(dir==2&&y==0)||
+        (dir==3&&x==0)||(dir==4&&x==m->width-1));
   if(!m||!dest||(g==dg&&n==dn)||index<0||index>96||
      x<0||y<0||x>=m->width||y>=m->height||
      ax<0||ay<0||ax>=m->width||ay>=m->height||
      !m->free_tiles[ay*m->width+ax]||dir<1||dir>4||
-     elev<0||elev>255||
-     (dir==1&&(ax!=x||ay!=y-1))||
-     (dir==2&&(ax!=x||ay!=y+1))||
-     (dir==3&&(ax!=x+1||ay!=y))||
-     (dir==4&&(ax!=x-1||ay!=y))){
+     elev<0||elev>255||!(into||outward)){
    free(line);fclose(f);return -35;
   }
   for(int k=0;k<a->warp_count;k++){
@@ -240,7 +246,7 @@ static int zone_load_warps(ZoneAuto*a,const char*filename){
  free(line);fclose(f);
  return 1;
 }
-/* BFS selects a walkable approach to an unvisited original warp destination.
+/* BFS selects a walkable approach OR original-edge departure to a warp.
  * Never infer that the warp actually happened from the static event pointer. */
 static int zone_choose_warp(ZoneAuto*a,ZoneMap*m,int x,int y,int*warp_id,int allow_parent){
  int w=m->width,h=m->height;

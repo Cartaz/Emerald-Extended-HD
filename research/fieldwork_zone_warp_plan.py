@@ -59,10 +59,14 @@ def read_warp_events(rom: ROM, maps: list[dict]) -> list[dict]:
 
 def warp_approaches(warp: dict, width: int, height: int,
                     free: list[bool]) -> list[tuple[int, int, int]]:
-    """Four cardinal approaches to a genuine warp coordinate, *ROM-static*.
+    """Bounded cardinal joypad hypotheses for one REAL ROM MapEvents warp.
 
-    Prefer north-facing entrance from the tile just south (doors). Remaining
-    approach directions are hypotheses for stairs and non-door event warps.
+    A normal doorway triggers when entering its warp tile. Arrow-warp
+    metatiles instead trigger when leaving the tile in a fixed direction
+    (as documented in the original pokeemerald engine). A warp on an outer
+    layout edge can therefore require pressing OUT from its own coordinate.
+    That press is only an unverified hypothesis; original-core map ID changes
+    alone prove any resulting transition.
     """
     if (not 1 <= width <= 160 or not 1 <= height <= 160
         or len(free) != width * height):
@@ -70,11 +74,25 @@ def warp_approaches(warp: dict, width: int, height: int,
     x, y = int(warp["x"]), int(warp["y"])
     if not (0 <= x < width and 0 <= y < height):
         raise ValueError("Untrusted warp coordinate")
+    choices: list[tuple[int, int, int]] = []
+    if free[y * width + x]:
+        # Direction enum: SOUTH=1, NORTH=2, WEST=3, EAST=4.
+        # Never add speculative outside presses without a genuine warp event
+        # at the last physical tile of the original ROM layout.
+        if y == height - 1:
+            choices.append((x, y, 1))
+        if y == 0:
+            choices.append((x, y, 2))
+        if x == 0:
+            choices.append((x, y, 3))
+        if x == width - 1:
+            choices.append((x, y, 4))
     approaches = ((x, y+1, 2), (x+1, y, 3),
                   (x-1, y, 4), (x, y-1, 1))
-    return [(ax, ay, direction) for ax, ay, direction in approaches
-            if 0 <= ax < width and 0 <= ay < height
-            and free[ay * width + ax]]
+    choices.extend((ax, ay, direction) for ax, ay, direction in approaches
+                   if 0 <= ax < width and 0 <= ay < height
+                   and free[ay * width + ax])
+    return choices
 
 
 def generate_zone_warp_candidates(rom_data: bytes, zone: str,

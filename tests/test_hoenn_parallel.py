@@ -9,6 +9,7 @@ import unittest
 
 from research.aggregate_hoenn_fieldwork import summarize
 from research.fieldwork_zone_plan import connection_exit_candidates, outside_frontier, zone_inventory
+from research.fieldwork_zone_warp_plan import warp_approaches
 from research.hoenn_one_zone_control import validate_request as validate_one_zone_request, request_from_event
 from research.hoenn_matrix_control import (
     ALLOWED_FIELDS, EXPECTED_ZONES, select_request, validate_request,
@@ -104,6 +105,42 @@ class ZoneFrontierTests(unittest.TestCase):
             with self.subTest(code=code, offset=offset):
                 with self.assertRaises(ValueError):
                     connection_exit_candidates(src, dst, code, offset, first, second)
+
+
+
+
+class OriginalArrowWarpExitTests(unittest.TestCase):
+    """Original-ROM warp positions and ROM-free arrow-exit direction hypotheses."""
+
+    def test_pacifidlog_house5_south_edge_warp_departure(self):
+        # Original map is 10x9, source warp events at (4,8) and (5,8).
+        walkable = [True] * (10 * 9)
+        for x in (4, 5):
+            choices = warp_approaches({"x": x, "y": 8}, 10, 9, walkable)
+            self.assertEqual(choices[0], (x, 8, 1))
+            self.assertIn((x, 7, 1), choices)
+            self.assertEqual(len(choices), len(set(choices)))
+
+    def test_interior_warp_does_not_invent_outward_exit(self):
+        walkable = [True] * 25
+        choices = warp_approaches({"x": 2, "y": 2}, 5, 5, walkable)
+        self.assertEqual(len(choices), 4)
+        self.assertNotIn((2, 2, 1), choices)
+        self.assertNotIn((2, 2, 2), choices)
+
+    def test_corner_exit_only_valid_boundary_directions(self):
+        walkable = [True] * 12
+        choices = warp_approaches({"x": 0, "y": 2}, 4, 3, walkable)
+        self.assertEqual(choices[:2], [(0, 2, 1), (0, 2, 3)])
+        self.assertNotIn((0, 2, 2), choices)
+        self.assertNotIn((0, 2, 4), choices)
+
+    def test_unwalkable_warp_cannot_be_outward_seed(self):
+        walkable = [True] * 12
+        walkable[2 * 4 + 1] = False
+        choices = warp_approaches({"x": 1, "y": 2}, 4, 3, walkable)
+        self.assertNotIn((1, 2, 1), choices)
+        self.assertIn((1, 1, 1), choices)
 
 
 

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "../research/fieldwork_zone_autopilot.h"
 
 #define FAKE_SAVE_PTR 0x020259b8u
@@ -230,6 +231,39 @@ static void test_original_cardinal_parent_return_is_demand_driven(void) {
  assert(trace_contains(agent.log,"LINK_VERIFIED"));
  zone_close(&agent);
 }
+/* A bottom-row arrow warp is triggered by a real SOUTH joypad press
+ * from ON the original WarpEvent tile, not necessarily by stepping onto it.
+ * A warp is verified only after the mGBA original map ID actually changes.
+ */
+static void test_original_arrow_warp_departure_needs_real_map_id(void) {
+ struct mCore core;ZoneAuto agent;initialize(&core,&agent);
+ agent.pending_link=-1;agent.pending_warp=-1;agent.explore_warps=1;
+ /* Authentic shared House5 layout: 10x9, bottom warp at 4:8. */
+ agent.maps[0].group=7;agent.maps[0].number=6;
+ agent.maps[0].width=10;agent.maps[0].height=9;
+ agent.maps[1].group=0;agent.maps[1].number=15;
+ char path[]="/tmp/smeraldo-arrow-warp-XXXXXX";
+ int fd=mkstemp(path);assert(fd>=0);
+ FILE*f=fdopen(fd,"w");assert(f);
+ fputs("group,number,dest_group,dest_number,warp_index,x,y,approach_x,approach_y,direction,elevation\n",f);
+ fputs("7,6,0,15,0,4,8,4,8,1,0\n",f);
+ assert(fclose(f)==0);
+ assert(zone_load_warps(&agent,path)==1);
+ assert(unlink(path)==0);
+ assert(agent.warp_count==1);
+ int chosen=-1;
+ assert(zone_choose_warp(&agent,&agent.maps[0],4,8,&chosen,0)==1);
+ assert(chosen==0);
+ /* Planning a real input never mints a verified warp. */
+ assert(agent.warps_verified==0);
+ agent.pending_warp=chosen;
+ fake_position(0,15,9,9);
+ zone_tick(&agent,&core,500);
+ assert(agent.warps_verified==1);
+ assert(trace_contains(agent.log,"WARP_VERIFIED"));
+ zone_close(&agent);
+}
+
 int main(void) {
  test_transitional_outside_layout_confirms_only_real_target();
  test_unverified_connection_times_out_without_fake_warp();
@@ -242,6 +276,7 @@ int main(void) {
  test_only_original_parent_can_be_revisited_after_new_targets();
  test_prefer_unvisited_warp_over_already_visited_parent();
  test_original_cardinal_parent_return_is_demand_driven();
+ test_original_arrow_warp_departure_needs_real_map_id();
  puts("Synthetic cardinal transition grace / real warp / fail-closed tests passed");
  return 0;
 }
