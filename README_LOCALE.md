@@ -39,6 +39,12 @@ Prima di caricare un salvataggio avanzato in mGBA stock, ottenere una copia `.sa
 - Build MSYS2 del renderer HD: compilazione C di mGBA e dei due prototipi **PASS**, artefatti in `HD_compilato_locale`.
 - `research/local_bpei_smoke.py` ha completato **420/420 frame** sulla ROM italiana autentica con `local-build/bin/mgba_local_scout.exe` e codifica binaria stdin corretta per Windows. **Non ancora verificati**: boot grafico interattivo con save avanzato, esecuzione dei 20 worker interamente locali, replay stock su tutte le mappe e fedeltà completa del prototipo HD.
 
+## Controllo completo delle 518 mappe — livello di prova STATICO
+
+- `Controlla_Hoenn_518.bat`: ripete sulla ROM locale tutti gli audit statici, decoder C/Python, archivio e collisioni per 20 zone; esegue la suite di test. Non avvia sopralluoghi virtuali o teletrasporti.
+- `Apri_Controllo_Hoenn_518.bat`: apre la tabella interattiva offline `local-output\\hoenn_518_2026_11_06\\hoenn_518_dashboard.html`, con tutte le 518 mappe filtrabili per zona, tipo e stato.
+- Resoconto e limiti: `docs/LOCAL_HOENN_518_AUDIT_2026_11_06.md`. **518/518 statiche verificate; 29 con tracciati storici; 489 senza; 0/518 perimetri completi certificati**. Il salvataggio avanzato autentico non è ancora stato recuperato localmente: nessun agente deve descrivere gli obiettivi statici come screenshot di gioco.
+
 ## Regole per gli agenti successivi
 
 **Lavorare localmente in questa cartella come sorgente principale**. Non avviare GitHub Actions o importatori da GitHub, non effettuare push senza richiesta esplicita. Consultare `AGENTS.md`, `docs\ROM_BOOTSTRAP_BPEI.md`, `docs\HOENN_20_JOB_COORDINATOR.md`, `docs\fieldwork-zones\PROTOCOLLO.md` come documentazione delle regole di fedeltà, distinguendo sempre i vecchi comandi CI dal percorso locale. Niente teleport, hack della ROM, screenshot inventati o completamenti del perimetro non certificati. Il gioco originale in mGBA stock resta l'autorità; la periferia HD non verificata rimane nera.
