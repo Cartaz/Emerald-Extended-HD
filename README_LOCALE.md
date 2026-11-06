@@ -1,0 +1,40 @@
+# Emerald HD — ambiente di sviluppo locale (Windows 11)
+
+## Percorso e origine
+
+Workspace: `C:\Giochi\Sviluppo\Emerald HD`.
+Importazione dalla repository privata `Cartaz/Pokemon-emerald-extended-HD-research`, branch `main`, commit GitHub `5edd2b4d37ffd27c79c5f9e81bee817a4ca0486b` (6 novembre 2026). I dati di ricerca e le coppie di screenshot sono stati scaricati e confrontati con gli hash Git sorgente. Il collegamento GitHub sul PC non è autenticato: **nessuna sincronizzazione automatica o push configurato**.
+
+Il dump privato `Pokemon - Versione Smeraldo.gba` era già in questa cartella. È stato lasciato intatto e verificato come BPEI, 16 MiB, SHA-1 `1692db322400c3141c5de2db38469913ceb1f4d4`. Non modificare, committare, sincronizzare o pubblicare ROM, salvataggi o chiavi.
+
+## Avvio
+
+- `Avvia_Smeraldo_Originale.bat`: mGBA ufficiale 0.10.5, via `mGBA_stock\mGBA-0.10.5-win64\mGBA.exe`. È il riferimento di fedeltà e la scelta per giocare con veri salvataggi.
+- `Avvia_Smeraldo_HD_Sperimentale.bat`: `HD_prototipo\SmeraldoHD_World.exe` e DLL della build Windows GitHub Actions n. 41883381550, 4 novembre 2026. È **solo un prototipo grafico**, non è verificato su Windows reale e non garantisce salvataggi SRAM persistenti; non usare salvataggi importanti.
+- `Verifica_Smeraldo_Locale.bat`: lancia i test Python senza ROM e l'audit della ROM locale; risultati in `_migration\unittest.log` e `_migration\rom-audit.log`.
+
+Dipendenze già installate: Python 3.12.10, ambiente `.venv` con `cryptography==46.0.4` e Pillow; mGBA 0.10.5 stock portable; build sperimentale Windows con libmgba.dll e SDL2.dll. La compilazione C locale di una nuova build HD richiede ancora CMake, Ninja, compilatore e configurazione appropriata.
+
+## Salvataggi di gioco
+
+In `fieldwork-inbox\secure-session` sono presenti `transported_save.enc.b64`, `receiver_private.enc.b64` e `receiver_public.b64` importati dal repository. Si tratta di un salvataggio **cifrato**, NON di un `.sav` caricabile da mGBA. Il ripristino con `research\private_fieldwork_transport.py` richiede la chiave AES-256-GCM `EMERALD_ROM_AES256_KEY_B64`, disponibile ai precedenti workflow Actions ma **non presente sul PC**. Non richiedere che venga incollata in chat, commit, log o script.
+
+Prima di caricare un salvataggio avanzato in mGBA stock, ottenere una copia `.sav` autentica (Flash128 da 131072 byte) oppure ripristinare in ambiente locale il salvataggio cifrato con il segreto disponibile al proprietario. Proteggere e fare backup dei salvataggi: il renderer HD sperimentale non è idoneo all'uso per una partita importante.
+
+## Materiale migrato
+
+- `research`: strumenti di audit/render, bridge mGBA, controller e replay reali delle 20 zone.
+- `tests`, `data`, `docs`, `docs\fieldwork-results\Z01..Z20`, `docs\fieldwork-zones`, `.github\workflows`, `fieldwork-control`: implementazione e tracciabilità precedenti.
+- `osservazioni sul campo`: **3375 file originali della repository** (circa 110 MB), compresi screenshot 240x160, HD 960x640, tracce e manifest. La presenza degli screenshot non implica il completamento certificato dei perimetri.
+- `mGBA_stock`, `HD_prototipo`: emulatori separati dalla ROM.
+- `_migration`: log, script e copie di lavoro tecniche locali, non da versionare.
+
+## Test del 6 novembre 2026
+
+- Suite `python -m unittest discover -s tests -v`: 124 test lanciati, 122 riusciti e 2 saltati. Un'asserzione sui permessi POSIX è stata resa condizionale per Windows; non cambia il comportamento del gioco.
+- Audit `research/rom_audit.py`: SHA-1 e BPEI validi, 518 mappe e 134 connessioni planari censite, nessuna connessione malformata.
+- **Non ancora verificati**: boot grafico interattivo su Windows con salvataggio avanzato, esecuzione dei 20 worker di ricognizione interamente locale, replay indipendente stock per tutte le mappe e fedeltà completa del prototipo HD.
+
+## Regole per gli agenti successivi
+
+**Lavorare localmente in questa cartella come sorgente principale**. Non avviare GitHub Actions o importatori da GitHub, non effettuare push senza richiesta esplicita. Consultare `AGENTS.md`, `docs\ROM_BOOTSTRAP_BPEI.md`, `docs\HOENN_20_JOB_COORDINATOR.md`, `docs\fieldwork-zones\PROTOCOLLO.md` come documentazione delle regole di fedeltà, distinguendo sempre i vecchi comandi CI dal percorso locale. Niente teleport, hack della ROM, screenshot inventati o completamenti del perimetro non certificati. Il gioco originale in mGBA stock resta l'autorità; la periferia HD non verificata rimane nera.

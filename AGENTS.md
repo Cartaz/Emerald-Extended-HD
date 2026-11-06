@@ -1,10 +1,17 @@
 # Agent guide — Pokémon Emerald Extended HD
 
+
 This repository is a research/prototype project, NOT a finished emulator modification.
 
-## START HERE — encrypted BPEI boot and parallel fieldwork (all new agents)
+## LOCAL-FIRST OVERRIDE — Windows development (6 November 2026)
 
-**Before any attempt to open the ROM or move the player**, read [docs/ROM_BOOTSTRAP_BPEI.md](docs/ROM_BOOTSTRAP_BPEI.md). The ROM is an **AES-256-GCM encrypted envelope**, not a .gba; use the existing authorized GitHub Actions `secure-rom-audit.yml` and `secure-mgba-boot.yml` + the verified memory-only loader `research/secure_mgba_boot.py`. Never request, print, extract, version, or expose `EMERALD_ROM_AES256_KEY_B64` or plaintext ROM; secret access through a GitHub connection is not assumed. Boot-only test is **not** a fieldwork completion.
+The authoritative working folder is now `C:\Giochi\Sviluppo\Emerald HD`. Read `README_LOCALE.md` before executing tests or fieldwork. Use the pre-existing local, SHA-1-verified BPEI user dump, `mGBA_stock` for the unmodified baseline, and `HD_prototipo` only for experimental rendering. All fieldwork and new development must take place locally unless the owner specifically requests GitHub synchronization. **Do not trigger or assume GitHub Actions, upload the user dump, or fabricate observations.**
+
+The GitHub-specific encrypted boot and 20-job coordination sections below document the **previous** private CI infrastructure. They are retained for provenance, but do not supersede this local-first instruction. The imported encrypted `fieldwork-inbox/secure-session/transported_save.enc.b64` cannot be played or decrypted locally without its separate original key; do not claim a stock save is available. Preserve original-first authenticity and black unknown HD pixels exactly as described below.
+
+## Historical GitHub Actions instructions — encrypted BPEI boot and parallel fieldwork
+
+**For interpreting the former encrypted GitHub CI boot**, read [docs/ROM_BOOTSTRAP_BPEI.md](docs/ROM_BOOTSTRAP_BPEI.md). The **remote GitHub copy** of the ROM is an **AES-256-GCM encrypted envelope**, not a .gba; the historical Actions used `secure-rom-audit.yml` and `secure-mgba-boot.yml` + the verified memory-only loader `research/secure_mgba_boot.py`. Local work uses the already verified personal .gba dump and stock mGBA 0.10.5 instead. Do not start the old Actions. Never request, print, extract, version, or expose `EMERALD_ROM_AES256_KEY_B64` or plaintext ROM; secret access through a GitHub connection is not assumed. Boot-only test is **not** a fieldwork completion.
 
 **20-job coordinator:** [docs/HOENN_20_JOB_COORDINATOR.md](docs/HOENN_20_JOB_COORDINATOR.md). A single authorized change to `fieldwork-control/launch.json` on `main` starts all twenty isolated zone jobs. `dry-run` validates, `live` uses the authenticated original ROM and private saves. Jobs are deterministic mGBA workers, NOT twenty AI agents. Remote zones without an authentic start must report `BLOCKED_START_OR_NO_ACCESS`; never teleport or fabricate a visit. No worker automatically pushes to `main`. **Never trigger a paid live run without explicit user instruction.**
 

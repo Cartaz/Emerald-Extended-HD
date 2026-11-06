@@ -39,3 +39,33 @@ EMERALD_ROM_AES256_KEY_B64.txt
 # Authorized in-game screenshots are research evidence in this PRIVATE repo.
 # Only PNGs under the controlled fieldwork directory may be committed.
 !osservazioni sul campo/**/*.png
+
+# Windows-only migrated environment and personal research runtime
+mGBA_stock/
+HD_prototipo/
+HD_compilato_locale/
+upstream/
+_migration/
+local-output/
+fieldwork-inbox/
+local_preflight.ps1
+local_probe.ps1
+*.transfer-part
+*.migration-part
+
+# Windows workstation: local tools, migration caches, plaintext user sessions
+/_migration/
+/mGBA_stock/
+/HD_prototipo/
+/Salvataggi_privati/
+/local-output/
+/upstream/
+/local-build/
+/*.exe
+/*.dll
+/*.7z
+/*.zip
+/*.sav
+/*.gba
+/local_preflight.ps1
+/local_probe.ps1
