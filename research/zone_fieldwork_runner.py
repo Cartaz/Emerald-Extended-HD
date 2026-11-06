@@ -338,10 +338,9 @@ def independent_stock(raw: bytes, save: Path, temp: Path,
                 return {"status": "REPLAY_INPUT_CONFLICT", "frame": event[0]}
             continue
         script_events.append(event)
+    # Every retained frontier pair must be compared against an independent
+    # stock process. A 12-frame sample is diagnostic, never an audit.
     unique = sorted(set(samples))
-    if len(unique) > 12:
-        unique = [unique[i * (len(unique)-1) // 11] for i in range(12)]
-        unique = sorted(set(unique))
     input_file = temp / "stock_inputs.txt"
     frame_file = temp / "stock_frames.txt"
     input_file.write_text(
@@ -372,6 +371,11 @@ def independent_stock(raw: bytes, save: Path, temp: Path,
         "mismatched_frames": [f for f, crc in unique if stock.get(f) != crc],
         "note": "Sample parity is NOT exhaustive zone verification."
     }
+
+
+def stock_parity_passed(parity: dict) -> bool:
+    """Only a completed, independently matching replay clears the QA gate."""
+    return parity.get("status") == "PASS" and parity.get("sampled_frames", 0) > 0 and parity.get("matching_frames", -1) == parity.get("sampled_frames")
 
 
 def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
@@ -455,7 +459,9 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
         del raw
         if process.returncode != 0:
             report["status"] = "EMULATOR_FAILED"
-        elif parity["status"] in ("MISMATCH", "REPLAY_INPUT_CONFLICT", "STOCK_EXECUTION_FAILED"):
+        elif not stock_parity_passed(parity):
+            # Fail closed: missing samples, absent autopilot start, and future
+            # unknown replay outcomes cannot certify authentic stock parity.
             report["status"] = "PARITY_FAILURE"
         return report
 

@@ -301,6 +301,32 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(stock.read_bytes(), b"A" * 131072)
             self.assertEqual(stock.stat().st_mode & 0o777, 0o600)
 
+    def test_independent_stock_compares_every_retained_frontier_frame(self):
+        # Synthetic CRCs only: no ROM, save, emulator, or commercial assets.
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from research.zone_fieldwork_runner import independent_stock
+        with tempfile.TemporaryDirectory() as d:
+            temp = Path(d)
+            (temp / "zone_autonav.csv").write_text(
+                "frame,event,group,number,x,y,direction,attempt,detail\n"
+                "100,START,0,0,1,1,-1,0,verified_original_ram\n",
+                encoding="utf-8")
+            samples = [(200 + i, 0x1000 + i) for i in range(15)]
+            stdout = "".join(
+                f"STOCK_RGB_CRC {frame} {crc:08x}\n"
+                for frame, crc in samples).encode("ascii")
+            fake = SimpleNamespace(returncode=0, stdout=stdout)
+            with patch("research.zone_fieldwork_runner.safe_subprocess",
+                       return_value=fake):
+                result = independent_stock(
+                    b"synthetic", temp / "unused.sav", temp, [], samples)
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["sampled_frames"], 15)
+            self.assertEqual(result["matching_frames"], 15)
+            self.assertEqual(
+                len((temp / "stock_frames.txt").read_text().splitlines()), 15)
+
     def test_stock_parity_rejects_invalid_initial_save(self):
         with tempfile.TemporaryDirectory() as d:
             directory = Path(d)
