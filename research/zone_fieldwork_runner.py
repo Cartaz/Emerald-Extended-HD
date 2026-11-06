@@ -248,6 +248,10 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
             "status": map_status, "complete": False,
             "trace_steps": len(trace), "unique_visited_tiles": len(visited),
             "perimeter_screenshot_pairs": len(seen_photos),
+            "contour_edges_verified": sum(
+                a.get("event") == "CONTOUR_EDGE_VERIFIED"
+                and int(a["group"]) == g and int(a["number"]) == n
+                for a in actions),
             "frontier_static_candidates": sum(c == "1" for c in nav[key]["goal"]),
             "independent_stock_parity": "NOT_DONE",
             "physical_perimeter_exhaustive": False,
@@ -269,6 +273,14 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "observed_maps": sum(m["trace_steps"] > 0 for m in map_results),
         "controller_started": bool(started),
         "controller_blocked_joypad_edges": sum(r.get("event") == "BLOCKED" for r in actions),
+        "controller_contour_edges_verified": sum(
+            r.get("event") == "CONTOUR_EDGE_VERIFIED" for r in actions),
+        "controller_contour_follow_steps": sum(
+            r.get("event") == "CONTOUR_FOLLOW" for r in actions),
+        "controller_contour_known_route_steps": sum(
+            r.get("event") == "CONTOUR_KNOWN_ROUTE" for r in actions),
+        "controller_contour_static_route_steps": sum(
+            r.get("event") == "CONTOUR_STATIC_ROUTE" for r in actions),
         "controller_warps": sum(r.get("event") == "WARP" for r in actions),
         "controller_links_verified": sum(r.get("event") == "LINK_VERIFIED" for r in actions),
         "controller_links_blocked": sum(r.get("event") == "LINK_BLOCKED" for r in actions),
@@ -305,7 +317,7 @@ def collect(out: Path, temp: Path, zone: str, zone_maps: list[dict],
         "status": ("IN_PROGRESS" if observed else
                    "BLOCKED_START_OR_NO_ACCESS" if not started else
                    "NO_CONFIRMED_MOVEMENT"),
-        "note": "No zone/map certification inferred, even when static goals exhaust."
+        "note": "Contour edges require original-core cardinal displacements. Static goals, blocked edges and exhaustion are never proof of perimeter completeness."
     }
     return report, samples
 

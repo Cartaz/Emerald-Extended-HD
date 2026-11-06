@@ -6,14 +6,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "fieldwork_contour.h"
 #define ZONE_MAX_MAPS 64
 #define ZONE_MAX_CELLS 25600
 #define ZONE_MAX_LINKS 4096
 #define ZONE_MAX_WARPS 4096
 typedef struct {
  int group,number,width,height;
- unsigned char *free_tiles,*goals,*visited,*blocked;
- unsigned long goals_total,goals_seen;
+ unsigned char *free_tiles,*goals,*visited,*blocked,*walked;
+ unsigned long goals_total,goals_seen,contour_edges;
+ int heading;
  int entered,has_parent,parent_group,parent_number,returned;
 } ZoneMap;
 typedef struct {
@@ -93,7 +95,9 @@ static int zone_load(ZoneAuto*a,const char*filename){
   m->goals=calloc(cells,1);
   m->visited=calloc(cells,1);
   m->blocked=calloc(cells*4,1);
-  if(!m->free_tiles||!m->goals||!m->visited||!m->blocked){
+  m->walked=calloc(cells*4,1);
+  m->heading=-1;
+  if(!m->free_tiles||!m->goals||!m->visited||!m->blocked||!m->walked){
    free(line);fclose(f);return -7;
   }
   for(size_t i=0;i<cells;i++){
@@ -340,31 +344,19 @@ static void zone_close(ZoneAuto*a){
  for(int i=0;i<a->count;i++){
   ZoneMap*m=&a->maps[i];
   free(m->free_tiles);free(m->goals);free(m->visited);free(m->blocked);
+  free(m->walked);
  }
 }
-static int zone_choose(ZoneMap*m,int x,int y){
- int w=m->width,h=m->height;
- if(x<0||y<0||x>=w||y>=h)return -1;
- int root=y*w+x;
- if(!m->free_tiles[root])return -1;
- int q[ZONE_MAX_CELLS],prev[ZONE_MAX_CELLS],directions[ZONE_MAX_CELLS];
- unsigned char seen[ZONE_MAX_CELLS]={0};
- int head=0,count=1,target=-1;
- q[0]=root;prev[root]=-1;directions[root]=-1;seen[root]=1;
- while(head<count){
-  int at=q[head++];
-  if(m->goals[at]&&!m->visited[at]){target=at;break;}
-  for(int d=0;d<4;d++){
-   int nx=at%w+zone_dx[d],ny=at/w+zone_dy[d];
-   if(nx<0||ny<0||nx>=w||ny>=h||m->blocked[at*4+d])continue;
-   int next=ny*w+nx;
-   if(seen[next]||!m->free_tiles[next])continue;
-   q[count]=next;prev[next]=at;directions[next]=d;seen[next]=1;count++;
-  }
- }
- if(target<0)return -1;
- while(prev[target]>=0&&prev[target]!=root)target=prev[target];
- return prev[target]<0?-1:directions[target];
+/* Contour-first; route over verified edges before static hypotheses.
+ * Exhaustion never certifies physical perimeter completion. */
+static SmContourGrid zone_contour_grid(ZoneMap*m){
+ SmContourGrid g={m->width,m->height,m->free_tiles,m->goals,
+                  m->visited,m->blocked,m->walked};
+ return g;
+}
+static int zone_choose(ZoneMap*m,int x,int y,int*mode){
+ SmContourGrid g=zone_contour_grid(m);
+ return sm_contour_choose(&g,x,y,m->heading,mode);
 }
 static void zone_press(ZoneAuto*a,int dir,int x,int y,int hold,unsigned frame){
  a->dir=dir;a->from_x=x;a->from_y=y;a->keys=zone_key[dir];
@@ -565,6 +557,14 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
            frame,g,n,x,y,a->dir,a->attempts);
   }else{
    a->moved++;
+   SmContourGrid grid=zone_contour_grid(m);
+   int edge=sm_contour_record(&grid,a->from_x,a->from_y,x,y);
+   if(edge>=0)m->heading=a->dir;
+   if(edge>0){
+    m->contour_edges++;
+    fprintf(a->log,"%u,CONTOUR_EDGE_VERIFIED,%d,%d,%d,%d,%d,%lu,from=%d:%d;to=%d:%d\n",
+            frame,g,n,x,y,a->dir,a->attempts,a->from_x,a->from_y,x,y);
+   }
    fprintf(a->log,"%u,MOVED,%d,%d,%d,%d,%d,%lu,real_ram_displacement\n",
            frame,g,n,x,y,a->dir,a->attempts);
   }
@@ -583,7 +583,8 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
   a->phase=0;
  }
  if(a->phase==0){
-  int direction=zone_choose(m,x,y);
+  int mode=0;
+  int direction=zone_choose(m,x,y,&mode);
   int candidate=-1,warp=-1;
   /* First try NEW owned maps by cardinal links or game warp events.
    * Only then backtrack to the last ACTUALLY observed parent map.
@@ -624,6 +625,12 @@ static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
    zone_finish(a,"frontier_exhausted_or_unreachable",frame,x,y);return;
   }
   if(a->attempts>=12000){zone_finish(a,"attempt_budget_exceeded",frame,x,y);return;}
+  if(mode&&candidate<0&&warp<0){
+   const char*kind=mode==SM_CONTOUR_FOLLOW?"CONTOUR_FOLLOW":
+       mode==SM_CONTOUR_KNOWN_ROUTE?"CONTOUR_KNOWN_ROUTE":"CONTOUR_STATIC_ROUTE";
+   fprintf(a->log,"%u,%s,%d,%d,%d,%d,%d,%lu,planner_only_not_evidence\n",
+           frame,kind,g,n,x,y,direction,a->attempts);
+  }
   a->pending_link=candidate;a->pending_warp=warp;
   zone_press(a,direction,x,y,warp>=0?14:6,frame);
   if(a->attempts%20==0)fflush(a->log);

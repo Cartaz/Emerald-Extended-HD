@@ -34,7 +34,8 @@ static void initialize(struct mCore *core,ZoneAuto *agent) {
   m->group=0;m->number=k==0?9:16;m->width=20;m->height=20;
   m->free_tiles=malloc(400);m->goals=calloc(400,1);
   m->visited=calloc(400,1);m->blocked=calloc(400*4,1);
-  assert(m->free_tiles&&m->goals&&m->visited&&m->blocked);
+  m->walked=calloc(400*4,1);m->heading=-1;
+  assert(m->free_tiles&&m->goals&&m->visited&&m->blocked&&m->walked);
   memset(m->free_tiles,1,400);
  }
  agent->pending_link=0;agent->pending_warp=-1;agent->link_count=1;
@@ -200,7 +201,8 @@ static void test_prefer_unvisited_warp_over_already_visited_parent(void) {
  other->group=2;other->number=0;other->width=20;other->height=20;
  other->free_tiles=malloc(400);other->goals=calloc(400,1);
  other->visited=calloc(400,1);other->blocked=calloc(400*4,1);
- assert(other->free_tiles&&other->goals&&other->visited&&other->blocked);
+ other->walked=calloc(400*4,1);other->heading=-1;
+ assert(other->free_tiles&&other->goals&&other->visited&&other->blocked&&other->walked);
  memset(other->free_tiles,1,400);
  agent.warps[1]=(ZoneWarp){0,9,2,0,1,14,0,14,1,2,0,0};
  int selected=-1;
