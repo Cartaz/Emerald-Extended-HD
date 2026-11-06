@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if exist "C:\msys64\mingw64\bin\gcc.exe" set "PATH=C:\msys64\mingw64\bin;C:\msys64\usr\bin;%PATH%"
 if not exist "_migration" mkdir "_migration"
 set "PY=%~dp0.venv\Scripts\python.exe"
 if not exist "%PY%" (echo ERRORE: ambiente Python non trovato.& exit /b 1)

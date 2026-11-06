@@ -18,6 +18,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
 #include <zlib.h>
 
 #define ROM_SIZE (16u * 1024u * 1024u)
@@ -40,6 +44,13 @@ static void screenshot(const char*base,unsigned frame,const color_t *pixels) {
     fprintf(stderr,"local-shot:%u\n",frame);
 }
 int main(int argc,char**argv) {
+#ifdef _WIN32
+    /* Binary ROM input: Windows CRT text mode translates bytes (CR/LF, ^Z). */
+    if (_setmode(_fileno(stdin), _O_BINARY) == -1) {
+        perror("set stdin binary mode");
+        return 1;
+    }
+#endif
     unsigned frames=6000,interval=600,start_shots=0;
     const char *prefix=NULL,*script=NULL,*samples_path=NULL;
     unsigned *sample_frames=NULL,nsamples=0,sample_index=0;

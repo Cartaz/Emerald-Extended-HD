@@ -1,10 +1,13 @@
 @echo off
 setlocal
-cd /d "%~dp0HD_prototipo"
-set "ROM=%~dp0Pokemon - Versione Smeraldo.gba"
-if not exist "SmeraldoHD_World.exe" (echo ERRORE: prototipo non presente.& pause & exit /b 1)
-if not exist "%ROM%" (echo ERRORE: dump originale non presente.& pause & exit /b 1)
-echo PROTOTIPO SPERIMENTALE: non usare salvataggi importanti.
-echo Le aree fuori dalla schermata originale non sono ancora completamente verificate.
-"SmeraldoHD_World.exe" --rom "%ROM%"
+set "ROOT=%~dp0"
+set "ROM=%ROOT%Pokemon - Versione Smeraldo.gba"
+set "EXE=%ROOT%local-build\bin\SmeraldoHD_World.exe"
+if not exist "%EXE%" set "EXE=%ROOT%HD_prototipo\SmeraldoHD_World.exe"
+if not exist "%EXE%" (echo ERRORE: build HD assente. Esegui Compila_Smeraldo_HD_Locale.bat.& pause & exit /b 1)
+if not exist "%ROM%" (echo ERRORE: dump originale assente.& pause & exit /b 1)
+echo Prototipo HD senza audio e senza persistenza affidabile dei salvataggi.
+echo Le aree non verificate della visuale HD devono rimanere nere.
+cd /d "%ROOT%"
+"%EXE%" --rom "%ROM%"
 if errorlevel 1 pause

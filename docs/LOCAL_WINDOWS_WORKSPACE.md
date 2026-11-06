@@ -24,14 +24,14 @@ Data predisposizione: 6 novembre 2026.
 - `HD_prototipo/SmeraldoHD_World.exe` e `Avvia_Smeraldo_HD_Sperimentale.bat`: prototipo HD 960×640, **non** il gioco HD completo. Non affidargli salvataggi importanti.
 - `.venv/Scripts/python.exe`: Python locale con `cryptography` e `Pillow`.
 - `Verifica_Smeraldo_Locale.bat`: suite sintetica e audit ROM.
-- Il toolchain MSYS2/MinGW, necessario per ricompilare i file C, va controllato separatamente; non confondere binari precompilati con una build locale verificata.
+- Toolchain MSYS2/MinGW64 con GCC, CMake, Ninja, SDL2 e zlib installato. `Compila_Smeraldo_HD_Locale.bat` produce `local-build/bin/{SmeraldoHD_World.exe,SmeraldoHD_Experimental.exe,mgba_local_scout.exe}` con mGBA ufficiale 0.10.5; compilazione locale PASS.
 
 ## Risultati ottenuti durante il trasferimento
 
 - Audit privato su ROM locale: **518 mappe**, **134 connessioni cardinali**, nessuna connessione ROM malformata.
-- Suite Python: **124 test eseguiti, 122 pass, 2 skip** (compilatore C non disponibile al momento di quel run).
+- Suite Python ricontrollata con GCC disponibile: **124/124 PASS, zero skip**. Il test nativo che carica una DLL rilascia esplicitamente la libreria su Windows.
 - Albero delle osservazioni: corrispondenza bit-per-bit con GitHub, Git tree sopra.
-- Non è stata ancora dichiarata una visita completa di Hoenn, né una parità HD generalizzata.
+- Smoke test sul dump BPEI autentico: `research/local_bpei_smoke.py` con scout Windows compilato localmente, **420/420 frame PASS** dopo correzione dello stdin binario. Non è stata ancora dichiarata una visita completa di Hoenn, né una parità HD generalizzata.
 
 ## Salvataggi privati
 

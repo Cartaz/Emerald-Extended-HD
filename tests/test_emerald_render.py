@@ -132,6 +132,13 @@ class TestEmeraldRender(unittest.TestCase):
                 self.assertEqual(c(inp,len(self.data),0x300,cx,cy,target,w*4,w,h),0)
                 py=self.renderer.render(self.layout,width=w,height=h,center_x=cx,center_y=cy)
                 self.assertEqual(bytes(target),py)
+            if sys.platform == 'win32':
+                # On Windows a loaded DLL cannot be deleted by TemporaryDirectory.
+                # The test is finished, so release the native test fixture now.
+                free_library = ctypes.windll.kernel32.FreeLibrary
+                free_library.argtypes = [ctypes.c_void_p]
+                free_library.restype = ctypes.c_int
+                self.assertTrue(free_library(library._handle))
 
 
 if __name__ == '__main__': unittest.main()
