@@ -46,6 +46,13 @@ Prima di caricare un salvataggio avanzato in mGBA stock, ottenere una copia `.sa
 - `Apri_Controllo_Hoenn_518.bat`: apre la tabella interattiva offline `local-output\\hoenn_518_2026_11_06\\hoenn_518_dashboard.html`, con tutte le 518 mappe filtrabili per zona, tipo e stato.
 - Resoconto e limiti: `docs/LOCAL_HOENN_518_AUDIT_2026_11_06.md`. **518/518 statiche verificate; 29 con tracciati storici; 489 senza; 0/518 perimetri completi certificati**. Il salvataggio avanzato autentico non è ancora stato recuperato localmente: nessun agente deve descrivere gli obiettivi statici come screenshot di gioco.
 
+## Nuovo coordinatore Windows delle 20 zone (7 novembre 2026)
+
+- `Avvia_20_Zone_Locale.bat` avvia per impostazione predefinita il **preflight dry-run** dei 20 incarichi (518 mappe esclusive). Per le sessioni reali si passa `--mode live --parallel 4 --frames 40000 --follow-connections --follow-warps`; il controller usa mGBA locale, nessun workflow GitHub o LD_PRELOAD Linux.
+- Ogni job salva una directory isolata in `local-output/local-fieldwork/<run_id>/Zxx`. Una zona senza salvataggio autentico e normale replay joypad è `BLOCKED_NO_AUTHENTIC_START` e non produce false visite.
+- Primo Z01 reale da reset: la storia blocca l'uscita dalla casa; screenshot stock confermano due dialoghi della madre. La prima finestra è stata chiusa con soli pulsanti B; un movimento genuino `1:0 (8,7) → (8,8)` è stato registrato al frame 13777 e **verificato automaticamente** con due processi mGBA indipendenti, 38.400/38.400 pixel RGB centrali, periferia interna nera. **0 perimetri certificati.**
+- Script, parametri, blocchi e salvataggi di partenza: `docs/LOCAL_HOENN_20_RUNNER.md`. Il lavoro rimane locale.
+
 ## Regole per gli agenti successivi
 
 **Lavorare localmente in questa cartella come sorgente principale**. Non avviare GitHub Actions o importatori da GitHub, non effettuare push senza richiesta esplicita. Consultare `AGENTS.md`, `docs\ROM_BOOTSTRAP_BPEI.md`, `docs\HOENN_20_JOB_COORDINATOR.md`, `docs\fieldwork-zones\PROTOCOLLO.md` come documentazione delle regole di fedeltà, distinguendo sempre i vecchi comandi CI dal percorso locale. Niente teleport, hack della ROM, screenshot inventati o completamenti del perimetro non certificati. Il gioco originale in mGBA stock resta l'autorità; la periferia HD non verificata rimane nera.

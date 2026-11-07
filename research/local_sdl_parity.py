@@ -26,6 +26,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--frame", type=int, default=420)
     parser.add_argument("--script", type=Path)
+    parser.add_argument("--report", type=Path, help="Unique local-only report path (no overwrite)")
     parser.add_argument("--expect-black-periphery", action="store_true")
     parser.add_argument("--expect-extended", action="store_true")
     args = parser.parse_args()
@@ -41,7 +42,9 @@ def main():
     env = os.environ.copy()
     env["SDL_VIDEODRIVER"] = "dummy"
     env["SDL_AUDIODRIVER"] = "dummy"
-    report_path = ROOT / "_migration" / f"windows-hd-stock-parity-frame-{args.frame:06d}.json"
+    report_path = args.report or (ROOT / "_migration" / f"windows-hd-stock-parity-frame-{args.frame:06d}.json")
+    if args.report and report_path.exists():
+        raise SystemExit("Refusing to overwrite an existing per-run parity report")
     with tempfile.TemporaryDirectory(prefix="emerald_parity_",dir=ROOT / "_migration") as td:
         td = Path(td)
         common = ["--frames", str(args.frame)]
