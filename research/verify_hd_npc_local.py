@@ -32,14 +32,14 @@ FRAME_SIZE_STOCK = 240 * 160 * 4
 FRAME_SIZE_HD = 960 * 640 * 4
 
 
-def run(scene: str, directory: Path) -> dict:
+def run(scene: str, directory: Path, hd_bin: Path | None = None) -> dict:
     if scene not in ("albanova", "cuordilava"):
         raise ValueError("Unsupported scene")
     rom = read_rom(ROOT / "Pokemon - Versione Smeraldo.gba")
     if hashlib.sha1(rom).hexdigest() != SHA1_BPEI:
         raise ValueError("Wrong original Italian BPEI ROM")
     stock = ROOT / "local-build/bin/mgba_local_scout.exe"
-    world = ROOT / "local-build/bin/SmeraldoHD_World_HD.exe"
+    world = hd_bin.resolve() if hd_bin else ROOT / "local-build/bin/SmeraldoHD_World_HD.exe"
     if not stock.is_file() or not world.is_file():
         raise FileNotFoundError("Compile the local HD build and stock scout first")
     frame = 7000 if scene == "albanova" else 1700
@@ -131,9 +131,10 @@ def run(scene: str, directory: Path) -> dict:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--scene", choices=("albanova", "cuordilava"), required=True)
+    p.add_argument("--hd-bin", type=Path, help="Alternative isolated HD executable for parallel testing")
     p.add_argument("--output", type=Path, default=ROOT / "local-output/hd-npc-qa")
     args = p.parse_args()
-    result = run(args.scene,args.output)
+    result = run(args.scene,args.output,args.hd_bin)
     print(json.dumps(result,indent=2,ensure_ascii=False))
     return 0 if result["status"].startswith("PASS") else 1
 

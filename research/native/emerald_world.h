@@ -55,6 +55,14 @@ int emerald_world_draw_hd(const uint8_t *rom,size_t len,
  int camera_x,int camera_y,unsigned view_w,unsigned view_h,
  uint8_t *out,uint8_t *scratch);
 
+/* Original BG1 mask for foreground occlusion of external NPCs. RGBA
+ * alpha=255 for ROM-authentic top background pixels, zero otherwise.
+ * Uses precisely the same finite active backup and DIRECT neighbors as
+ * emerald_world_draw_hd; never draws backgrounds on the GBA center. */
+int emerald_world_draw_hd_bg1_mask(const uint8_t*rom,size_t len,
+ const EmeraldWorld*world,unsigned group,unsigned number,int camera_x,
+ int camera_y,unsigned view_w,unsigned view_h,uint8_t*out,uint8_t*scratch);
+
 /* DIAGNOSTIC ONLY: legacy GLOBAL-ATLAS approximation. Stitches all placed
  * maps and their own borders, which is NOT stock-game fieldmap behavior.
  * NEVER select this mode for normal emulation or claim vanilla fidelity.

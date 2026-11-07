@@ -26,6 +26,7 @@ ORIG_W, ORIG_H, HD_W, HD_H = 240, 160, 960, 640
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--frame", type=int, default=420)
+    parser.add_argument("--hd-bin", type=Path, help="Alternative executable for isolated local HD build QA")
     parser.add_argument("--script", type=Path)
     parser.add_argument("--save", type=Path, help="Verified Flash128 seed; loaded independently by both mGBA cores")
     parser.add_argument("--archive-pair-dir", type=Path, help="Write a local-only stock/HD PNG pair after strict center parity")
@@ -45,7 +46,7 @@ def main():
         parser.error("Refusing to overwrite or merge an existing pair directory")
     rom = read_rom(ROOT / "Pokemon - Versione Smeraldo.gba")
     exe = ROOT / "local-build" / "bin"
-    scout, world = exe / "mgba_local_scout.exe", exe / "SmeraldoHD_World.exe"
+    scout, world = exe / "mgba_local_scout.exe", (args.hd_bin.resolve() if args.hd_bin else exe / "SmeraldoHD_World.exe")
     if not scout.is_file() or not world.is_file():
         raise SystemExit("Local binaries missing. Rebuild first.")
     env = os.environ.copy()
@@ -78,7 +79,7 @@ def main():
         )
         original = td / f"original_{args.frame:06d}.bgra"
         hd = td / f"hd_{args.frame:06d}.rgba"
-        report = dict(frame=args.frame, replay=str(args.script) if args.script else None,
+        report = dict(frame=args.frame, hd_executable=world.name, replay=str(args.script) if args.script else None,
                       stock_exit=a.returncode, hd_exit=b.returncode,
                       original_capture=original.is_file(), hd_capture=hd.is_file(),
                       same_rgb=False, center_mismatches=None,

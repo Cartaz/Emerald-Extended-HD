@@ -31,7 +31,7 @@ def main():
                        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                        timeout=180, check=False)
     signals = [line for line in p.stdout.decode("utf-8","replace").splitlines()
-               if line.startswith(("EVENT_PROBE ", "EVENT_RAM_BASE ", "EVENT_LIVE ", "EVENT_AMBIGUOUS ", "EVENT_CANDIDATE ", "SPRITE_SCAN ", "SPRITE_LIVE "))]
+               if line.startswith(("EVENT_PROBE ", "EVENT_RAM_BASE ", "EVENT_LIVE ", "EVENT_AMBIGUOUS ", "EVENT_CANDIDATE ", "SPRITE_SCAN ", "SPRITE_LIVE ", "SPRITE_POSITION ", "SPRITE_EVENT_FLAGS ", "SPRITE_PALETTE "))]
     info = dict(exit=p.returncode, frame=args.frames, source="read-only stock mGBA 0.10.5",
                 result=signals, artifact="runtime object event RAM, NOT NPC rendering",
                 save_attached=bool(args.save), source_rom_verified=True)

@@ -108,6 +108,27 @@ int main(void){
  assert(hd[second]==0); /* C is connected to B, not to active A */
   /* invalid index must fail even in HD mode */
  assert(emerald_world_draw_hd(rom,N,world,0,100,16,16,960,640,hd,bigtemp)<0);
+ /* BG1 priority mask must follow EXACTLY the same active strip and genuine
+  * direct HD neighbor as the terrain. It must not show a second hop. */
+ for(unsigned k=0;k<4;k++){
+  half(rom,0x900u+5u*16u+8u+k*2u,0u); /* non-transparent top tile */
+ }
+ ptr(rom,0x400u+16u,0x1800u);
+ ptr(rom,0x420u+16u,0x1800u);
+ ptr(rom,0x540u+16u,0x1800u);
+ ptr(rom,0x560u+16u,0x1800u);
+ uint8_t*fg=calloc(1,bigbytes);
+ assert(fg);
+ assert(!emerald_world_draw_hd_bg1_mask(rom,N,world,0,0,16,16,960,640,fg,bigtemp));
+ assert(fg[far+3u]==255u);      /* top BG1 across genuine far connection */
+ assert(fg[near+3u]==255u);     /* same BG1 mask inside native backup */
+ assert(fg[second+3u]==0u);     /* no invented second-hop foreground */
+ size_t original=((size_t)320*960u+472u)*4u;
+ assert(fg[original+3u]==0u);   /* original active map has transparent top */
+ half(rom,0x1800u+5u*2u,0x1000u); /* COVERED uses BG2, NOT BG1 */
+ assert(!emerald_world_draw_hd_bg1_mask(rom,N,world,0,0,16,16,960,640,fg,bigtemp));
+ assert(fg[near+3u]==0u && fg[far+3u]==0u);
+ free(fg);
  free(stock);free(hd);free(bigtemp);
  free(world);free(tmp);free(out);free(rom);
  puts("Original-first direct connection & active border tests passed");

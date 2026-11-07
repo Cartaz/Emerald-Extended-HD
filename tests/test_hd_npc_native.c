@@ -62,6 +62,44 @@ int main(void){
  k=((size_t)500*960u+700u)*4u;
  assert(canvas[k]==0&&canvas[k+1]==255);
  assert(!sm_npc_frame(rom,RLEN,9u,0u,&frame,&pal,&w,&h,&flip));
+ /* Native Sprite animNum/animCmdIndex decoding (including vertical flip)
+  * must select the current ROM animation command, not an idle guess. */
+ unsigned flips=0;
+ assert(sm_npc_frame_live(rom,RLEN,9u,0u,0u,&frame,&pal,&w,&h,&flips));
+ assert(frame==0x4000u&&flips==0u);
+ half(rom,0x3204u,1u);
+ half(rom,0x3206u,0xc8u);
+ assert(sm_npc_frame_live(rom,RLEN,9u,0u,1u,&frame,&pal,&w,&h,&flips));
+ assert(frame==0x4100u&&flips==3u);
+ rom[0x4100u]=0x21u;
+ memset(canvas,0,960u*640u*4u);
+ assert(sm_npc_draw_frame_flips(canvas,960,640,rom,RLEN,frame,pal,w,h,
+                              flips,700,500,NULL,0,NULL)==512);
+ size_t corner=((size_t)(500+31)*960u+700u+15u)*4u;
+ assert(canvas[corner]==255&&canvas[corner+1]==0u);
+ uint8_t*bg1=calloc(960u*640u,4u);
+ assert(bg1);
+ bg1[corner]=10u;bg1[corner+1]=20u;bg1[corner+2]=30u;bg1[corner+3]=255u;
+ assert(sm_npc_draw_frame_flips(canvas,960,640,rom,RLEN,frame,pal,w,h,
+                              flips,700,500,bg1,1,NULL)==511);
+ assert(canvas[corner]==10u&&canvas[corner+1]==20u&&canvas[corner+2]==30u);
+ assert(sm_npc_draw_frame_flips(canvas,960,640,rom,RLEN,frame,pal,w,h,
+                              flips,700,500,bg1,0,NULL)==512);
+ assert(canvas[corner]==255u&&canvas[corner+1]==0u);
+ /* Read live GBA palette RAM instead of frozen ROM RGB: test explicit blue
+  * recoloring of a real 4bpp opaque pixel without changing the ROM asset. */
+ uint16_t runtime_colors[16]={0};
+ runtime_colors[1]=0x7c00u; /* saturated blue in BGR555 */
+ runtime_colors[2]=0x03e0u;
+ assert(sm_npc_draw_frame_flips(canvas,960,640,rom,RLEN,frame,pal,w,h,
+                               flips,700,500,bg1,0,runtime_colors)==512);
+ assert(canvas[corner]==0u&&canvas[corner+1]==0u&&canvas[corner+2]==255u);
+ free(bg1);
+ half(rom,0x3208u,0xfffeu);
+ assert(!sm_npc_frame_live(rom,RLEN,9u,0u,2u,
+                          &frame,&pal,&w,&h,&flips));
+ assert(!sm_npc_frame_live(rom,RLEN,9u,32u,0u,
+                          &frame,&pal,&w,&h,&flips));
  half(rom,0x2000u+2u,0x9999u);
  assert(!sm_npc_frame(rom,RLEN,9u,1u,&frame,&pal,&w,&h,&flip));
  free(canvas);free(rom);

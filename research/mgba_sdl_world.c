@@ -73,10 +73,11 @@ int main(int argc,char**argv){
   fclose(f);qsort(events,event_count,sizeof(*events),cmp_event);
  }
  uint8_t*rom=malloc(ROM_SIZE),*frame=malloc(EW*EH*4),
-         *background=malloc(EW*EH*4),*scratch=malloc(EW*EH*4);
+         *background=malloc(EW*EH*4),*scratch=malloc(EW*EH*4),
+         *bg1=malloc(EW*EH*4);
  color_t*live=calloc(W*H,sizeof(*live));
  EmeraldWorld*world=malloc(sizeof(*world));
- if(!rom||!frame||!background||!scratch||!live||!world){
+ if(!rom||!frame||!background||!scratch||!bg1||!live||!world){
   fputs("Out of memory\n",stderr);return 3;
  }
  FILE*input=rom_path?fopen(rom_path,"rb"):stdin;
@@ -156,6 +157,7 @@ int main(int argc,char**argv){
  int map_index=-1,registered=0,origin_x=0,origin_y=0,score=0;
  int reference_bias_x=0,reference_bias_y=0;
  int cache_x=INT_MIN,cache_y=INT_MIN,cache_map=-1,render_extended=1;
+ int bg1_registered=0;
  int running=1,fullscreen=0;
  int hd_dialogue_enabled=!native_ui_only;
  unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
@@ -234,7 +236,7 @@ int main(int argc,char**argv){
     int next_index=emerald_world_lookup(world,id.group,id.number);
     if(next_index>=0 && next_index!=map_index){
      map_index=next_index;registered=0;
-     cache_map=-1;cache_x=INT_MIN;cache_y=INT_MIN;
+     cache_map=-1;cache_x=INT_MIN;cache_y=INT_MIN;bg1_registered=0;
      transitions++;
      const EmeraldWorldMap*m=&world->maps[map_index];
      fprintf(stderr,"world-map-change:%u:%u frame=%u type=%u\n",
@@ -293,6 +295,10 @@ int main(int argc,char**argv){
      fprintf(stderr,"world-active-map-render-failed: frame=%u\n",frame_no);
      registered=0;use_world=0;
     }else{
+     /* Active ROM map BG1 is a transparent overlay on top of eligible
+      * object sprites, not a second invented terrain layer. */
+     bg1_registered=!emerald_world_draw_hd_bg1_mask(rom,ROM_SIZE,world,
+                    m->group,m->number,cx,cy,EW,EH,bg1,scratch);
      cache_x=cx;cache_y=cy;cache_map=map_index;
     }
    }
@@ -309,9 +315,10 @@ int main(int argc,char**argv){
   int extra_npcs=0;
   if(use_world){
    const EmeraldWorldMap*m=&world->maps[map_index];
+   hd_npc_state.trace=(snapshot && frame_no==snapshot_frame && getenv("SM_NPC_TRACE")!=NULL);
    extra_npcs=sm_hd_draw_live_npcs(core,rom,ROM_SIZE,m->group,m->number,
        origin_x+W/2-reference_bias_x,origin_y+H/2-reference_bias_y,
-       frame,EW,EH,&hd_npc_state,&extra_npc_pixels);
+       frame,bg1_registered?bg1:NULL,EW,EH,&hd_npc_state,&extra_npc_pixels);
   }
   /* Only relocate a PROVEN original lower dialogue (BPEI default teal).
    * Without reliable camera registration, preserve the entire native image.
@@ -331,6 +338,10 @@ int main(int argc,char**argv){
   SDL_RenderClear(rend);SDL_RenderCopy(rend,tex,NULL,NULL);
   SDL_RenderPresent(rend);
   if(snapshot&&frame_no==snapshot_frame){
+   unsigned bg1_opaque=0;
+   if(bg1_registered)for(size_t i=0;i<(size_t)EW*EH;i++)
+    bg1_opaque+=(unsigned)(bg1[4u*i+3u]!=0u);
+   fprintf(stderr,"HD_BG1_MASK valid=%d opaque_pixels=%u\n",bg1_registered,bg1_opaque);
    if(saved_frame(snapshot,frame_no,frame))fputs("Snapshot error\n",stderr);
    fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d ui_relocated=%d npcs_extra=%d npc_pixels=%u\n",
            frame_no,map_index,use_world,registered,lift_dialogue,extra_npcs,extra_npc_pixels);
@@ -450,6 +461,6 @@ int main(int argc,char**argv){
  SDL_DestroyTexture(tex);SDL_DestroyRenderer(rend);SDL_DestroyWindow(win);SDL_Quit();
  mCoreConfigDeinit(&core->config);core->deinit(core);
  memset(rom,0,ROM_SIZE);free(rom);
- free(frame);free(background);free(scratch);free(live);free(ref);free(world);free(events);
+ free(frame);free(background);free(scratch);free(bg1);free(live);free(ref);free(world);free(events);
  return 0;
 }

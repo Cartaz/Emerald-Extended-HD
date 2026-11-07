@@ -9,6 +9,7 @@
 #include "emerald_world.h"
 #include "field_object_event_probe.h"
 #include "live_sprite_memory_probe.h"
+#include "hd_npc.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -137,6 +138,33 @@ int main(int argc,char**argv) {
          (unsigned)(core->busRead8(core,at+0x3eu)&1u),
          (unsigned)((core->busRead8(core,at+0x3eu)>>2)&1u),
          (unsigned)core->busRead8(core,at+0x43u));
+    size_t info=0,pal=0;
+    unsigned pal_idx=(unsigned)((core->busRead16(core,at+4u)>>12u)&15u);
+    unsigned compared=0,identical=0;
+    if(sm_npc_romptr(rom,OBJECT_ROM_SIZE,0x502364u+ev->graphics*4u,&info)&&
+       info+36u<OBJECT_ROM_SIZE&&
+       sm_npc_palette(rom,OBJECT_ROM_SIZE,sm_npc_u16(rom,info+2u),&pal)){
+     for(unsigned c=0;c<16u;c++){
+       uint16_t native=core->busRead16(core,0x05000200u+pal_idx*32u+c*2u);
+       uint16_t decoded=sm_npc_u16(rom,pal+c*2u);
+       identical+=(native==decoded);compared++;
+     }
+    }
+    printf("SPRITE_PALETTE event_slot=%u palette_slot=%u matched=%u/%u\n",
+           ev->slot,pal_idx,identical,compared);
+    printf("SPRITE_EVENT_FLAGS event_slot=%u flags=0x%08x offscreen=%u invisible=%u\n",
+         ev->slot,(unsigned)core->busRead32(core,probe.ram_base+ev->slot*SM_OBJECT_SLOT_BYTES),
+         (unsigned)((core->busRead32(core,probe.ram_base+ev->slot*SM_OBJECT_SLOT_BYTES)>>14u)&1u),
+         (unsigned)((core->busRead32(core,probe.ram_base+ev->slot*SM_OBJECT_SLOT_BYTES)>>13u)&1u));
+    printf("SPRITE_POSITION event_slot=%u x=%d y=%d x2=%d y2=%d corner_x=%d corner_y=%d oam_x=%u oam_y=%u\n",
+         ev->slot,(int16_t)core->busRead16(core,at+0x20u),
+         (int16_t)core->busRead16(core,at+0x22u),
+         (int16_t)core->busRead16(core,at+0x24u),
+         (int16_t)core->busRead16(core,at+0x26u),
+         (int8_t)core->busRead8(core,at+0x28u),
+         (int8_t)core->busRead8(core,at+0x29u),
+         (unsigned)(core->busRead16(core,at+2u)&0x1ffu),
+         (unsigned)(core->busRead16(core,at)&255u));
    }
   }
  } else {
