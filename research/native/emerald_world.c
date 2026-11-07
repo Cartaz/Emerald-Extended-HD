@@ -141,6 +141,48 @@ static void copy_rect_outside_native(uint8_t*dst,const uint8_t*src,
  copy_rect(dst,src,nx1,y0,x1,y1,w,h);
 }
 
+/* HD terrain safety: a genuine connected map can have solid-black,
+ * unused padding metatiles. When those metatiles overlap an already
+ * ROM-confirmed active backup strip, preserve the backup rather than
+ * replacing it with a new rectangular hole.
+ *
+ * Test entire 8x8 source tiles so actual black outlines/details in
+ * otherwise nonblack artwork remain untouched. Tile alignment is relative
+ * to the connected MapLayout origin (x0,y0), not the hardware viewport.
+ * Does not touch the original 240x160 image or the separate BG1 mask. */
+static void copy_neighbor_terrain_preserve_blank(uint8_t*dst,const uint8_t*src,
+ int x0,int y0,int x1,int y1,unsigned w,unsigned h){
+ const int nx0=((int)w-240)/2,ny0=((int)h-160)/2;
+ const int nx1=nx0+240,ny1=ny0+160;
+ if(!dst||!src||x0>=x1||y0>=y1)return;
+ for(int by=y0;by<y1;by+=8){
+  if(by+8<=0)continue;
+  if(by>=(int)h)break;
+  int ya=by<0?0:by,yb=by+8>(int)h?(int)h:by+8;
+  if(yb>y1)yb=y1;
+  for(int bx=x0;bx<x1;bx+=8){
+   if(bx+8<=0)continue;
+   if(bx>=(int)w)break;
+   int xa=bx<0?0:bx,xb=bx+8>(int)w?(int)w:bx+8;
+   if(xb>x1)xb=x1;
+   int blank=1;
+   for(int y=ya;y<yb&&blank;y++)for(int x=xa;x<xb;x++){
+    const uint8_t*pixel=src+((size_t)y*w+(unsigned)x)*4u;
+    if(pixel[0]||pixel[1]||pixel[2]){blank=0;break;}
+   }
+   for(int y=ya;y<yb;y++)for(int x=xa;x<xb;x++){
+    if(x>=nx0&&x<nx1&&y>=ny0&&y<ny1)continue;
+    size_t at=((size_t)y*w+(unsigned)x)*4u;
+    uint8_t*dest=dst+at;
+    /* Native backup is authoritative when the HD neighbor contributes
+     * only an empty all-black tile; never erase valid vanilla pixels. */
+    if(blank&&(dest[0]||dest[1]||dest[2]))continue;
+    memcpy(dest,src+at,4u);
+   }
+  }
+ }
+}
+
 int emerald_world_draw(const uint8_t*b,size_t len,const EmeraldWorld*w,
  const EmeraldPlacement*placed,unsigned count,int cx,int cy,
  unsigned vw,unsigned vh,uint8_t*out,uint8_t*scratch){
@@ -300,7 +342,7 @@ int emerald_world_draw_hd(const uint8_t*b,size_t len,const EmeraldWorld*w,
   /* Outside the native center even the 7/8-metatile band must use the
    * genuine connected map's own graphics: extending the stock active
    * tileset there yields mismatched colors and a false stripe/seam. */
-  copy_rect_outside_native(out,scratch,x0,y0,x1,y1,vw,vh);
+  copy_neighbor_terrain_preserve_blank(out,scratch,x0,y0,x1,y1,vw,vh);
  }
  return 0;
 }

@@ -111,6 +111,18 @@ int main(void){
  assert(stock[seam]==(uint8_t)(6u<<3u|6u>>2u));
  assert(hd[seam]==(uint8_t)(8u<<3u|8u>>2u));
  assert(hd[seam]!=stock[seam]);
+ /* Video 2026-11-07 10:21: the direct connected layout may carry an
+  * entirely BLACK 8x8 source tile across a real vanilla backup strip.
+  * Never overwrite source-authentic nonblack backup with this empty tile.
+  * Conversely, do not discard genuine black linework in a colored tile. */
+ rom[0xb00u+5u*32u]=0u;
+ assert(!emerald_world_draw_hd(rom,N,world,0,0,16,16,960,640,hd,bigtemp));
+ assert(hd[seam]==0u); /* single black source pixel remains black */
+ memset(rom+0xb00u+5u*32u,0u,32u);
+ assert(!emerald_world_draw_hd(rom,N,world,0,0,16,16,960,640,hd,bigtemp));
+ assert(!memcmp(hd+seam,stock+seam,4u)); /* preserve original 7/8 strip */
+ assert(!memcmp(hd+near,stock+near,4u)); /* native center identical */
+ memset(rom+0xb00u+5u*32u,0x88,32u);
  const size_t second=((size_t)320*960+848)*4;
  assert(hd[second]==0); /* C is connected to B, not to active A */
   /* invalid index must fail even in HD mode */
