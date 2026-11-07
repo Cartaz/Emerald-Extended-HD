@@ -7,16 +7,21 @@
  * Natural/outdoor map types are rendered from ROM; artificial INDOOR/SECRET_BASE
  * keeps the central mGBA viewport on black until border reproduction is verified.
  *
- * Static ROM imagery only outside original GBA viewport; no extra NPC sprites,
- * weather, camera scripts, animated tiles or native audio. Experimental.
+ * Original ROM layouts are visible beyond the GBA window, including genuine
+ * indoor geometry and entire directly connected map layouts. Original GBA
+ * sprites/UI remain native; recognized standard dialogue is moved intact
+ * to the HD screen bottom. Offscreen NPCs, weather and map animations remain
+ * a separate original-engine parity requirement. No native audio. Experimental.
  */
 #define SMERALDO_NO_HEADLESS_MAIN 1
 #include "mgba_live_extended.c" /* registration, original framebuffer helpers */
 #include "active_map_probe.h"
 #include "emerald_world.h"
+#include "hd_npc.h"
 #include <SDL.h>
 #include "fieldwork_autopilot.h"
 #include "fieldwork_zone_autopilot.h"
+#include "field_ui_reflow.h"
 #include <fcntl.h>
 #include <sys/stat.h>
 #ifndef _WIN32
@@ -44,6 +49,7 @@ static int drawable_type(unsigned type) {
 int main(int argc,char**argv){
  const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL,*checkpoint_in=NULL,*checkpoint_out=NULL,*export_save=NULL;
  unsigned max_frames=0,snapshot_frame=0;
+ int native_ui_only=0,diagnose_oam=0;
  for(int i=1;i<argc;i++){
   if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
   else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
@@ -54,6 +60,8 @@ int main(int argc,char**argv){
   else if(!strcmp(argv[i],"--save-state")&&i+1<argc)checkpoint_out=argv[++i];
   else if(!strcmp(argv[i],"--snapshot")&&i+1<argc)snapshot=argv[++i];
   else if(!strcmp(argv[i],"--snapshot-frame")&&i+1<argc)snapshot_frame=(unsigned)strtoul(argv[++i],NULL,10);
+  else if(!strcmp(argv[i],"--classic-ui"))native_ui_only=1;
+  else if(!strcmp(argv[i],"--diagnose-oam"))diagnose_oam=1;
   else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--save private_128kb.sav] [--load-state private.rawstate] [--save-state private.rawstate] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N]\n");return 2;}
  }
  struct Event*events=calloc(8192,sizeof(*events));
@@ -146,11 +154,14 @@ int main(int argc,char**argv){
  uint8_t*ref=NULL;
  unsigned rw=0,rh=0;
  int map_index=-1,registered=0,origin_x=0,origin_y=0,score=0;
+ int reference_bias_x=0,reference_bias_y=0;
  int cache_x=INT_MIN,cache_y=INT_MIN,cache_map=-1,render_extended=1;
  int running=1,fullscreen=0;
+ int hd_dialogue_enabled=!native_ui_only;
  unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
  SmAuto autosurvey={0};
  ZoneAuto zone_survey={0};
+ SmHdNpcState hd_npc_state={0};
  const char *zone_nav=getenv("SM_ZONE_NAV_FILE");
  const char *auto_target=getenv("SM_AUTO_TARGET");
  if(zone_nav&&*zone_nav){
@@ -173,6 +184,7 @@ int main(int argc,char**argv){
    if(e.type==SDL_KEYDOWN&&!e.key.repeat){
     if(e.key.keysym.sym==SDLK_ESCAPE){running=0;break;}
     if(e.key.keysym.sym==SDLK_F1){render_extended=!render_extended;continue;}
+    if(e.key.keysym.sym==SDLK_F2){hd_dialogue_enabled=!hd_dialogue_enabled;continue;}
     if(e.key.keysym.sym==SDLK_F11){
      fullscreen=!fullscreen;
      SDL_SetWindowFullscreen(win,fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0);
@@ -229,19 +241,31 @@ int main(int argc,char**argv){
              m->group,m->number,frame_no,m->map_type);
      /* Only build a reference for scenes where it is meaningful to extend
       * ROM terrain. Black indoor space is an intentional original border. */
-     if(drawable_type(m->map_type)){
-      rw=(unsigned)m->width*16;rh=(unsigned)m->height*16;
-      if(rw && rh && (size_t)rw*rh<=SIZE_MAX/4){
-       uint8_t*new_ref=realloc(ref,(size_t)rw*rh*4);
-       if(!new_ref){fputs("Reference allocation failed\n",stderr);break;}
-       ref=new_ref;
-       if(emerald_map_render(rom,ROM_SIZE,m->layout,(int)rw/2,(int)rh/2,
-                             ref,(size_t)rw*4,rw,rh)){
-        fprintf(stderr,"ROM reference unavailable: %u:%u\n",m->group,m->number);
-        rw=rh=0;
-       }
+     /* All maps, including INDOOR, are genuine ROM layouts. The previous
+      * viewer unconditionally disabled interior registration and therefore
+      * drew nothing outside the GBA 240x160 center. A 7/8-metatile
+      * original backup reference allows matching rooms against the LIVE core
+      * even when the room is smaller than the hardware viewport. */
+     const int indoor=(m->map_type==8 || m->map_type==7);
+     reference_bias_x=indoor?112:0;
+     reference_bias_y=indoor?112:0;
+     rw=(unsigned)m->width*16+(indoor?240u:0u);
+     rh=(unsigned)m->height*16+(indoor?224u:0u);
+     if(rw && rh && (size_t)rw*rh<=SIZE_MAX/4){
+      uint8_t*new_ref=realloc(ref,(size_t)rw*rh*4);
+      if(!new_ref){fputs("Reference allocation failed\n",stderr);break;}
+      ref=new_ref;
+      int rc=indoor?
+       emerald_map_render_active_backup_border(rom,ROM_SIZE,m->layout,
+                     (int)rw/2-reference_bias_x,(int)rh/2-reference_bias_y,
+                     ref,(size_t)rw*4,rw,rh):
+       emerald_map_render(rom,ROM_SIZE,m->layout,(int)rw/2,(int)rh/2,
+                          ref,(size_t)rw*4,rw,rh);
+      if(rc){
+       fprintf(stderr,"ROM reference unavailable: %u:%u\n",m->group,m->number);
+       rw=rh=0;
       }
-     } else {rw=rh=0;}
+     }
     }
    }
   }
@@ -258,13 +282,14 @@ int main(int argc,char**argv){
   }
   int use_world=render_extended&&registered&&map_index>=0&&rw&&rh;
   if(use_world){
-   int cx=origin_x+W/2,cy=origin_y+H/2;
+   int cx=origin_x+W/2-reference_bias_x;
+   int cy=origin_y+H/2-reference_bias_y;
    if(cx!=cache_x||cy!=cache_y||map_index!=cache_map){
     const EmeraldWorldMap*m=&world->maps[map_index];
     /* Stock fieldmap behavior: draw only the active border and its direct
      * connection strips. Never stitch neighbor borders or second-hop maps. */
-    if(emerald_world_draw_active(rom,ROM_SIZE,world,m->group,m->number,
-                                 cx,cy,EW,EH,background,scratch)){
+    if(emerald_world_draw_hd(rom,ROM_SIZE,world,m->group,m->number,
+                              cx,cy,EW,EH,background,scratch)){
      fprintf(stderr,"world-active-map-render-failed: frame=%u\n",frame_no);
      registered=0;use_world=0;
     }else{
@@ -277,18 +302,76 @@ int main(int argc,char**argv){
    memset(frame,0,EW*EH*4);
    for(size_t i=0;i<(size_t)EW*EH;i++)frame[4*i+3]=255;
   }
+  /* Draw ROM-authentic pixels for original game-state objects that the
+   * 240x160 hardware framebuffer clipped. Never draw inside the hardware
+   * rectangle. Absent/untrusted actors remain unknown, never fabricated. */
+  unsigned extra_npc_pixels=0;
+  int extra_npcs=0;
+  if(use_world){
+   const EmeraldWorldMap*m=&world->maps[map_index];
+   extra_npcs=sm_hd_draw_live_npcs(core,rom,ROM_SIZE,m->group,m->number,
+       origin_x+W/2-reference_bias_x,origin_y+H/2-reference_bias_y,
+       frame,EW,EH,&hd_npc_state,&extra_npc_pixels);
+  }
+  /* Only relocate a PROVEN original lower dialogue (BPEI default teal).
+   * Without reliable camera registration, preserve the entire native image.
+   * The genuine static ROM-backed map restores terrain where HUD used to be.
+   * Other UI windows are untouched to avoid guessing backgrounds or text. */
+  int lift_dialogue=hd_dialogue_enabled&&use_world&&
+      sm_dialogue_native_visible((const uint8_t*)live);
   for(unsigned y=0;y<H;y++)for(unsigned x=0;x<W;x++){
+   if(lift_dialogue&&y>=SM_TEXTBOX_TOP)continue;
    const uint8_t*src=(const uint8_t*)&live[y*W+x];
    uint8_t*dst=frame+(((size_t)(y+(EH-H)/2)*EW)+(x+(EW-W)/2))*4;
    memcpy(dst,src,3);dst[3]=255;
   }
+  if(lift_dialogue)
+   sm_copy_dialogue_to_bottom(frame,(const uint8_t*)live);
   SDL_UpdateTexture(tex,NULL,frame,EW*4);
   SDL_RenderClear(rend);SDL_RenderCopy(rend,tex,NULL,NULL);
   SDL_RenderPresent(rend);
   if(snapshot&&frame_no==snapshot_frame){
    if(saved_frame(snapshot,frame_no,frame))fputs("Snapshot error\n",stderr);
-   fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d\n",
-           frame_no,map_index,use_world,registered);
+   fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d ui_relocated=%d npcs_extra=%d npc_pixels=%u\n",
+           frame_no,map_index,use_world,registered,lift_dialogue,extra_npcs,extra_npc_pixels);
+   if(diagnose_oam){
+    static const unsigned dims[3][4][2]={
+      {{8,8},{16,16},{32,32},{64,64}},
+      {{16,8},{32,8},{32,16},{64,32}},
+      {{8,16},{8,32},{16,32},{32,64}}};
+    unsigned active_oam=0,native_oam=0,offscreen_oam=0;
+    for(unsigned slot=0;slot<128;slot++){
+     uint32_t base=0x07000000u+slot*8u;
+     uint16_t a0=core->busRead16(core,base);
+     uint16_t a1=core->busRead16(core,base+2u);
+     uint16_t a2=core->busRead16(core,base+4u);
+     /* The engine fills unused OAM with the offscreen sentinel
+      * x=304,y=160, tile 0. Those are NOT hidden NPC sprites and
+      * must not be projected as authentic characters. */
+     if((a0&255u)==160u&&(a1&511u)==304u&&(a2&1023u)==0u)continue;
+     unsigned mode=(a0>>8)&3u,shape=(a0>>14)&3u;
+     unsigned size=(a1>>14)&3u;
+     if(mode==2||shape==3)continue; /* disabled/invalid */
+     int w=(int)dims[shape][size][0],h=(int)dims[shape][size][1];
+     if(mode==3){w*=2;h*=2;}
+     int x=(int)(a1&511u),y=(int)(a0&255u);
+     if(x>=256)x-=512;
+     if(y>=160)y-=256;
+     int native=x<240&&y<160&&x+w>0&&y+h>0;
+     int wide=x<600&&y<400&&x+w> -360&&y+h> -240;
+     active_oam++;
+     if(native)native_oam++;
+     if(!native&&wide){
+      offscreen_oam++;
+      if(offscreen_oam<=18)
+       fprintf(stderr,"OAM_CANDIDATE frame=%u slot=%u x=%d y=%d w=%d h=%d tile=%u palette=%u mode=%u\n",
+               frame_no,slot,x,y,w,h,(unsigned)(a2&1023u),
+               (unsigned)(a2>>12),mode);
+     }
+    }
+    fprintf(stderr,"OAM_DIAG frame=%u active=%u native=%u offscreen_within_hd=%u\n",
+            frame_no,active_oam,native_oam,offscreen_oam);
+   }
   }
   if(autosurvey.enabled&&autosurvey.done)running=0;
   if(zone_survey.enabled&&zone_survey.done)running=0;

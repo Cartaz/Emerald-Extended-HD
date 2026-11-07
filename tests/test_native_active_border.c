@@ -87,6 +87,28 @@ int main(void){
  /* Connections never change the contents of the selected map itself. */
  assert(red(out,160,72,72)==(uint8_t)(1u<<3|1u>>2));
  assert(emerald_world_draw_active(rom,N,world,0,8,16,16,160,160,out,tmp)<0);
+ /* HD extension regression: the vanilla backup stops after 8 east
+  * metatiles, while the neighboring AUTHENTIC ROM layout continues.
+  * Never expand to a second-hop or change native backup pixels. */
+ word(rom,0x120,20);word(rom,0x124,4);
+ ptr(rom,0x12c,0x4000);
+ for(unsigned i=0;i<80;i++)half(rom,0x4000+i*2,5);
+ world->maps[1].width=20;world->maps[1].height=4;
+ world->maps[0].connection_count=1;
+ const size_t bigbytes=960u*640u*4u;
+ uint8_t*stock=calloc(1,bigbytes),*hd=calloc(1,bigbytes),*bigtemp=calloc(1,bigbytes);
+ assert(stock&&hd&&bigtemp);
+ assert(!emerald_world_draw_active(rom,N,world,0,0,16,16,960,640,stock,bigtemp));
+ assert(!emerald_world_draw_hd(rom,N,world,0,0,16,16,960,640,hd,bigtemp));
+ const size_t far=((size_t)320*960+664)*4;
+ assert(stock[far]==0 && hd[far]!=0); /* 13th column past east backup */
+ const size_t near=((size_t)320*960+544)*4;
+ assert(!memcmp(stock+near,hd+near,4)); /* native backup untouched */
+ const size_t second=((size_t)320*960+848)*4;
+ assert(hd[second]==0); /* C is connected to B, not to active A */
+  /* invalid index must fail even in HD mode */
+ assert(emerald_world_draw_hd(rom,N,world,0,100,16,16,960,640,hd,bigtemp)<0);
+ free(stock);free(hd);free(bigtemp);
  free(world);free(tmp);free(out);free(rom);
  puts("Original-first direct connection & active border tests passed");
  return 0;

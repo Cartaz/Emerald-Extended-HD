@@ -13,12 +13,23 @@ echo === FRAME 7000: Albanova 0:9, estensione attiva ===
 if errorlevel 1 goto :error
 "%PY%" research\local_sdl_parity.py --frame 7000 --script "_migration\intro_italian_replay.txt" --expect-extended
 if errorlevel 1 goto :error
-echo === FRAME 10700: abitazione 1:0, periferia nera ===
+echo === FRAME 7300: Albanova con dialogo HD riposizionato ===
+"%PY%" research\local_sdl_parity.py --frame 7300 --script "_migration\intro_italian_replay.txt" --expect-extended --expect-ui-bottom
+if errorlevel 1 goto :error
+echo === FRAME 10700: abitazione 1:0, layout interno HD e dialogo in basso ===
 "%PY%" research\intro_to_house.py --output "_migration\intro_house_replay.txt"
 if errorlevel 1 goto :error
-"%PY%" research\local_sdl_parity.py --frame 10700 --script "_migration\intro_house_replay.txt" --expect-black-periphery
+"%PY%" research\local_sdl_parity.py --frame 10700 --script "_migration\intro_house_replay.txt" --expect-extended --expect-ui-bottom
 if errorlevel 1 goto :error
-echo PASS: 3 riproduzioni indipendenti, nessuna ROM e nessun salvataggio modificato.
+if exist "Salvataggi_privati\zone-seeds\Z08.sav" if exist "Salvataggi_privati\zone-seeds\Z08.boot.txt" (
+ echo === FRAME 1600: Cuordilava, save pubblico verificato con mGBA originale ===
+ "%PY%" research\local_sdl_parity.py --frame 1600 --save "Salvataggi_privati\zone-seeds\Z08.sav" --script "Salvataggi_privati\zone-seeds\Z08.boot.txt" --expect-extended
+ if errorlevel 1 goto :error
+)
+echo PASS: tutti i campioni indipendenti di ROM e UI.
+echo Pixel non UI invariati, dialogo pixel-perfect in basso.
+echo Layout interni estesi usando la ROM originale.
+echo Nessuna ROM e nessun salvataggio modificato.
 exit /b 0
 :error
 echo FALLITO: controlla i report locali in _migration.

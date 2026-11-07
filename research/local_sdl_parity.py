@@ -19,6 +19,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from research.run_private_exploration import read_rom
+from research.save_recovery import validate_flash
 
 ORIG_W, ORIG_H, HD_W, HD_H = 240, 160, 960, 640
 
@@ -26,14 +27,22 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--frame", type=int, default=420)
     parser.add_argument("--script", type=Path)
+    parser.add_argument("--save", type=Path, help="Verified Flash128 seed; loaded independently by both mGBA cores")
+    parser.add_argument("--archive-pair-dir", type=Path, help="Write a local-only stock/HD PNG pair after strict center parity")
     parser.add_argument("--report", type=Path, help="Unique local-only report path (no overwrite)")
     parser.add_argument("--expect-black-periphery", action="store_true")
     parser.add_argument("--expect-extended", action="store_true")
+    parser.add_argument("--expect-ui-bottom", action="store_true", help="Validate the original dialogue's lossless relocation to the bottom")
+    parser.add_argument("--classic-ui", action="store_true", help="Test pure stock 240x160 center parity without HD UI repositioning")
     args = parser.parse_args()
     if args.frame < 1 or args.frame > 100_000:
         parser.error("frame must be between 1 and 100000")
     if args.script and not args.script.is_file():
         parser.error("replay file missing")
+    if args.save:
+        validate_flash(args.save.read_bytes())
+    if args.archive_pair_dir and args.archive_pair_dir.exists():
+        parser.error("Refusing to overwrite or merge an existing pair directory")
     rom = read_rom(ROOT / "Pokemon - Versione Smeraldo.gba")
     exe = ROOT / "local-build" / "bin"
     scout, world = exe / "mgba_local_scout.exe", exe / "SmeraldoHD_World.exe"
@@ -50,6 +59,8 @@ def main():
         common = ["--frames", str(args.frame)]
         if args.script:
             common += ["--script", str(args.script.resolve())]
+        if args.save:
+            common += ["--save", str(args.save.resolve())]
         stock_prefix, hd_prefix = td / "original", td / "hd"
         a = subprocess.run(
             [str(scout), *common, "--shots", str(stock_prefix),
@@ -59,6 +70,7 @@ def main():
         )
         b = subprocess.run(
             [str(world), "--rom", str(ROOT / "Pokemon - Versione Smeraldo.gba"),
+             *(["--classic-ui"] if args.classic_ui else []),
              *common, "--snapshot", str(hd_prefix),
              "--snapshot-frame", str(args.frame)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -73,12 +85,14 @@ def main():
                       stock_tail=a.stderr.decode("utf-8","replace").splitlines()[-3:],
                       hd_tail=b.stderr.decode("utf-8","replace").splitlines()[-4:])
         snapshot_match = re.search(
-            rf"world-snapshot:{args.frame} map=(-?\d+) extended=([01]) registered=([01])",
+            rf"world-snapshot:{args.frame} map=(-?\d+) extended=([01]) registered=([01])(?: ui_relocated=([01]))?",
             b.stderr.decode("utf-8", "replace"),
         )
         report["active_map_index"] = int(snapshot_match.group(1)) if snapshot_match else None
         report["extension_active"] = bool(int(snapshot_match.group(2))) if snapshot_match else None
         report["camera_registered"] = bool(int(snapshot_match.group(3))) if snapshot_match else None
+        report["ui_relocated"] = bool(int(snapshot_match.group(4))) if snapshot_match and snapshot_match.group(4) else False
+        report["expected_ui_relocated"] = args.expect_ui_bottom
         report["expected_extension_active"] = args.expect_extended
         if a.returncode == 0 and b.returncode == 0 and original.is_file() and hd.is_file():
             src, dst = original.read_bytes(), hd.read_bytes()
@@ -95,6 +109,38 @@ def main():
                 )
                 report["center_mismatches"]=mismatch
                 report["same_rgb"] = (mismatch==0)
+                # When HD presentation lifts a genuine dialogue, only the
+                # original 114-row world portion can remain byte-identical.
+                # Its original bottom UI pixels must appear losslessly at the
+                # bottom of the 960x640 image, not duplicated in the center.
+                top_end=114*ORIG_W*4
+                top_diff=sum(1 for i in range(0,top_end,4)
+                             if src[i:i+3]!=mid[i:i+3])
+                bottom_diff=0
+                for sy in range(114,ORIG_H):
+                    dest_y=HD_H-(ORIG_H-114)+(sy-114)
+                    for x in range(ORIG_W):
+                        si=(sy*ORIG_W+x)*4
+                        di=(dest_y*HD_W+(HD_W-ORIG_W)//2+x)*4
+                        if src[si:si+3]!=dst[di:di+3]:
+                            bottom_diff+=1
+                report["non_ui_center_mismatches"]=top_diff
+                report["native_dialogue_bottom_mismatches"]=bottom_diff
+                report["top_native_pixels"]=114*ORIG_W
+                report["dialogue_bottom_pixels"]=(ORIG_H-114)*ORIG_W
+                # The old dialogue must not remain duplicated at the
+                # former GBA-window position in the center of the HD map.
+                samples=(12,60,120,180,220)
+                old_border_matches=sum(
+                    src[(sy*ORIG_W+x)*4:(sy*ORIG_W+x)*4+3]
+                    == mid[(sy*ORIG_W+x)*4:(sy*ORIG_W+x)*4+3]
+                    for sy in (115,155) for x in samples
+                )
+                report["old_dialogue_border_samples_still_visible"]=old_border_matches
+                report["ui_bottom_parity"]=(
+                    report["ui_relocated"] is True
+                    and top_diff==0 and bottom_diff==0
+                    and old_border_matches<=2)
                 report["stock_rgb_sha256"] = hashlib.sha256(
                     b"".join(src[i:i+3] for i in range(0,len(src),4))
                 ).hexdigest()
@@ -114,10 +160,31 @@ def main():
                 report["offscreen_nonblack_pixels"] = nonblack
                 report["offscreen_pixels"] = HD_W*HD_H-ORIG_W*ORIG_H
                 report["expected_black_periphery"] = args.expect_black_periphery
+        if args.save:
+            report["save_sha256"] = hashlib.sha256(args.save.read_bytes()).hexdigest()
+        frame_ok = (report["ui_bottom_parity"] if args.expect_ui_bottom
+                    else report["same_rgb"]) if report.get("center_pixels") else False
+        if (args.archive_pair_dir and frame_ok
+                and (not args.expect_black_periphery or report.get("offscreen_nonblack_pixels") == 0)
+                and (not args.expect_extended or report.get("extension_active") is True)):
+            # Two independent original/HD mGBA framebuffers, same exact frame.
+            # Images stay local, never automatically uploaded or committed.
+            from PIL import Image
+            pair = args.archive_pair_dir
+            pair.mkdir(parents=True, exist_ok=False)
+            original_png, hd_png = pair / "originale.png", pair / "hd.png"
+            Image.frombytes("RGBA", (ORIG_W, ORIG_H), src).save(original_png)
+            Image.frombytes("RGBA", (HD_W, HD_H), dst).save(hd_png)
+            report["archive_pair"] = {
+                "original_sha256": hashlib.sha256(original_png.read_bytes()).hexdigest(),
+                "hd_sha256": hashlib.sha256(hd_png.read_bytes()).hexdigest(),
+                "folder": str(pair),
+                "is_physical_perimeter": False
+            }
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
         print(json.dumps(report,ensure_ascii=False))
-        return 0 if (report["same_rgb"] and
+        return 0 if (frame_ok and
                      (not args.expect_black_periphery or
                       report.get("offscreen_nonblack_pixels") == 0) and
                      (not args.expect_extended or report.get("extension_active") is True)) else 1

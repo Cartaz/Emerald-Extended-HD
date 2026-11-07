@@ -1,9 +1,25 @@
 @echo off
 setlocal
-cd /d "%~dp0HD_compilato_locale"
-set "ROM=%~dp0Pokemon - Versione Smeraldo.gba"
-if not exist "SmeraldoHD_World.exe" (echo ERRORE: compila prima con Compila_Smeraldo_HD.bat.& pause & exit /b 1)
-if not exist "%ROM%" (echo ERRORE: dump originale non trovato.& pause & exit /b 1)
-echo Build di ricerca compilata sul PC, NON ancora verificata per i salvataggi.
-"SmeraldoHD_World.exe" --rom "%ROM%"
+set "ROOT=%~dp0"
+set "ROM=%ROOT%Pokemon - Versione Smeraldo.gba"
+set "EXE=%ROOT%local-build\bin\SmeraldoHD_World.exe"
+set "SAVE=%ROOT%Salvataggi_privati\recuperati\public-github-emerald\011020251345-flash128.sav"
+if not exist "%EXE%" (echo ERRORE: compila prima con Compila_Smeraldo_HD_Locale.bat.& pause & exit /b 1)
+if not exist "%ROM%" (echo ERRORE: ROM BPEI non trovata.& pause & exit /b 1)
+cd /d "%ROOT%"
+echo Emerald HD - build locale corrente, non il vecchio HD_compilato_locale.
+echo F1 = estensione terreno, F2 = dialoghi HD in basso, F11 = schermo intero.
+echo NPC fuori dall'area originale ancora non implementati; nessun personaggio inventato.
+echo ROM e salvataggi originali rimangono inalterati.
+if /I "%~1"=="nuovo" goto fresh
+if exist "%SAVE%" (
+ echo Salvataggio di ricerca pubblico validato: Centro Pokemon di Cuordilava.
+ "%EXE%" --rom "%ROM%" --save "%SAVE%"
+ goto end
+)
+:fresh
+echo Avvio nuova partita senza salvataggio.
+"%EXE%" --rom "%ROM%"
+:end
 if errorlevel 1 pause
+exit /b %ERRORLEVEL%

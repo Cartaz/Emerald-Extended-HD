@@ -11,10 +11,10 @@ Il dump privato `Pokemon - Versione Smeraldo.gba` era già in questa cartella. �
 
 - `Avvia_Smeraldo_Originale.bat`: mGBA ufficiale 0.10.5, via `mGBA_stock\mGBA-0.10.5-win64\mGBA.exe`. Crea una **copia separata** del dump in `Salvataggi_privati\sessioni\originale` e conserva lì i futuri salvataggi; non avvia direttamente il dump sorgente.
 - `Avvia_Smeraldo_HD_Sperimentale.bat`: `HD_prototipo\SmeraldoHD_World.exe` e DLL della build Windows GitHub Actions n. 41883381550, 4 novembre 2026. È **solo un prototipo grafico**, non è verificato su Windows reale e non garantisce salvataggi SRAM persistenti; non usare salvataggi importanti.
-- `Avvia_Smeraldo_HD_Locale.bat`: apre la build compilata direttamente sul PC, in `HD_compilato_locale`. Restano le stesse limitazioni sperimentali sui salvataggi e sul rendering esteso.
+- `Avvia_Smeraldo_HD_Locale.bat`: apre **la build corrente** `local-build/bin/SmeraldoHD_World.exe`, non l'obsoleta `HD_compilato_locale`. Se disponibile, usa in memoria il salvataggio di ricerca pubblico Flash128 che avvia Cuordilava; con argomento `nuovo` parte senza save. F1 estensione mappa; F2 dialoghi nella parte inferiore della visuale HD. Le modifiche al save non vengono persistite dal prototipo.
 - `Compila_Smeraldo_HD.bat`: compila il fork di ricerca contro il codice **upstream mGBA 0.10.5** presente in `upstream\mgba`, usando la toolchain `C:\msys64` e lo script `scripts\build-local.sh`; log in `_migration\build-local.log`.
 - `Verifica_Smeraldo_Locale.bat`: lancia i test Python senza ROM e l'audit della ROM locale; risultati in `_migration\unittest.log` e `_migration\rom-audit.log`.
-- `Verifica_Parita_HD_Locale.bat`: verifica due processi indipendenti mGBA sugli stessi input/frame (420, 7000 Albanova, 10700 casa), registra report in `_migration` e fallisce se il centro RGB differisce o l'interno non ha periferia nera.
+- `Verifica_Parita_HD_Locale.bat`: confronta processi mGBA indipendenti negli stessi frame 420/7000/10700. Il caso di dialogo 10700 verifica la regione senza HUD pixel-perfect e lo spostamento LOSSLESS della finestra originale in fondo alla visuale; il centro completo non rimane identico apposta durante il dialogo.
 
 Dipendenze già installate: Python 3.12.10, ambiente `.venv` con `cryptography==46.0.4` e Pillow; mGBA 0.10.5 stock portable; build sperimentale Windows con libmgba.dll e SDL2.dll. Toolchain locale MSYS2/MinGW64 con GCC, CMake, Ninja, pkg-config e SDL2 **già disponibile e utilizzata con successo**. La compilazione del 6 novembre 2026 ha prodotto entrambi gli eseguibili e la DLL mGBA con exit code 0.
 
@@ -52,6 +52,14 @@ Prima di caricare un salvataggio avanzato in mGBA stock, ottenere una copia `.sa
 - Ogni job salva una directory isolata in `local-output/local-fieldwork/<run_id>/Zxx`. Una zona senza salvataggio autentico e normale replay joypad è `BLOCKED_NO_AUTHENTIC_START` e non produce false visite.
 - Primo Z01 reale da reset: la storia blocca l'uscita dalla casa; screenshot stock confermano due dialoghi della madre. La prima finestra è stata chiusa con soli pulsanti B; un movimento genuino `1:0 (8,7) → (8,8)` è stato registrato al frame 13777 e **verificato automaticamente** con due processi mGBA indipendenti, 38.400/38.400 pixel RGB centrali, periferia interna nera. **0 perimetri certificati.**
 - Script, parametri, blocchi e salvataggi di partenza: `docs/LOCAL_HOENN_20_RUNNER.md`. Il lavoro rimane locale.
+
+## Correzioni HD del 7 novembre 2026
+
+Il renderer corrente include **layout originali degli esterni direttamente connessi oltre la fascia di 7/8 metatile** e le parti reali degli **interni**, senza aggiunte arbitrarie. La finestra di dialogo BPEI riconosciuta viene spostata al bordo inferiore dello schermo HD; F2 ne abilita/disabilita il riposizionamento. Le coppie di confronto privato sono conservate in `local-output/hd-render-fix/`.
+
+Verifiche original-first: Albanova frame 7000, casa protagonista frame 10700, Centro Pokémon Cuordilava frame 1600 (salvataggio pubblico), e dialogo Z01 frame 14296. Il protocollo rimane rigoroso: **non** sono certificazioni di perimetro, e gli NPC fuori dal 240×160 **non** sono ancora renderizzati. Il nuovo test sintetico delle connessioni controlla di non modificare la banda originale e di non creare mappe di secondo livello. La nuova regressione UI confronta 27.360 pixel RGB nativi senza finestra e 11.040 pixel RGB trasferiti in basso, 0 differenze. Dettagli e limiti: `docs/HD_RUNTIME_RENDER_FIX_2026_11_07.md`.
+
+Il `.sav` di 64 KiB inserito dall'utente resta intatto; una copia da 128 KiB è stata validata strutturalmente, ma non avvia la partita in mGBA. Un diverso salvataggio pubblico di Smeraldo è stato verificato con due generazioni complete e boot stock autentico a Cuordilava. La copia rimane esclusivamente locale e separata dagli originali.
 
 ## Regole per gli agenti successivi
 

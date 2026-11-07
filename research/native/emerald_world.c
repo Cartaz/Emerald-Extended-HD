@@ -244,3 +244,59 @@ int emerald_world_draw_active(const uint8_t*b,size_t len,const EmeraldWorld*w,
  }
  return 0;
 }
+
+/* HD-only geographic reveal of full DIRECT neighbors, without changing
+ * the original game's finite backup-strip semantics near the player.
+ * The original 7/8 tile band is rendered first by emerald_world_draw_active.
+ * More distant parts of a direct map use THAT map's genuine ROM tilesets,
+ * since the original active map has no corresponding far-off GBA tiles.
+ * Nonconnected terrain and second-hop connections remain BLACK.
+ */
+int emerald_world_draw_hd(const uint8_t*b,size_t len,const EmeraldWorld*w,
+ unsigned g,unsigned n,int cx,int cy,unsigned vw,unsigned vh,
+ uint8_t*out,uint8_t*scratch){
+ int rc=emerald_world_draw_active(b,len,w,g,n,cx,cy,vw,vh,out,scratch);
+ if(rc)return rc;
+ int idx=emerald_world_lookup(w,g,n);
+ if(idx<0)return -7;
+ const EmeraldWorldMap*active=&w->maps[idx];
+ const int mw=active->width,mh=active->height;
+ const int ox=cx-(int)vw/2,oy=cy-(int)vh/2;
+ /* Backup bounds in screen coordinates, exact original asymmetric offset. */
+ const int backup_x0=-7*16-ox,backup_x1=(mw+8)*16-ox;
+ const int backup_y0=-7*16-oy,backup_y1=(mh+7)*16-oy;
+ for(unsigned i=0;i<active->connection_count;i++){
+  size_t at=active->connections+(size_t)i*12;
+  if(at>len||len-at<12)return -8;
+  unsigned dir=rd32(b,at);
+  int32_t off=(int32_t)rd32(b,at+4);
+  if(dir<1||dir>4)continue;
+  if(off< -2048||off>2048)return -9;
+  int otheridx=emerald_world_lookup(w,b[at+8],b[at+9]);
+  if(otheridx<0)continue;
+  const EmeraldWorldMap*other=&w->maps[otheridx];
+  int px=0,py=0;
+  if(dir==1){px=off;py=mh;}
+  if(dir==2){px=off;py=-(int)other->height;}
+  if(dir==3){px=-(int)other->width;py=off;}
+  if(dir==4){px=mw;py=off;}
+  int x0=px*16-ox,y0=py*16-oy;
+  int x1=x0+(int)other->width*16,y1=y0+(int)other->height*16;
+  if(x0>=(int)vw||x1<=0||y0>=(int)vh||y1<=0)continue;
+  /* No offscreen part to reveal if the connected layout lies entirely
+   * within the active game's finite backup buffer. */
+  if(x0>=backup_x0&&y0>=backup_y0&&x1<=backup_x1&&y1<=backup_y1)continue;
+  rc=emerald_map_render(b,len,other->layout,cx-px*16,cy-py*16,
+                       scratch,(size_t)vw*4,vw,vh);
+  if(rc)return -10;
+  /* Keep every source pixel INSIDE original backup unchanged. Only four
+   * disjoint strips of the neighboring ORIGINAL layout are new HD pixels. */
+  copy_rect(out,scratch,x0,y0,x1,backup_y0,vw,vh);
+  copy_rect(out,scratch,x0,backup_y1,x1,y1,vw,vh);
+  int mid0=y0>backup_y0?y0:backup_y0;
+  int mid1=y1<backup_y1?y1:backup_y1;
+  copy_rect(out,scratch,x0,mid0,backup_x0,mid1,vw,vh);
+  copy_rect(out,scratch,backup_x1,mid0,x1,mid1,vw,vh);
+ }
+ return 0;
+}

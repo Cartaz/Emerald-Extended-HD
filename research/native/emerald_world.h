@@ -42,6 +42,19 @@ int emerald_world_draw_active(const uint8_t *rom,size_t len,
  int camera_x,int camera_y,unsigned view_w,unsigned view_h,
  uint8_t *out,uint8_t *scratch);
 
+/* Expanded 960x640 geographic presentation:
+ * - preserves the original active 7/8-metatile backup byte-for-byte;
+ * - beyond that original backup paints ONLY the full authentic layout of
+ * direct MapHeader-connected maps, using each map's own ROM tilesets;
+ * - no second-hop, synthetic terrain, NPC, animations or warp invention.
+ * This is a deliberate HD *extension* beyond stock framebuffer coverage,
+ * not a claim that a larger GBA framebuffer exists in vanilla Emerald.
+ */
+int emerald_world_draw_hd(const uint8_t *rom,size_t len,
+ const EmeraldWorld *world,unsigned active_group,unsigned active_number,
+ int camera_x,int camera_y,unsigned view_w,unsigned view_h,
+ uint8_t *out,uint8_t *scratch);
+
 /* DIAGNOSTIC ONLY: legacy GLOBAL-ATLAS approximation. Stitches all placed
  * maps and their own borders, which is NOT stock-game fieldmap behavior.
  * NEVER select this mode for normal emulation or claim vanilla fidelity.

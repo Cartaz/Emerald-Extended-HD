@@ -147,6 +147,7 @@ def stock_parity_on_first_z01_move(root: Path, output: Path,
         sys.executable, str(root / "research" / "local_sdl_parity.py"),
         "--frame", str(frame), "--script", str(path),
         "--report", str(report_path),
+        "--classic-ui",  # identical GBA framebuffer despite optional HD HUD reflow
     ]
     if observations["start"]["map_id"] == "1:0":
         command.append("--expect-black-periphery")
