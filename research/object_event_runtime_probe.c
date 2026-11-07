@@ -152,6 +152,29 @@ int main(int argc,char**argv) {
     }
     printf("SPRITE_PALETTE event_slot=%u palette_slot=%u matched=%u/%u\n",
            ev->slot,pal_idx,identical,compared);
+    /* Read-only independent witness of the actual runtime OBJ VRAM tiles,
+     * comparing with the original ROM's current animation command.
+     * This detects sprites with runtime data that a static ROM image misses. */
+    size_t sprite_frame=0,frame_pal=0;
+    int sprite_w=0,sprite_h=0;
+    unsigned sprite_flip=0;
+    unsigned anim=core->busRead8(core,at+0x2au);
+    unsigned cmd_idx=core->busRead8(core,at+0x2bu);
+    unsigned attr2=core->busRead16(core,at+4u);
+    unsigned tile_num=attr2&1023u;
+    unsigned using_sheet=(core->busRead8(core,at+0x3fu)>>6u)&1u;
+    if(!using_sheet && !(core->busRead16(core,at)&(1u<<13u)) &&
+       sm_npc_frame_live(rom,OBJECT_ROM_SIZE,ev->graphics,anim,cmd_idx,
+               &sprite_frame,&frame_pal,&sprite_w,&sprite_h,&sprite_flip)){
+     unsigned size=(unsigned)(sprite_w*sprite_h)/2u;
+     if(tile_num*32u+size<=0x8000u){
+      unsigned equal=0;
+      for(unsigned b=0;b<size;b++)
+       equal+=(core->busRead8(core,0x06010000u+tile_num*32u+b)==rom[sprite_frame+b]);
+      printf("SPRITE_VRAM event_slot=%u sprite=%u frame=%u anim=%u cmd=%u matched=%u/%u using_sheet=%u\n",
+             ev->slot,ev->sprite,tile_num,anim,cmd_idx,equal,size,using_sheet);
+     }
+    }
     printf("SPRITE_EVENT_FLAGS event_slot=%u flags=0x%08x offscreen=%u invisible=%u\n",
          ev->slot,(unsigned)core->busRead32(core,probe.ram_base+ev->slot*SM_OBJECT_SLOT_BYTES),
          (unsigned)((core->busRead32(core,probe.ram_base+ev->slot*SM_OBJECT_SLOT_BYTES)>>14u)&1u),
@@ -169,6 +192,24 @@ int main(int argc,char**argv) {
   }
  } else {
   puts("SPRITE_SCAN status=0 cause=AMBIGUOUS_OR_UNVERIFIED_OBJECT_EVENTS");
+ }
+ /* Read-only original BG control registers: source for animated tileset
+  * / palette VRAM reconstruction research. No rendering assumption. */
+ for(unsigned bg=1;bg<=3;bg++){
+  unsigned ctrl=core->busRead16(core,0x04000008u+2u*bg);
+  unsigned hofs=core->busRead16(core,0x04000010u+4u*bg);
+  unsigned vofs=core->busRead16(core,0x04000012u+4u*bg);
+  printf("BG_REGISTER bg=%u cnt=0x%04x charbase=%u priority=%u hofs=%u vofs=%u\n",
+    bg,ctrl,(ctrl>>2u)&3u,ctrl&3u,hofs,vofs);
+ }
+ static const unsigned tiles[]={0u,1u,2u,3u,15u,64u,96u,128u,256u,400u,511u,512u,640u,700u,1023u};
+ for(unsigned i=0;i<sizeof(tiles)/sizeof(tiles[0]);i++){
+  uint32_t h=2166136261u;
+  for(unsigned j=0;j<32u;j++){
+   h^=core->busRead8(core,0x06000000u+tiles[i]*32u+j);
+   h*=16777619u;
+  }
+  printf("BG_VRAM_TILE tile=%u fnv1a=0x%08x\n",tiles[i],h);
  }
  mCoreConfigDeinit(&core->config);
  core->deinit(core);

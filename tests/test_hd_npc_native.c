@@ -5,6 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 #define RLEN 0x510000u
+static uint8_t simulated_vram[4096u];
+static uint32_t fake_vram_read8(struct mCore*unused,uint32_t addr){
+ (void)unused;
+ return addr>=0x06010000u&&addr-0x06010000u<sizeof(simulated_vram)?
+        simulated_vram[addr-0x06010000u]:0u;
+}
 static void word(uint8_t*r,size_t p,uint32_t v){
  r[p]=v&255u;r[p+1]=(v>>8)&255u;r[p+2]=(v>>16)&255u;r[p+3]=(v>>24)&255u;
 }
@@ -95,6 +101,30 @@ int main(void){
                                flips,700,500,bg1,0,runtime_colors)==512);
  assert(canvas[corner]==0u&&canvas[corner+1]==0u&&canvas[corner+2]==255u);
  free(bg1);
+ /* sprite.c SortSprites: sort the HD draw queue in OAM reverse order,
+  * so a lower priority number and a larger Y appear in FRONT. */
+ SmNpcDrawCommand objects[4]={
+  {.priority=300u,.top=50,.sprite_id=1u},
+  {.priority=200u,.top=80,.sprite_id=1u},
+  {.priority=300u,.top=40,.sprite_id=2u},
+  {.priority=200u,.top=80,.sprite_id=3u}
+ };
+ sm_npc_sort_back_to_front(objects,4u);
+ assert(objects[0].priority==300u&&objects[0].top==40);
+ assert(objects[1].priority==300u&&objects[1].top==50);
+ assert(objects[2].priority==200u&&objects[2].sprite_id==3u);
+ assert(objects[3].priority==200u&&objects[3].sprite_id==1u);
+ /* Hard fail-closed: accept native OBJ tile bytes only when they match
+  * current original ROM animation. One flipped VRAM byte rejects the frame. */
+ struct mCore fake={0};
+ fake.busRead8=fake_vram_read8;
+ uint8_t verified[2048u]={0};
+ memcpy(simulated_vram+32u,rom+0x4000u,256u);
+ assert(sm_npc_read_verified_vram(&fake,rom,RLEN,0x4000u,1u,256u,verified));
+ assert(!memcmp(verified,rom+0x4000u,256u));
+ simulated_vram[32u+8u]^=1u;
+ assert(!sm_npc_read_verified_vram(&fake,rom,RLEN,0x4000u,1u,256u,verified));
+ assert(!sm_npc_read_verified_vram(&fake,rom,RLEN,0x4000u,1023u,256u,verified));
  half(rom,0x3208u,0xfffeu);
  assert(!sm_npc_frame_live(rom,RLEN,9u,0u,2u,
                           &frame,&pal,&w,&h,&flips));

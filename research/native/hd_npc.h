@@ -7,9 +7,11 @@
  * Gfx frame bytes/palettes are taken from the user's BPEI ROM at audited
  * offsets, never embedded in this code. No emulator RAM/ROM modification.
  *
- * Limits: graphics are idle-frame only; complex animation/covering BG1 and
- * objects despawned beyond vanilla's object radius remain UNKNOWN.
- * Do NOT claim all offscreen NPCs are captured.
+ * Live original Sprite animation command, 4bpp OBJ palette RAM and the
+ * BG1 metatile foreground are read without altering the emulated game.
+ * Limits: objects despawned beyond vanilla's radius, dynamic map edits,
+ * special effects and uncovered visual cases remain UNKNOWN.
+ * Do NOT claim all offscreen NPCs or all animations are captured.
  */
 #ifndef SMERALDO_HD_NPC_H
 #define SMERALDO_HD_NPC_H
@@ -219,6 +221,51 @@ static int sm_npc_pos(struct mCore*core,uint32_t sprite,int*px,int*py){
  return *px>=-1024&&*px<=1024&&*py>=-1024&&*py<=1024;
 }
 
+/* Verified original OBJ tile bytes from mGBA VRAM. When this loaded 4bpp
+ * frame differs from the selected genuine ROM command, do not synthesize
+ * a possibly stale/special actor. An unknown actor stays unrendered. */
+static int sm_npc_read_verified_vram(struct mCore*core,const uint8_t*rom,
+ size_t len,size_t asset,unsigned oam_tile,unsigned bytes,uint8_t*out){
+ if(!core||!core->busRead8||!rom||!out||!bytes||bytes>2048u||
+    asset>len||bytes>len-asset||oam_tile>=1024u||
+    oam_tile*32u+bytes>0x8000u)return 0;
+ unsigned equal=0;
+ for(unsigned i=0;i<bytes;i++){
+  uint8_t val=(uint8_t)core->busRead8(core,0x06010000u+oam_tile*32u+i);
+  out[i]=val;
+  equal+=(val==rom[asset+i]);
+ }
+ return equal==bytes;
+}
+
+/* All keys come from the active original Sprite RAM. The stock sprite.c
+ * SortSprites puts smaller priority and larger Y earlier in the OAM list.
+ * Since smaller OAM indices appear IN FRONT, our RGB compositing does the
+ * reverse: largest priority, smallest Y and largest spriteId first. */
+typedef struct {
+ unsigned object_slot,sprite_id,priority,flips,behind_bg1,vram_index;
+ int left,top,w,h;
+ size_t frame,palette;
+ uint16_t live_palette[16];
+} SmNpcDrawCommand;
+
+static int sm_npc_is_behind(const SmNpcDrawCommand*a,const SmNpcDrawCommand*b){
+ if(a->priority!=b->priority)return a->priority>b->priority;
+ if(a->top!=b->top)return a->top<b->top;
+ return a->sprite_id>b->sprite_id;
+}
+static void sm_npc_sort_back_to_front(SmNpcDrawCommand*cmd,unsigned n){
+ for(unsigned i=1u;i<n;i++){
+  SmNpcDrawCommand value=cmd[i];
+  unsigned j=i;
+  while(j && sm_npc_is_behind(&value,&cmd[j-1u])){
+   cmd[j]=cmd[j-1u];
+   j--;
+  }
+  cmd[j]=value;
+ }
+}
+
 static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
  unsigned group,unsigned number,int camera_x,int camera_y,
  uint8_t*canvas,const uint8_t*bg1,unsigned cw,unsigned ch,SmHdNpcState*state,
@@ -230,27 +277,24 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
  const uint32_t ob=0x02037350u,sb=0x02020630u;
  unsigned player_id=core->busRead8(core,ob+4u);
  unsigned player_gfx=core->busRead8(core,ob+5u);
- if(state->trace)fprintf(stderr,"NPC_TRACE_PLAYER id=%u gfx=%u map=%u:%u player_live=%d\n",player_id,player_gfx,group,number,sm_npc_live_base(core,group,number));
  if(player_id>=64u)return 0;
  uint32_t ps=sb+player_id*0x44u;
- if(state->trace)fprintf(stderr,"NPC_TRACE_ANCHOR valid=%d flags=%u\n",sm_npc_runtime_pointer_match(core,rom,len,player_gfx,ps,0u),(unsigned)core->busRead16(core,ps+0x3eu));
  if(!sm_npc_runtime_pointer_match(core,rom,len,player_gfx,ps,0u)||
     (core->busRead16(core,ps+0x3eu)&4u))return 0;
  int player_x,player_y;
  if(!sm_npc_pos(core,ps,&player_x,&player_y))return 0;
  int ox=sm_npc_oam_x(core->busRead16(core,ps+2u));
  int oy=sm_npc_oam_y(core->busRead16(core,ps));
- /* GBA Sprite->OAM displacement accounts for the original camera scroll.
-  * The actual sprite sub-tile position is retained even when invisible
-  * outside hardware 240x160. Require a visible, centered player witness. */
  if(ox<0||ox>=240||oy<0||oy>=160)return 0;
- int adjust_x=ox-player_x,adjust_y=oy-player_y;
+ const int adjust_x=ox-player_x,adjust_y=oy-player_y;
  if(adjust_x< -256||adjust_x>256||adjust_y< -256||adjust_y>256)return 0;
- int count=0;
+ SmNpcDrawCommand commands[SM_NPC_SLOTS]={{0}};
+ uint8_t loaded_tiles[SM_NPC_SLOTS][2048u];
+ unsigned n=0;
+ const unsigned bg1_priority=(unsigned)(core->busRead16(core,0x0400000au)&3u);
  for(unsigned k=1;k<SM_NPC_SLOTS;k++){
   uint32_t obj=ob+k*SM_NPC_SLOT_SIZE;
   uint32_t flags=core->busRead32(core,obj);
-  if(state->trace && (flags&1u))fprintf(stderr,"NPC_TRACE_EVENT k=%u flags=0x%08x g=%u n=%u sid=%u gfx=%u\n",k,flags,(unsigned)core->busRead8(core,obj+10u),(unsigned)core->busRead8(core,obj+9u),(unsigned)core->busRead8(core,obj+4u),(unsigned)core->busRead8(core,obj+5u));
   if(!(flags&1u)||((flags>>13u)&1u)||
      core->busRead8(core,obj+9u)!=number||
      core->busRead8(core,obj+10u)!=group)continue;
@@ -258,39 +302,59 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
   unsigned gfx=core->busRead8(core,obj+5u);
   if(sprite_id>=64u)continue;
   uint32_t sprite=sb+sprite_id*0x44u;
-  if(state->trace)fprintf(stderr,"NPC_TRACE_SPRITE k=%u ptr_ok=%d flags=0x%x\n",k,sm_npc_runtime_pointer_match(core,rom,len,gfx,sprite,k),(unsigned)core->busRead16(core,sprite+0x3eu));
   if(!sm_npc_runtime_pointer_match(core,rom,len,gfx,sprite,k))continue;
   unsigned sprite_flags=core->busRead16(core,sprite+0x3eu);
-  /* The vanilla game can hide offscreen sprites. Only override an
-   * invisible Sprite when its ObjectEvent is explicitly offScreen.
-   * Hidden-by-script actors are NEVER revealed. */
+  /* Script-controlled invisible events never become HD inventions. */
   if((sprite_flags&4u)&&!(flags&(1u<<14u)))continue;
   unsigned anim=core->busRead8(core,sprite+0x2au);
   unsigned command=core->busRead8(core,sprite+0x2bu);
-  size_t asset,palette;int w,h;
-  unsigned flips;
-  int pose_ok=sm_npc_frame_live(rom,len,gfx,anim,command,
-                      &asset,&palette,&w,&h,&flips);
-  if(state->trace)fprintf(stderr,"NPC_TRACE_POSE k=%u anim=%u cmd=%u ok=%d\n",k,anim,command,pose_ok);
-  if(!pose_ok)continue;
+  SmNpcDrawCommand*item=&commands[n];
+  if(!sm_npc_frame_live(rom,len,gfx,anim,command,
+               &item->frame,&item->palette,&item->w,&item->h,&item->flips))
+   continue;
   int sx,sy;
   if(!sm_npc_pos(core,sprite,&sx,&sy))continue;
-  const int left=(int)(cw-240u)/2 + sx+adjust_x;
-  const int top=(int)(ch-160u)/2 + sy+adjust_y;
-  /* Original GBA OBJ palette RAM includes runtime fades, tint and palette
-   * substitutions. The ROM palette is only a structural fallback, while
-   * an authenticated Sprite's OAM bank identifies the actual 16 colors. */
-  uint16_t live_pal[16];
+  item->object_slot=k;
+  item->sprite_id=sprite_id;
+  item->left=(int)(cw-240u)/2+sx+adjust_x;
+  item->top=(int)(ch-160u)/2+sy+adjust_y;
   unsigned attr2=core->busRead16(core,sprite+4u);
-  unsigned pal_bank=(attr2>>12u)&15u;
-  for(unsigned i=0;i<16u;i++)
-   live_pal[i]=(uint16_t)core->busRead16(core,0x05000200u+pal_bank*32u+i*2u);
+  unsigned bytes=(unsigned)(item->w*item->h)/2u;
+  if((core->busRead16(core,sprite)&0x2000u) ||
+     (core->busRead8(core,sprite+0x3fu)&0x40u) ||
+     !sm_npc_read_verified_vram(core,rom,len,item->frame,attr2&1023u,
+                                 bytes,loaded_tiles[n])){
+   if(state->trace)fprintf(stderr,"NPC_VRAM_UNVERIFIED k=%u sprite=%u\n",k,sprite_id);
+   continue;
+  }
+  item->vram_index=n;
   unsigned obj_priority=(attr2>>10u)&3u;
-  unsigned bg1_priority=core->busRead16(core,0x0400000au)&3u;
-  int pixels=sm_npc_draw_frame_flips(canvas,cw,ch,rom,len,
-                          asset,palette,w,h,flips,left,top,
-                          bg1,obj_priority>bg1_priority,live_pal);
-  if(state->trace)fprintf(stderr,"NPC_TRACE_DRAW k=%u left=%d top=%d pixels=%d\n",k,left,top,pixels);
+  unsigned subpriority=core->busRead8(core,sprite+0x43u);
+  item->priority=(obj_priority<<8u)|subpriority;
+  item->behind_bg1=obj_priority>bg1_priority;
+  unsigned pal_bank=(attr2>>12u)&15u;
+  for(unsigned c=0;c<16;c++)
+   item->live_palette[c]=(uint16_t)core->busRead16(core,
+                                  0x05000200u+pal_bank*32u+c*2u);
+  if(state->trace)
+   fprintf(stderr,"NPC_QUEUE k=%u sprite=%u anim=%u cmd=%u z=%u y=%d x=%d\n",
+           k,sprite_id,anim,command,item->priority,item->top,item->left);
+  n++;
+ }
+ sm_npc_sort_back_to_front(commands,n);
+ int count=0;
+ for(unsigned i=0;i<n;i++){
+  const SmNpcDrawCommand*item=&commands[i];
+  /* Paint only the runtime tiles confirmed byte-for-byte against the
+   * loaded ROM frame; do not draw stale/unidentified OBJ VRAM contents. */
+  int pixels=sm_npc_draw_frame_flips(canvas,cw,ch,
+                  loaded_tiles[item->vram_index],(size_t)(item->w*item->h)/2u,
+                  0u,item->palette,item->w,item->h,
+                  item->flips,item->left,item->top,
+                  bg1,(int)item->behind_bg1,item->live_palette);
+  if(state->trace)
+   fprintf(stderr,"NPC_LAYER k=%u sprite=%u order=%u z=%u pixels=%d\n",
+           item->object_slot,item->sprite_id,i,item->priority,pixels);
   if(pixels){
    count++;
    if(changed_pixels)*changed_pixels+=(unsigned)pixels;
@@ -299,4 +363,5 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
  state->valid=1;
  return count;
 }
+
 #endif

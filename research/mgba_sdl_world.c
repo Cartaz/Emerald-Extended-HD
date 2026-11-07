@@ -18,6 +18,7 @@
 #include "active_map_probe.h"
 #include "emerald_world.h"
 #include "hd_npc.h"
+#include "live_background.h"
 #include <SDL.h>
 #include "fieldwork_autopilot.h"
 #include "fieldwork_zone_autopilot.h"
@@ -74,10 +75,15 @@ int main(int argc,char**argv){
  }
  uint8_t*rom=malloc(ROM_SIZE),*frame=malloc(EW*EH*4),
          *background=malloc(EW*EH*4),*scratch=malloc(EW*EH*4),
-         *bg1=malloc(EW*EH*4);
+         *bg1=malloc(EW*EH*4),*live_bg_overlay=malloc(EW*EH*4);
+ uint8_t*live_vram=malloc(SM_BG_LIVE_TILES_BYTES),
+        *live_vram_previous=malloc(SM_BG_LIVE_TILES_BYTES);
+ uint16_t live_pal[SM_BG_LIVE_PAL_COLORS]={0};
+ uint16_t live_pal_previous[SM_BG_LIVE_PAL_COLORS]={0};
  color_t*live=calloc(W*H,sizeof(*live));
  EmeraldWorld*world=malloc(sizeof(*world));
- if(!rom||!frame||!background||!scratch||!bg1||!live||!world){
+ if(!rom||!frame||!background||!scratch||!bg1||!live_bg_overlay||
+    !live_vram||!live_vram_previous||!live||!world){
   fputs("Out of memory\n",stderr);return 3;
  }
  FILE*input=rom_path?fopen(rom_path,"rb"):stdin;
@@ -157,7 +163,8 @@ int main(int argc,char**argv){
  int map_index=-1,registered=0,origin_x=0,origin_y=0,score=0;
  int reference_bias_x=0,reference_bias_y=0;
  int cache_x=INT_MIN,cache_y=INT_MIN,cache_map=-1,render_extended=1;
- int bg1_registered=0;
+ int bg1_registered=0,live_bg_visible=0,live_prev_valid=0;
+ const int enable_live_bg=getenv("SM_LIVE_BG")&&strcmp(getenv("SM_LIVE_BG"),"1")==0;
  int running=1,fullscreen=0;
  int hd_dialogue_enabled=!native_ui_only;
  unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
@@ -237,6 +244,7 @@ int main(int argc,char**argv){
     if(next_index>=0 && next_index!=map_index){
      map_index=next_index;registered=0;
      cache_map=-1;cache_x=INT_MIN;cache_y=INT_MIN;bg1_registered=0;
+     live_bg_visible=0;live_prev_valid=0;
      transitions++;
      const EmeraldWorldMap*m=&world->maps[map_index];
      fprintf(stderr,"world-map-change:%u:%u frame=%u type=%u\n",
@@ -286,7 +294,17 @@ int main(int argc,char**argv){
   if(use_world){
    int cx=origin_x+W/2-reference_bias_x;
    int cy=origin_y+H/2-reference_bias_y;
-   if(cx!=cache_x||cy!=cache_y||map_index!=cache_map){
+   /* Capture authentic, current GBA BG graphics & 16 BG palette banks.
+    * Only active overworld mode with common 4bpp character base 0.
+    * This is a presentation-only feature, opt-in until runtime proof. */
+   int live_ready=enable_live_bg &&
+       sm_live_bg_capture(core,live_vram,live_pal);
+   int live_changed=enable_live_bg &&
+       (live_ready!=live_prev_valid ||
+        (live_ready&&(!live_prev_valid||
+          memcmp(live_vram,live_vram_previous,SM_BG_LIVE_TILES_BYTES)!=0||
+          memcmp(live_pal,live_pal_previous,sizeof(live_pal))!=0)));
+   if(cx!=cache_x||cy!=cache_y||map_index!=cache_map||live_changed){
     const EmeraldWorldMap*m=&world->maps[map_index];
     /* Stock fieldmap behavior: draw only the active border and its direct
      * connection strips. Never stitch neighbor borders or second-hop maps. */
@@ -299,6 +317,27 @@ int main(int argc,char**argv){
       * object sprites, not a second invented terrain layer. */
      bg1_registered=!emerald_world_draw_hd_bg1_mask(rom,ROM_SIZE,world,
                     m->group,m->number,cx,cy,EW,EH,bg1,scratch);
+     live_bg_visible=0;
+     if(live_ready){
+      /* The ROM supplies the ORIGINAL active layout. Only its on-screen
+       * pixels may be replaced by actual mGBA VRAM graphics, so linked
+       * maps and original backup geography remain unchanged. */
+      int layer_ok=!sm_live_bg_render(rom,ROM_SIZE,m->layout,cx,cy,
+                                live_bg_overlay,EW,EH,live_vram,live_pal,0u);
+      if(layer_ok){
+       sm_live_bg_copy_active(background,live_bg_overlay,EW,EH,cx,cy,
+                              m->width,m->height);
+       live_bg_visible=1;
+      }
+      if(layer_ok&&bg1_registered&&
+         !sm_live_bg_render(rom,ROM_SIZE,m->layout,cx,cy,
+                           live_bg_overlay,EW,EH,live_vram,live_pal,1u))
+       sm_live_bg_copy_active(bg1,live_bg_overlay,EW,EH,cx,cy,
+                              m->width,m->height);
+      memcpy(live_vram_previous,live_vram,SM_BG_LIVE_TILES_BYTES);
+      memcpy(live_pal_previous,live_pal,sizeof(live_pal));
+      live_prev_valid=1;
+     }else live_prev_valid=0;
      cache_x=cx;cache_y=cy;cache_map=map_index;
     }
    }
@@ -342,6 +381,7 @@ int main(int argc,char**argv){
    if(bg1_registered)for(size_t i=0;i<(size_t)EW*EH;i++)
     bg1_opaque+=(unsigned)(bg1[4u*i+3u]!=0u);
    fprintf(stderr,"HD_BG1_MASK valid=%d opaque_pixels=%u\n",bg1_registered,bg1_opaque);
+   fprintf(stderr,"HD_LIVE_BG enabled=%d active=%d\n",enable_live_bg,live_bg_visible);
    if(saved_frame(snapshot,frame_no,frame))fputs("Snapshot error\n",stderr);
    fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d ui_relocated=%d npcs_extra=%d npc_pixels=%u\n",
            frame_no,map_index,use_world,registered,lift_dialogue,extra_npcs,extra_npc_pixels);
@@ -461,6 +501,7 @@ int main(int argc,char**argv){
  SDL_DestroyTexture(tex);SDL_DestroyRenderer(rend);SDL_DestroyWindow(win);SDL_Quit();
  mCoreConfigDeinit(&core->config);core->deinit(core);
  memset(rom,0,ROM_SIZE);free(rom);
- free(frame);free(background);free(scratch);free(bg1);free(live);free(ref);free(world);free(events);
+ free(frame);free(background);free(scratch);free(bg1);free(live_bg_overlay);
+ free(live_vram);free(live_vram_previous);free(live);free(ref);free(world);free(events);
  return 0;
 }
