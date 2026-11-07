@@ -47,6 +47,46 @@ static int drawable_type(unsigned type) {
   * ROM terrain only; no artificial extension outside map geometry. */
  return type>=1 && type<=6;
 }
+/* Fail-closed secondary camera lock: stock SaveBlock1 contains a current
+ * map ID and exact player metatile coordinates (gSaveBlock1Ptr). A matching
+ * screenshot is ALSO mandatory; this never invents a map or pixels.
+ * Used only outdoors when the global ROM framebuffer matcher rejects
+ * a scene with a dynamic tileset/overlay/transition. */
+static int sm_locate_authenticated_save(struct mCore*core,
+ unsigned group,unsigned number,const uint8_t*reference,int mw,int mh,
+ const uint8_t*native,int bias_x,int bias_y,
+ int*out_x,int*out_y,int*out_score){
+ int g=0,n=0,px=0,py=0;
+ if(!core||!reference||!native||!out_x||!out_y||!out_score||
+    !sm_auto_pos(core,&g,&n,&px,&py)||
+    g!=(int)group||n!=(int)number||mw<=0||mh<=0)return 0;
+ int expected_x=px*16+8-W/2+bias_x;
+ int expected_y=py*16+8-H/2+bias_y;
+ int best=-1,bx=0,by=0;
+ for(int y=expected_y-128;y<=expected_y+128;y+=8)
+  for(int x=expected_x-128;x<=expected_x+128;x+=8){
+   int sc=similarity(reference,mw,mh,native,x,y,8);
+   if(sc>best){best=sc;bx=x;by=y;}
+  }
+ int initial_x=bx,initial_y=by;
+ for(int y=initial_y-7;y<=initial_y+7;y++)
+  for(int x=initial_x-7;x<=initial_x+7;x++){
+   int sc=similarity(reference,mw,mh,native,x,y,8);
+   if(sc>best){best=sc;bx=x;by=y;}
+  }
+ int tested=0;
+ for(int sy=4;sy<H-4;sy+=8)for(int sx=4;sx<W-4;sx+=8){
+  int mx=sx+bx,my=sy+by;
+  if(mx>=0&&my>=0&&mx<mw&&my<mh)tested++;
+ }
+ /* Original-first thresholds: valid screen coverage >=150 samples and
+  * 68% RGB exact on the authenticated map within 128px of save position.
+  * Fades or arbitrary grass/tile patterns must not fabricate alignment. */
+ if(tested<150||best<102||best*100<tested*68)return 0;
+ *out_x=bx;*out_y=by;*out_score=best;
+ return 1;
+}
+
 int main(int argc,char**argv){
  const char *rom_path=NULL,*script=NULL,*snapshot=NULL,*save_path=NULL,*checkpoint_in=NULL,*checkpoint_out=NULL,*export_save=NULL;
  unsigned max_frames=0,snapshot_frame=0;
@@ -166,6 +206,8 @@ int main(int argc,char**argv){
  int bg1_registered=0,live_bg_visible=0,live_prev_valid=0;
  const int enable_live_bg=getenv("SM_LIVE_BG")&&strcmp(getenv("SM_LIVE_BG"),"1")==0;
  int running=1,fullscreen=0;
+ int view_state_last=-1;
+ unsigned camera_unregistered_streak=0;
  int hd_dialogue_enabled=!native_ui_only;
  unsigned frame_no=0,held=0,script_keys=0,matched=0,transitions=0;
  SmAuto autosurvey={0};
@@ -192,8 +234,18 @@ int main(int argc,char**argv){
    if(e.type==SDL_QUIT){running=0;break;}
    if(e.type==SDL_KEYDOWN&&!e.key.repeat){
     if(e.key.keysym.sym==SDLK_ESCAPE){running=0;break;}
-    if(e.key.keysym.sym==SDLK_F1){render_extended=!render_extended;continue;}
-    if(e.key.keysym.sym==SDLK_F2){hd_dialogue_enabled=!hd_dialogue_enabled;continue;}
+    if(e.key.keysym.sym==SDLK_F1){
+     render_extended=!render_extended;
+     fprintf(stderr,"HD_USER_TOGGLE frame=%u key=F1 terrain_extended=%d\n",
+             frame_no,render_extended);
+     continue;
+    }
+    if(e.key.keysym.sym==SDLK_F2){
+     hd_dialogue_enabled=!hd_dialogue_enabled;
+     fprintf(stderr,"HD_USER_TOGGLE frame=%u key=F2 dialogue_bottom=%d\n",
+             frame_no,hd_dialogue_enabled);
+     continue;
+    }
     if(e.key.keysym.sym==SDLK_F11){
      fullscreen=!fullscreen;
      SDL_SetWindowFullscreen(win,fullscreen?SDL_WINDOW_FULLSCREEN_DESKTOP:0);
@@ -239,7 +291,20 @@ int main(int argc,char**argv){
   if((!autosurvey.enabled || sm_auto_target_live(&autosurvey,core)) &&
      (frame_no%30==0 || (snapshot_frame&&snapshot_frame==frame_no))){
    struct SmeraldoMapIdentity id={0};
-   if(sm_detect_map(core,rom,ROM_SIZE,&id)){
+   int header_valid=sm_detect_map(core,rom,ROM_SIZE,&id);
+   int sg=0,sn=0,sx=0,sy=0;
+   int save_valid=sm_auto_pos(core,&sg,&sn,&sx,&sy);
+   /* If the ROM header is temporarily not identifiable during a real
+    * transition, a guarded genuine save map ID is enough to LOOK UP a
+    * candidate, but never enough to paint it without pixel correlation. */
+   if(!header_valid&&save_valid){
+    id.group=(unsigned)sg;id.number=(unsigned)sn;
+    header_valid=1;
+   }else if(header_valid&&save_valid &&
+            (id.group!=(unsigned)sg||id.number!=(unsigned)sn)){
+    header_valid=0; /* map/save disagree during transition; fail closed */
+   }
+   if(header_valid){
     int next_index=emerald_world_lookup(world,id.group,id.number);
     if(next_index>=0 && next_index!=map_index){
      map_index=next_index;registered=0;
@@ -286,11 +351,42 @@ int main(int argc,char**argv){
    if(!found&&registered)
     found=locate(ref,(int)rw,(int)rh,(const uint8_t*)live,
                  &origin_x,&origin_y,&score,0);
+   /* Isolated regression build only: compel the original SaveBlock1 +
+    * stock RGB witness to prove it can recover registration on its own.
+    * Production binaries NEVER define SM_TEST_FORCE_SAVE_CAMERA. */
+#ifdef SM_TEST_FORCE_SAVE_CAMERA
+   if(map_index>=0 && drawable_type(world->maps[map_index].map_type))found=0;
+#endif
+   if(!found&&map_index>=0){
+    const EmeraldWorldMap*map=&world->maps[map_index];
+    if(drawable_type(map->map_type)){
+     found=sm_locate_authenticated_save(core,map->group,map->number,
+                            ref,(int)rw,(int)rh,(const uint8_t*)live,
+                            reference_bias_x,reference_bias_y,
+                            &origin_x,&origin_y,&score);
+     if(found)
+      fprintf(stderr,"HD_SAVE_CAMERA_LOCK map=%u:%u frame=%u score=%d cam=%d,%d\n",
+              map->group,map->number,frame_no,score,
+              origin_x+W/2-reference_bias_x,
+              origin_y+H/2-reference_bias_y);
+    }
+   }
    if(found){
     registered=1;matched++;
    }else registered=0;
   }
   int use_world=render_extended&&registered&&map_index>=0&&rw&&rh;
+  if(use_world!=view_state_last){
+   fprintf(stderr,"HD_VIEW_STATE frame=%u enabled=%d map_index=%d registered=%d terrain_key=%d score=%d\n",
+           frame_no,use_world,map_index,registered,render_extended,score);
+   view_state_last=use_world;
+  }
+  if(render_extended&&map_index>=0&&!registered){
+   if(++camera_unregistered_streak==60u)
+    fprintf(stderr,"HD_CAMERA_UNREGISTERED_60_FRAMES frame=%u map=%u:%u score=%d reference=%ux%u\n",
+            frame_no,world->maps[map_index].group,world->maps[map_index].number,
+            score,rw,rh);
+  }else camera_unregistered_streak=0;
   if(use_world){
    int cx=origin_x+W/2-reference_bias_x;
    int cy=origin_y+H/2-reference_bias_y;
@@ -359,20 +455,21 @@ int main(int argc,char**argv){
        origin_x+W/2-reference_bias_x,origin_y+H/2-reference_bias_y,
        frame,bg1_registered?bg1:NULL,EW,EH,&hd_npc_state,&extra_npc_pixels);
   }
-  /* Only relocate a PROVEN original lower dialogue (BPEI default teal).
-   * Without reliable camera registration, preserve the entire native image.
-   * The genuine static ROM-backed map restores terrain where HUD used to be.
-   * Other UI windows are untouched to avoid guessing backgrounds or text. */
-  int lift_dialogue=hd_dialogue_enabled&&use_world&&
-      sm_dialogue_native_visible((const uint8_t*)live);
+  /* Only relocate PROVEN original lower dialogs (standard teal or the
+   * verified mint-rimmed notification). Without reliable camera registration
+   * preserve native pixels, including text and characters. Background
+   * under a relocated window comes from genuine ROM map pixels. */
+  int dialogue_first_row=(hd_dialogue_enabled&&use_world)?
+      sm_dialogue_native_top((const uint8_t*)live):-1;
+  int lift_dialogue=dialogue_first_row>=0;
   for(unsigned y=0;y<H;y++)for(unsigned x=0;x<W;x++){
-   if(lift_dialogue&&y>=SM_TEXTBOX_TOP)continue;
+   if(lift_dialogue&&(int)y>=dialogue_first_row)continue;
    const uint8_t*src=(const uint8_t*)&live[y*W+x];
    uint8_t*dst=frame+(((size_t)(y+(EH-H)/2)*EW)+(x+(EW-W)/2))*4;
    memcpy(dst,src,3);dst[3]=255;
   }
   if(lift_dialogue)
-   sm_copy_dialogue_to_bottom(frame,(const uint8_t*)live);
+   sm_copy_dialogue_to_bottom_from(frame,(const uint8_t*)live,dialogue_first_row);
   SDL_UpdateTexture(tex,NULL,frame,EW*4);
   SDL_RenderClear(rend);SDL_RenderCopy(rend,tex,NULL,NULL);
   SDL_RenderPresent(rend);
@@ -382,6 +479,38 @@ int main(int argc,char**argv){
     bg1_opaque+=(unsigned)(bg1[4u*i+3u]!=0u);
    fprintf(stderr,"HD_BG1_MASK valid=%d opaque_pixels=%u\n",bg1_registered,bg1_opaque);
    fprintf(stderr,"HD_LIVE_BG enabled=%d active=%d\n",enable_live_bg,live_bg_visible);
+   int save_group=0,save_number=0,save_x=0,save_y=0;
+   if(sm_auto_pos(core,&save_group,&save_number,&save_x,&save_y))
+    fprintf(stderr,"HD_SAVE_WITNESS frame=%u save_map=%d:%d save_pos=%d,%d authenticated_pointer=1\n",
+            frame_no,save_group,save_number,save_x,save_y);
+   if(map_index>=0){
+    const EmeraldWorldMap*map=&world->maps[map_index];
+    if(ref&&rw&&rh&&drawable_type(map->map_type)){
+     int tx=0,ty=0,ts=0;
+     int ok=sm_locate_authenticated_save(core,map->group,map->number,
+                   ref,(int)rw,(int)rh,(const uint8_t*)live,
+                   reference_bias_x,reference_bias_y,&tx,&ty,&ts);
+     fprintf(stderr,"HD_SAVE_CAMERA_DIAG frame=%u map=%u:%u valid=%d score=%d proposed_cam=%d,%d original_cam=%d,%d\n",
+             frame_no,map->group,map->number,ok,ts,
+             tx+W/2-reference_bias_x,ty+H/2-reference_bias_y,
+             origin_x+W/2-reference_bias_x,origin_y+H/2-reference_bias_y);
+    }
+    const uint32_t object=0x02037350u;
+    unsigned sprite_id=(unsigned)core->busRead8(core,object+4u);
+    if(sprite_id<64u){
+     uint32_t sprite=0x02020630u+sprite_id*0x44u;
+     int sx=(int16_t)core->busRead16(core,sprite+0x20u)
+           +(int16_t)core->busRead16(core,sprite+0x24u);
+     int sy=(int16_t)core->busRead16(core,sprite+0x22u)
+           +(int16_t)core->busRead16(core,sprite+0x26u);
+     fprintf(stderr,"HD_CAMERA_WITNESS frame=%u map=%u:%u registered=%d cam=%d,%d event=%d,%d sprite_center=%d,%d event_sprite=%u\n",
+       frame_no,map->group,map->number,registered,
+       origin_x+W/2-reference_bias_x,origin_y+H/2-reference_bias_y,
+       (int16_t)core->busRead16(core,object+0x10u),
+       (int16_t)core->busRead16(core,object+0x12u),
+       sx,sy,sprite_id);
+    }
+   }
    if(saved_frame(snapshot,frame_no,frame))fputs("Snapshot error\n",stderr);
    fprintf(stderr,"world-snapshot:%u map=%d extended=%d registered=%d ui_relocated=%d npcs_extra=%d npc_pixels=%u\n",
            frame_no,map_index,use_world,registered,lift_dialogue,extra_npcs,extra_npc_pixels);
