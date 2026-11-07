@@ -21,7 +21,10 @@ gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -Wno-unused-function \
  $(pkg-config --cflags sdl2) \
  research/mgba_sdl_world.c research/native/emerald_map.c research/native/emerald_world.c \
  -Llocal-build/mgba -lmgba $(pkg-config --libs sdl2) \
- -o local-build/bin/SmeraldoHD_World.exe
+ -o local-build/bin/SmeraldoHD_World_HD.exe
+# The controller and original/HD parity harness use the historical filename.
+# Keep them on the EXACT same newly compiled HD binary, never a stale copy.
+cp -f local-build/bin/SmeraldoHD_World_HD.exe local-build/bin/SmeraldoHD_World.exe
 gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -Wno-unused-function \
  -Iupstream/mgba/include -Ilocal-build/mgba/include -Iresearch/native \
  $(pkg-config --cflags sdl2) \
@@ -32,6 +35,12 @@ gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror \
  -Iupstream/mgba/include -Ilocal-build/mgba/include \
  research/mgba_local_scout.c -Llocal-build/mgba -lmgba -lz \
  -o local-build/bin/mgba_local_scout.exe
+# Independent read-only native ObjectEvent RAM probe (ROM via binary stdin).
+gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -Wno-unused-function \
+ -Iupstream/mgba/include -Ilocal-build/mgba/include -Iresearch -Iresearch/native \
+ research/object_event_runtime_probe.c research/native/emerald_world.c \
+ research/native/emerald_map.c -Llocal-build/mgba -lmgba \
+ -o local-build/bin/object_event_runtime_probe.exe
 find local-build/mgba -type f \( -iname 'libmgba.dll' -o -iname 'mgba.dll' \) -exec cp -v '{}' local-build/bin/ \;
 cp /mingw64/bin/SDL2.dll local-build/bin/
 for bin in local-build/bin/*.exe; do

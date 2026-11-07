@@ -1,0 +1,124 @@
+/* SPDX-License-Identifier: MPL-2.0
+ * Independent, read-only, authenticated BPEI ObjectEvent RAM reconnaissance.
+ * No sprite recreation, no writes to ROM/RAM/save and no external transfers.
+ */
+#include <mgba/core/core.h>
+#include <mgba-util/vfs.h>
+#include <mgba/internal/gba/input.h>
+#include "active_map_probe.h"
+#include "emerald_world.h"
+#include "field_object_event_probe.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
+
+#define OBJECT_ROM_SIZE (16u*1024u*1024u)
+#define OBJECT_SAVE_SIZE (128u*1024u)
+struct SmInput {unsigned frame,keys;};
+static int cmp_sm_input(const void*a,const void*b) {
+ const struct SmInput*x=a,*y=b;
+ return (x->frame>y->frame)-(x->frame<y->frame);
+}
+
+int main(int argc,char**argv) {
+#ifdef _WIN32
+ if(_setmode(_fileno(stdin),_O_BINARY)<0){perror("stdin binary");return 2;}
+#endif
+ const char*save=NULL,*replay=NULL;
+ unsigned frames=7000;
+ for(int i=1;i<argc;i++) {
+  if(!strcmp(argv[i],"--save")&&i+1<argc)save=argv[++i];
+  else if(!strcmp(argv[i],"--script")&&i+1<argc)replay=argv[++i];
+  else if(!strcmp(argv[i],"--frames")&&i+1<argc)frames=(unsigned)strtoul(argv[++i],NULL,10);
+  else {fputs("usage: object_event_runtime_probe [--save flash128] [--script replay] --frames N <ROM_STDIN\n",stderr);return 2;}
+ }
+ if(frames<600||frames>120000)return 2;
+ struct SmInput inputs[8192];size_t count=0,next=0;
+ if(replay) {
+  FILE*f=fopen(replay,"r");if(!f)return 2;
+  while(count<8192&&fscanf(f,"%u %u",&inputs[count].frame,&inputs[count].keys)==2)count++;
+  fclose(f);
+  qsort(inputs,count,sizeof(inputs[0]),cmp_sm_input);
+ }
+ uint8_t*rom=malloc(OBJECT_ROM_SIZE);
+ EmeraldWorld*world=malloc(sizeof(*world));
+ color_t*pixels=calloc(240u*160u,sizeof(*pixels));
+ if(!rom||!world||!pixels)return 3;
+ if(fread(rom,1,OBJECT_ROM_SIZE,stdin)!=OBJECT_ROM_SIZE ||
+    fgetc(stdin)!=EOF || memcmp(rom+0xac,"BPEI",4))return 3;
+ if(emerald_world_init(rom,OBJECT_ROM_SIZE,world))return 3;
+ struct mCore*core=mCoreCreate(mPLATFORM_GBA);
+ if(!core||!core->init(core))return 3;
+ mCoreInitConfig(core,"emerald-event-probe");
+ mCoreLoadConfig(core);
+ core->setVideoBuffer(core,pixels,240);
+ struct VFile*vf=VFileFromConstMemory(rom,OBJECT_ROM_SIZE);
+ if(!vf||!core->loadROM(core,vf))return 3;
+ if(save) {
+  FILE*f=fopen(save,"rb");
+  if(!f)return 3;
+  uint8_t*buf=malloc(OBJECT_SAVE_SIZE);
+  if(!buf){fclose(f);return 3;}
+  int valid=fread(buf,1,OBJECT_SAVE_SIZE,f)==OBJECT_SAVE_SIZE&&fgetc(f)==EOF;
+  fclose(f);
+  if(!valid){free(buf);return 3;}
+  struct VFile*tmp=VFileMemChunk(buf,OBJECT_SAVE_SIZE);
+  memset(buf,0,OBJECT_SAVE_SIZE);free(buf);
+  if(!tmp||!core->loadTemporarySave(core,tmp))return 3;
+ }
+ core->reset(core);
+ unsigned keys=0;
+ for(unsigned f=1;f<=frames;f++) {
+  while(next<count&&inputs[next].frame<=f){
+   keys=inputs[next].keys;
+   next++;
+  }
+  core->setKeys(core,keys);
+  core->runFrame(core);
+ }
+ struct SmeraldoMapIdentity id={0};
+ if(!sm_detect_map(core,rom,OBJECT_ROM_SIZE,&id)){
+  puts("EVENT_PROBE status=UNKNOWN_MAP; no state claim");return 4;
+ }
+ int mapidx=emerald_world_lookup(world,id.group,id.number);
+ if(mapidx<0)return 4;
+ const EmeraldWorldMap*map=world->maps+mapidx;
+ SmObjectTemplate templates[SM_OBJECT_EVENT_MAX];unsigned n=0;
+ if(!sm_load_map_object_templates(rom,OBJECT_ROM_SIZE,map,templates,&n))return 4;
+ SmObjectProbe probe={0};
+ if(!sm_probe_object_events(core,rom,OBJECT_ROM_SIZE,map,&probe))return 4;
+ printf("EVENT_PROBE frame=%u map=%u:%u templates=%u status=%d memory_correlations=%u sprite_graphics_matches=%u live_records=%u\n",
+        frames,id.group,id.number,n,probe.status,probe.template_hits,probe.gfx_hits,probe.live_count);
+ if(probe.status==-1) {
+  printf("EVENT_AMBIGUOUS count=%u scores=%u\n",probe.tie_count,probe.confidence);
+  for(unsigned i=0;i<probe.tie_count&&i<16;i++){
+   unsigned delta=0;
+   for(unsigned k=0;k<SM_OBJECT_SLOT_COUNT*SM_OBJECT_SLOT_BYTES;k++)
+    delta+=(core->busRead8(core,probe.candidate_bases[0]+k)!=
+            core->busRead8(core,probe.candidate_bases[i]+k));
+   uint32_t base=probe.candidate_bases[i];
+   unsigned px=core->busRead16(core,base+0x10u);
+   unsigned py=core->busRead16(core,base+0x12u);
+   printf("EVENT_CANDIDATE addr=0x%08x difference_from_first=%u player_x=%u player_y=%u\n",
+          base,delta,px,py);
+  }
+ }
+ if(probe.status==1) {
+  printf("EVENT_RAM_BASE 0x%08x confidence=%u\n",probe.ram_base,probe.confidence);
+  for(unsigned i=0;i<probe.live_count;i++){
+   SmObjectLive*obj=&probe.live[i];
+   printf("EVENT_LIVE local=%u graphic=%u sprite_id=%u x=%d y=%d player=%u\n",
+          obj->local,obj->graphics,obj->sprite_id,obj->x,obj->y,obj->is_player);
+  }
+ }
+ mCoreConfigDeinit(&core->config);
+ core->deinit(core);
+ memset(rom,0,OBJECT_ROM_SIZE);
+ free(rom);free(world);free(pixels);
+ return 0;
+}
