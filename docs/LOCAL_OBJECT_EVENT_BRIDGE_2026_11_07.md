@@ -106,3 +106,7 @@ ROM hash BPEI, map ID stock, strutture RAM verificate su movimento,
 flags e animazione reali, pixel central RGB invariati.
 Nessuno screenshot inventato, nessuna generazione artificiale
 di sprite o sfondo; pixel mai verificati = sconosciuti.
+
+## 4. Correlazione live con l'array Sprite originale (sonda separata)
+
+Vedi `docs/LIVE_SPRITE_ANIMATION_BASELINE_2026_11_07.md`. La sonda read-only ha trovato `gSprites` a `0x02020630`, **unico candidato** con puntatori ROM, indice evento e `inUse` coerenti in 3/3 eventi Albanova frame 7000 e 4/4 frame 7300. Il renderer HD visibile NON è ancora stato modificato. Animazioni di camminata, subpriority/BG, maschere occlusione e oggetti despawnati restano non verificati.

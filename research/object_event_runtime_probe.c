@@ -8,6 +8,7 @@
 #include "active_map_probe.h"
 #include "emerald_world.h"
 #include "field_object_event_probe.h"
+#include "live_sprite_memory_probe.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -115,6 +116,31 @@ int main(int argc,char**argv) {
    printf("EVENT_LIVE local=%u graphic=%u sprite_id=%u x=%d y=%d player=%u\n",
           obj->local,obj->graphics,obj->sprite_id,obj->x,obj->y,obj->is_player);
   }
+  SmSpriteWitness witnesses[SM_OBJECT_SLOT_COUNT]={{0}};
+  int nw=sm_sprite_witnesses(core,rom,OBJECT_ROM_SIZE,
+                           probe.ram_base,id.group,id.number,witnesses);
+  SmSpriteScan scan=sm_find_live_sprites(core,witnesses,(unsigned)nw);
+  printf("SPRITE_SCAN status=%d base=0x%08x matches=%u witnesses=%u ties=%u\n",
+         scan.status,scan.base,scan.matches,scan.witnesses,scan.ties);
+  if(scan.status==1) {
+   for(int i=0;i<nw;i++) {
+    const SmSpriteWitness*ev=&witnesses[i];
+    uint32_t at=scan.base+ev->sprite*SM_SPRITE_STRIDE;
+    if(core->busRead32(core,at+8u)!=ev->anim_table ||
+       core->busRead32(core,at+12u)!=ev->image_table ||
+       core->busRead16(core,at+0x2eu)!=ev->slot)continue;
+    printf("SPRITE_LIVE event_slot=%u sprite_id=%u graphics=%u anim=%u cmd=%u delay=%u inuse=%u invisible=%u subpriority=%u\n",
+         ev->slot,ev->sprite,ev->graphics,
+         (unsigned)core->busRead8(core,at+0x2au),
+         (unsigned)core->busRead8(core,at+0x2bu),
+         (unsigned)(core->busRead8(core,at+0x2cu)&63u),
+         (unsigned)(core->busRead8(core,at+0x3eu)&1u),
+         (unsigned)((core->busRead8(core,at+0x3eu)>>2)&1u),
+         (unsigned)core->busRead8(core,at+0x43u));
+   }
+  }
+ } else {
+  puts("SPRITE_SCAN status=0 cause=AMBIGUOUS_OR_UNVERIFIED_OBJECT_EVENTS");
  }
  mCoreConfigDeinit(&core->config);
  core->deinit(core);
