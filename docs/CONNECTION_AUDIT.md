@@ -40,7 +40,7 @@ Queste discrepanze sono risultati del **modello di posizionamento globale**, non
 4. verificare la composizione con sequenze di movimento reali e screenshot mGBA;
 5. limitare le superfici extra a decorazione non interagibile, lasciando invariati warp, collisioni e script.
 
-Nessuna di queste contromisure è ancora stata implementata nel renderer runtime.
+**Aggiornamento 7 novembre 2026:** il renderer runtime utilizza ora i collegamenti diretti della mappa attiva e, per la sola visuale HD esterna ai 240×160 pixel originali, il vero tileset della mappa confinante. Il vecchio difetto di decodifica nella fascia Percorso 111/112, visibile nel video dell'utente, è stato corretto con un test di regressione (`tests/test_native_active_border.c`); vedere `docs/VIDEO_ROUTE111_112_SEAM_2026_11_07.md`. **Le incongruenze cicliche di posizionamento globale di 2 metatile e gli ulteriori collegamenti non sono stati risolti**: non bisogna considerarli certificati.
 
 ## Codice e test
 

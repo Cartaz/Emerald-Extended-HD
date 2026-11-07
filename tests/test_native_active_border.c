@@ -104,6 +104,13 @@ int main(void){
  assert(stock[far]==0 && hd[far]!=0); /* 13th column past east backup */
  const size_t near=((size_t)320*960+544)*4;
  assert(!memcmp(stock+near,hd+near,4)); /* native backup untouched */
+ /* Real-world regression: the 7/8-metatile native connection strip may
+  * use the ACTIVE map's incompatible tileset. Only inside 240x160 is
+  * this original quirk allowed to survive in the HD presentation. */
+ const size_t seam=((size_t)320*960u+608u)*4u;
+ assert(stock[seam]==(uint8_t)(6u<<3u|6u>>2u));
+ assert(hd[seam]==(uint8_t)(8u<<3u|8u>>2u));
+ assert(hd[seam]!=stock[seam]);
  const size_t second=((size_t)320*960+848)*4;
  assert(hd[second]==0); /* C is connected to B, not to active A */
   /* invalid index must fail even in HD mode */
@@ -128,6 +135,16 @@ int main(void){
  half(rom,0x1800u+5u*2u,0x1000u); /* COVERED uses BG2, NOT BG1 */
  assert(!emerald_world_draw_hd_bg1_mask(rom,N,world,0,0,16,16,960,640,fg,bigtemp));
  assert(fg[near+3u]==0u && fg[far+3u]==0u);
+ /* BG1 must follow the neighboring map's OWN metatile attributes in HD
+  * extra pixels; the real native center still uses original active rules. */
+ half(rom,0x1800u+5u*2u,0u); /* active NORMAL again */
+ ptr(rom,0x540u+16u,0x1a00u);
+ ptr(rom,0x560u+16u,0x1a00u);
+ half(rom,0x1a00u+5u*2u,0x1000u); /* neighbor COVERED */
+ assert(!emerald_world_draw_hd_bg1_mask(rom,N,world,0,0,16,16,960,640,fg,bigtemp));
+ assert(fg[near+3u]==255u); /* native GBA unchanged */
+ assert(fg[seam+3u]==0u); /* false foreground stripe eliminated */
+ assert(fg[far+3u]==0u); /* whole neighbor follows own attr */
  free(fg);
  free(stock);free(hd);free(bigtemp);
  free(world);free(tmp);free(out);free(rom);

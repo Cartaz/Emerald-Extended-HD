@@ -127,6 +127,20 @@ static void copy_rect(uint8_t *dest,const uint8_t *src,int x0,int y0,int x1,int 
   memcpy(dest+off,src+off,(size_t)(x1-x0)*4);
  }
 }
+/* HD-only geographic extension: draw the DIRECT neighboring map using
+ * its own ROM tileset outside the exact 240x160 original GBA viewport.
+ * The stock center keeps the original active-map tileset and its native
+ * backup-strip semantics. No invented sprites, layouts or borders. */
+static void copy_rect_outside_native(uint8_t*dst,const uint8_t*src,
+ int x0,int y0,int x1,int y1,unsigned w,unsigned h){
+ const int nx0=((int)w-240)/2,ny0=((int)h-160)/2;
+ const int nx1=nx0+240,ny1=ny0+160;
+ copy_rect(dst,src,x0,y0,x1,ny0,w,h);
+ copy_rect(dst,src,x0,ny1,x1,y1,w,h);
+ copy_rect(dst,src,x0,y0,nx0,y1,w,h);
+ copy_rect(dst,src,nx1,y0,x1,y1,w,h);
+}
+
 int emerald_world_draw(const uint8_t*b,size_t len,const EmeraldWorld*w,
  const EmeraldPlacement*placed,unsigned count,int cx,int cy,
  unsigned vw,unsigned vh,uint8_t*out,uint8_t*scratch){
@@ -262,9 +276,6 @@ int emerald_world_draw_hd(const uint8_t*b,size_t len,const EmeraldWorld*w,
  const EmeraldWorldMap*active=&w->maps[idx];
  const int mw=active->width,mh=active->height;
  const int ox=cx-(int)vw/2,oy=cy-(int)vh/2;
- /* Backup bounds in screen coordinates, exact original asymmetric offset. */
- const int backup_x0=-7*16-ox,backup_x1=(mw+8)*16-ox;
- const int backup_y0=-7*16-oy,backup_y1=(mh+7)*16-oy;
  for(unsigned i=0;i<active->connection_count;i++){
   size_t at=active->connections+(size_t)i*12;
   if(at>len||len-at<12)return -8;
@@ -283,20 +294,13 @@ int emerald_world_draw_hd(const uint8_t*b,size_t len,const EmeraldWorld*w,
   int x0=px*16-ox,y0=py*16-oy;
   int x1=x0+(int)other->width*16,y1=y0+(int)other->height*16;
   if(x0>=(int)vw||x1<=0||y0>=(int)vh||y1<=0)continue;
-  /* No offscreen part to reveal if the connected layout lies entirely
-   * within the active game's finite backup buffer. */
-  if(x0>=backup_x0&&y0>=backup_y0&&x1<=backup_x1&&y1<=backup_y1)continue;
   rc=emerald_map_render(b,len,other->layout,cx-px*16,cy-py*16,
                        scratch,(size_t)vw*4,vw,vh);
   if(rc)return -10;
-  /* Keep every source pixel INSIDE original backup unchanged. Only four
-   * disjoint strips of the neighboring ORIGINAL layout are new HD pixels. */
-  copy_rect(out,scratch,x0,y0,x1,backup_y0,vw,vh);
-  copy_rect(out,scratch,x0,backup_y1,x1,y1,vw,vh);
-  int mid0=y0>backup_y0?y0:backup_y0;
-  int mid1=y1<backup_y1?y1:backup_y1;
-  copy_rect(out,scratch,x0,mid0,backup_x0,mid1,vw,vh);
-  copy_rect(out,scratch,backup_x1,mid0,x1,mid1,vw,vh);
+  /* Outside the native center even the 7/8-metatile band must use the
+   * genuine connected map's own graphics: extending the stock active
+   * tileset there yields mismatched colors and a false stripe/seam. */
+  copy_rect_outside_native(out,scratch,x0,y0,x1,y1,vw,vh);
  }
  return 0;
 }
@@ -372,9 +376,6 @@ int emerald_world_draw_hd_bg1_mask(const uint8_t*b,size_t len,const EmeraldWorld
  const EmeraldWorldMap*active=&w->maps[idx];
  const int mw=active->width,mh=active->height;
  const int ox=cx-(int)vw/2,oy=cy-(int)vh/2;
- /* Backup bounds in screen coordinates, exact original asymmetric offset. */
- const int backup_x0=-7*16-ox,backup_x1=(mw+8)*16-ox;
- const int backup_y0=-7*16-oy,backup_y1=(mh+7)*16-oy;
  for(unsigned i=0;i<active->connection_count;i++){
   size_t at=active->connections+(size_t)i*12;
   if(at>len||len-at<12)return -8;
@@ -393,20 +394,13 @@ int emerald_world_draw_hd_bg1_mask(const uint8_t*b,size_t len,const EmeraldWorld
   int x0=px*16-ox,y0=py*16-oy;
   int x1=x0+(int)other->width*16,y1=y0+(int)other->height*16;
   if(x0>=(int)vw||x1<=0||y0>=(int)vh||y1<=0)continue;
-  /* No offscreen part to reveal if the connected layout lies entirely
-   * within the active game's finite backup buffer. */
-  if(x0>=backup_x0&&y0>=backup_y0&&x1<=backup_x1&&y1<=backup_y1)continue;
   rc=emerald_map_render_bg1_mask(b,len,other->layout,cx-px*16,cy-py*16,
                        scratch,(size_t)vw*4,vw,vh);
   if(rc)return -10;
-  /* Keep every source pixel INSIDE original backup unchanged. Only four
-   * disjoint strips of the neighboring ORIGINAL layout are new HD pixels. */
-  copy_rect(out,scratch,x0,y0,x1,backup_y0,vw,vh);
-  copy_rect(out,scratch,x0,backup_y1,x1,y1,vw,vh);
-  int mid0=y0>backup_y0?y0:backup_y0;
-  int mid1=y1<backup_y1?y1:backup_y1;
-  copy_rect(out,scratch,x0,mid0,backup_x0,mid1,vw,vh);
-  copy_rect(out,scratch,backup_x1,mid0,x1,mid1,vw,vh);
+  /* Outside the native center even the 7/8-metatile band must use the
+   * genuine connected map's own graphics: extending the stock active
+   * tileset there yields mismatched colors and a false stripe/seam. */
+  copy_rect_outside_native(out,scratch,x0,y0,x1,y1,vw,vh);
  }
  return 0;
 }
