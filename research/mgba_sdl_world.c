@@ -215,6 +215,19 @@ int main(int argc,char**argv){
  SmHdNpcState hd_npc_state={0};
  const char *zone_nav=getenv("SM_ZONE_NAV_FILE");
  const char *auto_target=getenv("SM_AUTO_TARGET");
+ /* Optional game-only input trace: one frame and button mask per actual
+  * change. No operating-system keystrokes, ROM bytes or save contents.
+  * The launcher enables this locally to reproduce user-reported warps. */
+ const char *trace_path=getenv("SM_INPUT_REPLAY_OUTPUT");
+ FILE *input_trace=NULL;
+ unsigned previous_input_mask=~0u;
+ if(trace_path&&*trace_path){
+  input_trace=fopen(trace_path,"wb");
+  if(input_trace)
+   fprintf(stderr,"HD_INPUT_TRACE_ENABLED format=frame+gba_mask\n");
+  else
+   fprintf(stderr,"HD_INPUT_TRACE_UNAVAILABLE\n");
+ }
  if(zone_nav&&*zone_nav){
   const char *zone_report=getenv("SM_ZONE_AUTONAV_REPORT");
   const char *activation=getenv("SM_ZONE_ACTIVATE_FRAME");
@@ -260,7 +273,17 @@ int main(int argc,char**argv){
   while(event_cursor<event_count&&events[event_cursor].frame<=frame_no){
    script_keys=events[event_cursor].mask;event_cursor++;
   }
-  core->setKeys(core,zone_survey.enabled ? (zone_survey.started ? (unsigned)zone_survey.keys : held|script_keys) : (autosurvey.started ? (unsigned)autosurvey.keys : held|script_keys));
+  unsigned current_gba_keys=zone_survey.enabled ?
+      (zone_survey.started ? (unsigned)zone_survey.keys : held|script_keys) :
+      (autosurvey.started ? (unsigned)autosurvey.keys : held|script_keys);
+  if(input_trace&&current_gba_keys!=previous_input_mask){
+   if(fprintf(input_trace,"%u %u\n",frame_no,current_gba_keys)<0||
+      fflush(input_trace)!=0){
+    fclose(input_trace);input_trace=NULL;
+    fprintf(stderr,"HD_INPUT_TRACE_WRITE_FAILED\n");
+   }else previous_input_mask=current_gba_keys;
+  }
+  core->setKeys(core,current_gba_keys);
   core->runFrame(core);
   if(autosurvey.enabled)sm_auto_tick(&autosurvey,core,frame_no);
   if(zone_survey.enabled)zone_tick(&zone_survey,core,frame_no);
@@ -626,6 +649,9 @@ int main(int argc,char**argv){
    }
    fclose(f);memset(data,0,bytes);free(data);
    fprintf(stderr,"Private mGBA checkpoint written bytes=%zu\n",bytes);
+ }
+ if(input_trace){
+  if(fclose(input_trace)!=0)fprintf(stderr,"HD_INPUT_TRACE_CLOSE_FAILED\n");
  }
  SDL_DestroyTexture(tex);SDL_DestroyRenderer(rend);SDL_DestroyWindow(win);SDL_Quit();
  mCoreConfigDeinit(&core->config);core->deinit(core);
