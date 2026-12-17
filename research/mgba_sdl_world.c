@@ -27,8 +27,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
-#include "fieldwork_autopilot.h"
-#include "fieldwork_zone_autopilot.h"
+#include "hd_autopilot.h"
 #include "hd_runtime_registration.h"
 #include "field_ui_reflow.h"
 #include "hd_scene_presentation.h"
@@ -64,7 +63,7 @@ int main(int argc,char**argv){
  const char *qa_record=NULL,*qa_stage_path=NULL;
  unsigned qa_start=0,qa_every=2u,qa_count=90u;
  SmQaFrameCapture qa_capture={0},qa_stage={0};
- int native_ui_only=0,diagnose_oam=0,probe_audio=0,start_fullscreen=0;
+ int native_ui_only=0,probe_audio=0,start_fullscreen=0;
  for(int i=1;i<argc;i++){
   if(!strcmp(argv[i],"--rom")&&i+1<argc)rom_path=argv[++i];
   else if(!strcmp(argv[i],"--frames")&&i+1<argc)max_frames=(unsigned)strtoul(argv[++i],NULL,10);
@@ -82,7 +81,6 @@ int main(int argc,char**argv){
   else if(!strcmp(argv[i],"--qa-every")&&i+1<argc)qa_every=(unsigned)strtoul(argv[++i],NULL,10);
   else if(!strcmp(argv[i],"--qa-count")&&i+1<argc)qa_count=(unsigned)strtoul(argv[++i],NULL,10);
   else if(!strcmp(argv[i],"--classic-ui"))native_ui_only=1;
-  else if(!strcmp(argv[i],"--diagnose-oam"))diagnose_oam=1;
   else if(!strcmp(argv[i],"--probe-audio"))probe_audio=1;
   else if(!strcmp(argv[i],"--fullscreen"))start_fullscreen=1;
   else {fprintf(stderr,"Usage: SmeraldoHD_World [--rom personal.gba] [--save readonly_seed.sav | --save-session private_slot.sav] [--load-state private.rawstate] [--save-state private.rawstate] [--frames N] [--script replay.txt] [--snapshot PREFIX --snapshot-frame N] [--probe-audio]\n");return 2;}
@@ -98,7 +96,13 @@ int main(int argc,char**argv){
   fputs("A persistent save requires its own path, a ROM, and no research seed/checkpoint/export\n",stderr);
   return 2;
  }
+ /* Fieldwork autopilots exist only in the SmeraldoHD_Fieldwork build;
+  * refuse before any window, audio or emulation starts. */
+ SmAutopilot*autopilot=NULL;
+ const int autopilot_status=sm_autopilot_start(&autopilot);
+ if(autopilot_status)return autopilot_status;
  struct Event*events=calloc(8192,sizeof(*events));
+ if(!events){fputs("Out of memory\n",stderr);return 3;}
  size_t event_count=0,event_cursor=0;
  if(script){
   FILE*f=fopen(script,"r");if(!f){perror("replay file");return 2;}
@@ -279,11 +283,7 @@ int main(int argc,char**argv){
          EW,EH,SM_HD_SCENE_SCALE,fullscreen);
  int hd_dialogue_enabled=!native_ui_only;
  unsigned frame_no=0,held=0,script_keys=0;
- SmAuto autosurvey={0};
- ZoneAuto zone_survey={0};
  SmHdNpcState hd_npc_state={0};
- const char *zone_nav=getenv("SM_ZONE_NAV_FILE");
- const char *auto_target=getenv("SM_AUTO_TARGET");
  /* Optional game-only input trace: one frame and button mask per actual
   * change. No operating-system keystrokes, ROM bytes or save contents.
   * The launcher enables this locally to reproduce user-reported warps. */
@@ -296,19 +296,6 @@ int main(int argc,char**argv){
    fprintf(stderr,"HD_INPUT_TRACE_ENABLED format=frame+gba_mask\n");
   else
    fprintf(stderr,"HD_INPUT_TRACE_UNAVAILABLE\n");
- }
- if(zone_nav&&*zone_nav){
-  const char *zone_report=getenv("SM_ZONE_AUTONAV_REPORT");
-  const char *activation=getenv("SM_ZONE_ACTIVATE_FRAME");
-  if(!zone_report||!*zone_report){fputs("Zone agent requires isolated report path\n",stderr);return 4;}
-  unsigned start=activation?(unsigned)strtoul(activation,NULL,10):300u;
-  int initialized=zone_init(&zone_survey,zone_nav,zone_report,start);
-  if(initialized!=1){fprintf(stderr,"ZONE_INIT_FAILED status=%d\n",initialized);return 4;}
- }else if(auto_target&&*auto_target){
-  const char *auto_path=getenv("SM_AUTO_REPORT");
-  if(!auto_path||!*auto_path)auto_path="/tmp/smeraldo-auto-trace.csv";
-  int init=sm_auto_init(&autosurvey,auto_target,"data/fieldwork_outer_frontiers.csv",auto_path);
-  if(init!=1){fprintf(stderr,"AUTO_INIT_FAILED status=%d\n",init);return 4;}
  }
  while(running&&(!max_frames||frame_no<max_frames)){
   SDL_Event e;
@@ -342,9 +329,7 @@ int main(int argc,char**argv){
   while(event_cursor<event_count&&events[event_cursor].frame<=frame_no){
    script_keys=events[event_cursor].mask;event_cursor++;
   }
-  unsigned current_gba_keys=zone_survey.enabled ?
-      (zone_survey.started ? (unsigned)zone_survey.keys : held|script_keys) :
-      (autosurvey.started ? (unsigned)autosurvey.keys : held|script_keys);
+  unsigned current_gba_keys=sm_autopilot_keys(autopilot,held|script_keys);
   if(input_trace&&current_gba_keys!=previous_input_mask){
    if(fprintf(input_trace,"%u %u\n",frame_no,current_gba_keys)<0||
       fflush(input_trace)!=0){
@@ -354,34 +339,11 @@ int main(int argc,char**argv){
   }
   core->setKeys(core,current_gba_keys);
   core->runFrame(core);
-  if(autosurvey.enabled)sm_auto_tick(&autosurvey,core,frame_no);
-  if(zone_survey.enabled)zone_tick(&zone_survey,core,frame_no);
-  /* ROM-first read-only probe: saveblock offsets may move after battle.
-   * Bounded 256-byte window, emit only map coordinate candidates. */
-  if(autosurvey.enabled && !zone_survey.enabled && (frame_no==18000u||frame_no==19400u||frame_no==20700u)){
-    for(int delta=-128;delta<=128;delta+=4){
-      uint32_t base=(uint32_t)(0x02025a38+delta);
-      unsigned xx=core->busRead8(core,base)|((unsigned)core->busRead8(core,base+1)<<8);
-      unsigned yy=core->busRead8(core,base+2)|((unsigned)core->busRead8(core,base+3)<<8);
-      unsigned gg=core->busRead8(core,base+4);
-      unsigned nn=core->busRead8(core,base+5);
-      if(xx<20&&yy<20&&gg==0&&nn==16)
-        fprintf(stderr,"AUTO_RAM_CANDIDATE frame=%u delta=%d x=%u y=%u\n",frame_no,delta,xx,yy);
-      if(xx<20&&yy<20&&gg==0&&nn==16){
-        /* Discover the IWRAM slot holding gSaveBlock1Ptr: its target is
-         * the empirically matched BPEI SaveBlock1.pos/map ID pair. */
-        for(uint32_t slot=0x03000000u;slot<0x03008000u;slot+=4u){
-          if(core->busRead32(core,slot)==base)
-            fprintf(stderr,"AUTO_SAVE_POINTER frame=%u slot=0x%08x delta=%d x=%u y=%u\n",
-                    frame_no,slot,delta,xx,yy);
-        }
-      }
-    }
-  }
+  sm_autopilot_tick(autopilot,core,frame_no);
   /* A single owner checks SaveBlock1/map identity and verifies the camera
    * against real mGBA RGB. A prior map cannot remain visible merely
    * because its next 30-frame scan is pending. */
-  int allowed=!autosurvey.enabled || sm_auto_target_live(&autosurvey,core);
+  int allowed=sm_autopilot_view_allowed(autopilot,core);
   int view_error=sm_hd_runtime_tick(&view,core,rom,ROM_SIZE,world,
           (const uint8_t*)live,frame_no,allowed,
           snapshot_frame && snapshot_frame==frame_no);
@@ -555,7 +517,7 @@ int main(int argc,char**argv){
             sources[0],sources[1],sources[2],sources[3]);
    }
    int save_group=0,save_number=0,save_x=0,save_y=0;
-   if(sm_auto_pos(core,&save_group,&save_number,&save_x,&save_y))
+   if(bpei_live_player_location(core,&save_group,&save_number,&save_x,&save_y))
     fprintf(stderr,"HD_SAVE_WITNESS frame=%u save_map=%d:%d save_pos=%d,%d authenticated_pointer=1\n",
             frame_no,save_group,save_number,save_x,save_y);
    if(view.map_index>=0){
@@ -570,10 +532,10 @@ int main(int argc,char**argv){
              tx+W/2-view.reference_bias_x,ty+H/2-view.reference_bias_y,
              view.origin_x+W/2-view.reference_bias_x,view.origin_y+H/2-view.reference_bias_y);
     }
-    const uint32_t object=0x02037350u;
+    const uint32_t object=BPEI_OBJECT_EVENTS; /* player ObjectEvent */
     unsigned sprite_id=(unsigned)core->busRead8(core,object+4u);
-    if(sprite_id<64u){
-     uint32_t sprite=0x02020630u+sprite_id*0x44u;
+    if(sprite_id<BPEI_SPRITE_COUNT){
+     uint32_t sprite=BPEI_SPRITES+sprite_id*BPEI_SPRITE_SIZE;
      int sx=(int16_t)core->busRead16(core,sprite+0x20u)
            +(int16_t)core->busRead16(core,sprite+0x24u);
      int sy=(int16_t)core->busRead16(core,sprite+0x22u)
@@ -591,60 +553,16 @@ int main(int argc,char**argv){
            frame_no,view.map_index,use_world,view.registered,lift_dialogue,
            extra_npcs,extra_npc_pixels,hd_npc_state.last_cached_npcs,
            hd_npc_state.last_cached_pixels);
-   if(diagnose_oam){
-    static const unsigned dims[3][4][2]={
-      {{8,8},{16,16},{32,32},{64,64}},
-      {{16,8},{32,8},{32,16},{64,32}},
-      {{8,16},{8,32},{16,32},{32,64}}};
-    unsigned active_oam=0,native_oam=0,offscreen_oam=0;
-    for(unsigned slot=0;slot<128;slot++){
-     uint32_t base=0x07000000u+slot*8u;
-     uint16_t a0=core->busRead16(core,base);
-     uint16_t a1=core->busRead16(core,base+2u);
-     uint16_t a2=core->busRead16(core,base+4u);
-     /* The engine fills unused OAM with the offscreen sentinel
-      * x=304,y=160, tile 0. Those are NOT hidden NPC sprites and
-      * must not be projected as authentic characters. */
-     if((a0&255u)==160u&&(a1&511u)==304u&&(a2&1023u)==0u)continue;
-     unsigned mode=(a0>>8)&3u,shape=(a0>>14)&3u;
-     unsigned size=(a1>>14)&3u;
-     if(mode==2||shape==3)continue; /* disabled/invalid */
-     int w=(int)dims[shape][size][0],h=(int)dims[shape][size][1];
-     if(mode==3){w*=2;h*=2;}
-     int x=(int)(a1&511u),y=(int)(a0&255u);
-     if(x>=256)x-=512;
-     if(y>=160)y-=256;
-     int native=x<240&&y<160&&x+w>0&&y+h>0;
-     int wide=x<600&&y<400&&x+w> -360&&y+h> -240;
-     active_oam++;
-     if(native)native_oam++;
-     if(!native&&wide){
-      offscreen_oam++;
-      if(offscreen_oam<=18)
-       fprintf(stderr,"OAM_CANDIDATE frame=%u slot=%u x=%d y=%d w=%d h=%d tile=%u palette=%u mode=%u\n",
-               frame_no,slot,x,y,w,h,(unsigned)(a2&1023u),
-               (unsigned)(a2>>12),mode);
-     }
-    }
-    fprintf(stderr,"OAM_DIAG frame=%u active=%u native=%u offscreen_within_hd=%u\n",
-            frame_no,active_oam,native_oam,offscreen_oam);
-   }
   }
-  if(autosurvey.enabled&&autosurvey.done)running=0;
-  if(zone_survey.enabled&&zone_survey.done)running=0;
+  if(sm_autopilot_done(autopilot))running=0;
   sm_host_av_frame(host_av);
  }
  int qa_capture_failed=sm_qa_capture_close(&qa_capture)!=0;
  if(sm_qa_capture_close(&qa_stage)!=0)qa_capture_failed=1;
  free(qa_stage_frame);
- if(autosurvey.enabled){
-   if(!autosurvey.done)sm_auto_finish(&autosurvey,"frame_limit",frame_no,-1,-1);
-   sm_auto_close(&autosurvey);
- }
- if(zone_survey.enabled){
-   if(!zone_survey.done)zone_finish(&zone_survey,"frame_limit",frame_no,-1,-1);
-   zone_close(&zone_survey);
- }
+ /* Read the export gate before the autopilot releases its state. */
+ const int verified_start=sm_autopilot_verified_start(autopilot);
+ sm_autopilot_stop(autopilot,frame_no);
  fprintf(stderr,"world-runtime-finished frames=%u active_map_index=%d matched=%u transitions=%u\n",
          frame_no,view.map_index,view.matched_frames,view.transitions);
  /* The caller must explicitly request game-save export, and the original
@@ -656,12 +574,11 @@ int main(int argc,char**argv){
    /* The private seed exporter is Linux Actions-only; keep the Windows
     * research viewer buildable and refuse seed export rather than
     * weakening O_NOFOLLOW/fsync safety on native Windows. */
+   (void)verified_start;
    fputs("Private seed export is available only on authenticated Linux runners\n",stderr);
    return 4;
 #else
-   if(!save_path || !zone_survey.enabled || !zone_survey.started ||
-      strcmp(zone_survey.reason,"verified_start_only")!=0 ||
-      !core->savedataClone){
+   if(!save_path || !verified_start || !core->savedataClone){
      fputs("Refused save export without verified original-game start\n",stderr);
      return 4;
    }

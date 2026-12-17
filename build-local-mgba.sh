@@ -17,16 +17,18 @@ cmake -S upstream/mgba -B local-build/mgba -G Ninja \
  -DUSE_ELF=OFF -DUSE_LZMA=OFF -DUSE_DISCORD_RPC=OFF \
  -DBUILD_TEST=OFF -DBUILD_SUITE=OFF -DBUILD_ROM_TEST=OFF
 cmake --build local-build/mgba --target mgba --parallel 4
-gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -Wno-unused-function \
- -Iupstream/mgba/include -Ilocal-build/mgba/include -Iresearch/native \
- $(pkg-config --cflags sdl2) \
- research/mgba_sdl_world.c research/native/emerald_map.c research/native/emerald_world.c \
- research/native/hd_host_av.c research/native/bpei_identity.c \
- -Llocal-build/mgba -lmgba $(pkg-config --libs sdl2) \
- -o "$output/SmeraldoHD_World_HD.exe"
-# The controller and original/HD parity harness use the historical filename.
-# Keep them on the EXACT same newly compiled HD binary, never a stale copy.
-cp -f "$output/SmeraldoHD_World_HD.exe" "$output/SmeraldoHD_World.exe"
+# One renderer, two link variants: the game binary carries no autopilot code;
+# the fieldwork binary adds joypad-only survey agents (research/hd_autopilot.h).
+hd_sources="research/mgba_sdl_world.c research/native/emerald_map.c research/native/emerald_world.c
+ research/native/hd_host_av.c research/native/bpei_identity.c"
+for variant in "SmeraldoHD_World_HD:research/hd_autopilot_none.c" \
+               "SmeraldoHD_Fieldwork:research/hd_autopilot_fieldwork.c"; do
+  gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -Wno-unused-function \
+   -Iupstream/mgba/include -Ilocal-build/mgba/include -Iresearch/native \
+   $(pkg-config --cflags sdl2) $hd_sources "${variant#*:}" \
+   -Llocal-build/mgba -lmgba $(pkg-config --libs sdl2) \
+   -o "$output/${variant%%:*}.exe"
+done
 gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror \
  -Iupstream/mgba/include -Ilocal-build/mgba/include \
  research/mgba_local_scout.c -Llocal-build/mgba -lmgba -lz \

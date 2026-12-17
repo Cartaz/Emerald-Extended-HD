@@ -30,6 +30,11 @@ class NativeCSuite(unittest.TestCase):
         out = self.run_program("test_native_border", WORLD, ["-I", str(NATIVE)])
         self.assertIn("passed", out)
 
+    def test_bpei_ram_layout_reader(self):
+        out = self.run_program("test_bpei_ram", [],
+                               ["-I", str(NATIVE), "-Wno-unused-function", *mgba_include_args(self)])
+        self.assertIn("passed", out)
+
     def test_zone_transition_grace(self):
         out = self.run_program("test_zone_transition_grace", [],
                                ["-D_GNU_SOURCE", "-O2", "-Wno-unused-function",

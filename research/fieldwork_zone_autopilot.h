@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "fieldwork_contour.h"
+#include "native/bpei_live.h"
 #define ZONE_MAX_MAPS 64
 #define ZONE_MAX_CELLS 25600
 #define ZONE_MAX_LINKS 4096
@@ -293,17 +294,6 @@ static int zone_choose_warp(ZoneAuto*a,ZoneMap*m,int x,int y,int*warp_id,int all
  if(best_dist==0)return wp->dir==2?0:wp->dir==1?1:wp->dir==3?2:3;
  return first[wp->ay*w+wp->ax];
 }
-static int zone_pos(struct mCore*core,int*g,int*n,int*x,int*y){
- if(!core||!core->busRead8||!core->busRead32)return 0;
- uint32_t p=core->busRead32(core,0x03005d8cu);
- /* Bounded by observed Italian BPEI SaveBlock1 relocation window. */
- if(p<0x020259b8u||p>0x02025ab8u||((p-0x02000000u)&3u))return 0;
- unsigned xx=core->busRead8(core,p)|((unsigned)core->busRead8(core,p+1)<<8);
- unsigned yy=core->busRead8(core,p+2)|((unsigned)core->busRead8(core,p+3)<<8);
- unsigned gg=core->busRead8(core,p+4),nn=core->busRead8(core,p+5);
- if(xx>=160||yy>=160||gg>=34||nn>=112)return 0;
- *g=(int)gg;*n=(int)nn;*x=(int)xx;*y=(int)yy;return 1;
-}
 static void zone_finish(ZoneAuto*a,const char*reason,unsigned frame,int x,int y){
  if(a->done)return;
  a->done=1;a->keys=0;
@@ -373,7 +363,7 @@ static void zone_press(ZoneAuto*a,int dir,int x,int y,int hold,unsigned frame){
 static void zone_tick(ZoneAuto*a,struct mCore*core,unsigned frame){
  if(!a->enabled||a->done||frame<a->activation)return;
  int g=0,n=0,x=-1,y=-1;
- int valid=zone_pos(core,&g,&n,&x,&y);
+ int valid=bpei_live_player_location(core,&g,&n,&x,&y);
  ZoneMap*m=valid?zone_lookup(a,g,n):NULL;
  if(m&&(x<0||y<0||x>=m->width||y>=m->height))m=NULL;
  if(!a->started){

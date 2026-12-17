@@ -6,9 +6,9 @@
  * valid SaveBlock1 map ID invalidates the old camera immediately. The
  * second map is displayed ONLY after original framebuffer registration.
  *
- * Internal header: included after hd_framebuffer.h, active_map_probe.h,
- * emerald_world.h and fieldwork_autopilot.h, whose proven read-only helpers
- * implement locate(), sm_detect_map(), sm_auto_pos() and render routines.
+ * Internal header: included after hd_framebuffer.h, active_map_probe.h and
+ * emerald_world.h, whose proven read-only helpers implement locate(),
+ * sm_detect_map() and render routines. SaveBlock1 is read via bpei_live.h.
  */
 #ifndef SMERALDO_HD_RUNTIME_REGISTRATION_H
 #define SMERALDO_HD_RUNTIME_REGISTRATION_H
@@ -18,6 +18,7 @@
 #include <string.h>
 #include <limits.h>
 #include "hd_camera_witness.h"
+#include "native/bpei_live.h"
 
 typedef struct SmHdRuntimeView {
  int map_index, registered;
@@ -50,7 +51,7 @@ static int sm_hd_runtime_save_camera(struct mCore*core,
  int*out_x,int*out_y,int*out_score){
  int g=0,n=0,px=0,py=0;
  if(!core||!reference||!native||!out_x||!out_y||!out_score||
-    !sm_auto_pos(core,&g,&n,&px,&py)||
+    !bpei_live_player_location(core,&g,&n,&px,&py)||
     g!=(int)group||n!=(int)number||mw<=0||mh<=0)return 0;
  int expected_x=px*16+8-W/2+bias_x;
  int expected_y=py*16+8-H/2+bias_y;
@@ -126,7 +127,7 @@ static int sm_hd_runtime_tick(SmHdRuntimeView*v,struct mCore*core,
  const uint8_t*native,unsigned frame,int allowed,int forced){
  if(!v||!core||!rom||!world||!native)return -1;
  int g=0,n=0,px=0,py=0;
- const int save_valid=sm_auto_pos(core,&g,&n,&px,&py);
+ const int save_valid=bpei_live_player_location(core,&g,&n,&px,&py);
  int mismatch=0;
  if(save_valid&&v->map_index>=0){
   const EmeraldWorldMap*m=&world->maps[v->map_index];

@@ -22,7 +22,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "emerald_world.h"
-enum { SM_NPC_SLOTS=16, SM_NPC_SLOT_SIZE=36, SM_NPC_GBA_W=240, SM_NPC_GBA_H=160 };
+#include "bpei_live.h"
+enum { SM_NPC_SLOTS=BPEI_OBJECT_EVENT_COUNT, SM_NPC_SLOT_SIZE=BPEI_OBJECT_EVENT_SIZE, SM_NPC_GBA_W=240, SM_NPC_GBA_H=160 };
 /* The original core evicts ObjectEvents beyond its narrow viewport.
  * Retain only real, previously observed, proven-immobile sprite pixels.
  * A ROM template alone never creates a drawable actor. */
@@ -96,14 +97,13 @@ static int sm_npc_live_base(struct mCore*core,unsigned g,unsigned n){
  if(!core || !core->busRead8 || !core->busRead16 || !core->busRead32)return 0;
  /* ROM-BPEI verified at native stock frames 7000,7300:
   * player object #0 localId=255 and coordinates from original RAM. */
- const uint32_t base=0x02037350u;
+ const uint32_t base=BPEI_OBJECT_EVENTS;
  const unsigned player=core->busRead8(core,base+8u);
  /* On seamless map connections the player ObjectEvent may retain the
   * previous map ID even after all new-map NPCs are active. Trust the
   * independently verified SaveBlock1 map + coordinates instead. */
- const uint32_t save=core->busRead32(core,0x03005d8cu);
- if(save<0x020259b8u||save>0x02025ab8u||
-    ((save-0x02000000u)&3u))return 0;
+ const uint32_t save=bpei_live_saveblock1(core);
+ if(!save)return 0;
  const unsigned sg=core->busRead8(core,save+4u);
  const unsigned sn=core->busRead8(core,save+5u);
  const unsigned sx=core->busRead16(core,save);
@@ -406,11 +406,11 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
   state->map_number=(uint8_t)map->number;
  }
  state->last_camera_x=camera_x;state->last_camera_y=camera_y;
- const uint32_t ob=0x02037350u,sb=0x02020630u;
+ const uint32_t ob=BPEI_OBJECT_EVENTS,sb=BPEI_SPRITES;
  unsigned player_id=core->busRead8(core,ob+4u);
  unsigned player_gfx=core->busRead8(core,ob+5u);
  if(player_id>=64u){sm_npc_cache_clear(state);return 0;}
- uint32_t ps=sb+player_id*0x44u;
+ uint32_t ps=sb+player_id*BPEI_SPRITE_SIZE;
  if(!sm_npc_runtime_pointer_match(core,rom,len,player_gfx,ps,0u)||
     (core->busRead16(core,ps+0x3eu)&4u)){
   sm_npc_cache_clear(state);return 0;
@@ -455,7 +455,7 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
   if((flags>>13u)&1u)continue;
   unsigned sprite_id=core->busRead8(core,obj+4u);
   if(sprite_id>=64u){if(prior)prior->valid=0;continue;}
-  uint32_t sprite=sb+sprite_id*0x44u;
+  uint32_t sprite=sb+sprite_id*BPEI_SPRITE_SIZE;
   if(!sm_npc_runtime_pointer_match(core,rom,len,gfx,sprite,k)){
    if(prior)prior->valid=0;
    continue;

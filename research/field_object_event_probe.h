@@ -17,10 +17,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "emerald_world.h"
+#include "native/bpei_live.h"
 
 #define SM_OBJECT_EVENT_MAX 128u
-#define SM_OBJECT_SLOT_COUNT 16u
-#define SM_OBJECT_SLOT_BYTES 0x24u
+#define SM_OBJECT_SLOT_COUNT BPEI_OBJECT_EVENT_COUNT
+#define SM_OBJECT_SLOT_BYTES BPEI_OBJECT_EVENT_SIZE
 
 typedef struct {
  unsigned id,graphics;
@@ -107,9 +108,8 @@ static int sm_obj_authenticated_player(struct mCore*core,uint32_t base,
  if(!(flags&1u)||!(flags&(1u<<16u))||
     core->busRead8(core,base+8u)!=255u||
     core->busRead8(core,base+4u)>=64u)return 0;
- uint32_t save=core->busRead32(core,0x03005d8cu);
- if(save<0x020259b8u||save>0x02025ab8u||
-    ((save-0x02000000u)&3u))return 0;
+ uint32_t save=bpei_live_saveblock1(core);
+ if(!save)return 0;
  unsigned sx=core->busRead16(core,save);
  unsigned sy=core->busRead16(core,save+2u);
  return sx<160u&&sy<160u&&

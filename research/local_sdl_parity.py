@@ -51,7 +51,7 @@ def main():
         parser.error("Refusing to overwrite or merge an existing pair directory")
     rom = read_rom(ROOT / "Pokemon - Versione Smeraldo.gba")
     exe = ROOT / "local-build" / "bin"
-    scout, world = exe / "mgba_local_scout.exe", (args.hd_bin.resolve() if args.hd_bin else exe / "SmeraldoHD_World.exe")
+    scout, world = exe / "mgba_local_scout.exe", (args.hd_bin.resolve() if args.hd_bin else exe / "SmeraldoHD_World_HD.exe")
     if not scout.is_file() or not world.is_file():
         raise SystemExit("Local binaries missing. Rebuild first.")
     env = os.environ.copy()

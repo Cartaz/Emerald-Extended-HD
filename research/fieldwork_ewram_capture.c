@@ -19,6 +19,7 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include "native/hd_viewport.h"
+#include "native/bpei_ram.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -117,11 +118,10 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
   const uint8_t *iwram=memblock(core_ptr,0x03000000u,&iwlen);
   uint32_t ptr=0;
   if(iwram&&iwlen>0x5d8fu)
-    ptr=sm_load_le32(iwram+0x5d8cu);
+    ptr=sm_load_le32(iwram+(BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u));
   /* Fail closed unless the BPEI pointer stays inside the 128-byte
    * relocation window verified live in the source ROM. */
-  if(ram&&len>0x25b00u&&ptr>=0x020259b8u&&ptr<=0x02025ab8u
-      &&((ptr-0x02000000u)&3u)==0){
+  if(ram&&len>0x25b00u&&bpei_saveblock1_valid(ptr)){
     size_t offset=(size_t)(ptr-0x02000000u);
     if(prev_saveblock_pointer!=ptr){
       prevg=-1;prevn=-1;prev_saveblock_pointer=ptr;

@@ -9,8 +9,8 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "field_object_event_probe.h"
-#define SM_SPRITE_STRIDE 0x44u
-#define SM_SPRITE_COUNT 64u
+#define SM_SPRITE_STRIDE BPEI_SPRITE_SIZE
+#define SM_SPRITE_COUNT BPEI_SPRITE_COUNT
 
 typedef struct {
  unsigned slot,sprite,graphics;

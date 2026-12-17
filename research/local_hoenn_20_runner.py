@@ -195,7 +195,7 @@ def run_job(zone: str, mode: str, frames: int, root: Path, run_dir: Path,
                 result["status"] = "BLOCKED_NO_AUTHENTIC_START"
                 result["note"] = "No Flash128 and normal-game boot replay for this zone"
             else:
-                bin_world = root / "local-build" / "bin" / "SmeraldoHD_World.exe"
+                bin_world = root / "local-build" / "bin" / "SmeraldoHD_Fieldwork.exe"
                 if not bin_world.is_file():
                     raise ValueError("Locally compiled Windows world binary missing")
                 generate_nav(rom, zone, output / "zone_nav.csv")
