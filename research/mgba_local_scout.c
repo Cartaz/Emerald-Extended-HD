@@ -23,6 +23,7 @@
 #include <fcntl.h>
 #endif
 #include <zlib.h>
+#include "qa_frame_capture.h"
 
 #define ROM_SIZE (16u * 1024u * 1024u)
 #define FLASH_SIZE (128u * 1024u)
@@ -52,6 +53,9 @@ int main(int argc,char**argv) {
     }
 #endif
     unsigned frames=6000,interval=600,start_shots=0;
+    const char *qa_record=NULL;
+    unsigned qa_start=0,qa_every=2u,qa_count=90u;
+    SmQaFrameCapture qa_capture={0};
     const char *prefix=NULL,*script=NULL,*samples_path=NULL;
     unsigned *sample_frames=NULL,nsamples=0,sample_index=0;
     unsigned auto_a_period=0,trace_map_every=0;
@@ -66,9 +70,17 @@ int main(int argc,char**argv) {
         else if(!strcmp(argv[a],"--save")&&a+1<argc)save_path=argv[++a];
         else if(!strcmp(argv[a],"--sample-list")&&a+1<argc)samples_path=argv[++a];
         else if(!strcmp(argv[a],"--trace-map")&&a+1<argc)trace_map_every=(unsigned)strtoul(argv[++a],NULL,10);
+        else if(!strcmp(argv[a],"--qa-record")&&a+1<argc)qa_record=argv[++a];
+        else if(!strcmp(argv[a],"--qa-start")&&a+1<argc)qa_start=(unsigned)strtoul(argv[++a],NULL,10);
+        else if(!strcmp(argv[a],"--qa-every")&&a+1<argc)qa_every=(unsigned)strtoul(argv[++a],NULL,10);
+        else if(!strcmp(argv[a],"--qa-count")&&a+1<argc)qa_count=(unsigned)strtoul(argv[++a],NULL,10);
         else {fputs("Usage: scout --frames N [--every N] [--start-shots N] [--shots PREFIX] [--script FILE] [--auto-a PERIOD] [--save PRIVATE.sav] [--trace-map N]\n",stderr);return 2;}
     }
     if(frames>500000 || !frames || (prefix && !interval) || trace_map_every>500000)return 2;
+    if(qa_record && (!qa_start||!qa_every||qa_every>4u||!qa_count||qa_count>180u||
+       (uint64_t)qa_start+(uint64_t)(qa_count-1u)*qa_every>frames)){
+        fputs("Invalid QA recording window\n",stderr);return 2;
+    }
     struct KeyEvent *events=NULL;size_t event_count=0;
     if(script){
         FILE*f=fopen(script,"r");if(!f){perror("script");return 2;}
@@ -111,16 +123,20 @@ int main(int argc,char**argv) {
     if(save_path){
         FILE*sf=fopen(save_path,"rb");
         if(!sf){perror("save");return 2;}
-        uint8_t *buf=malloc(FLASH_SIZE);
+        /* Original mGBA may append a 16-byte RTC buffer to Flash128.
+         * Load both authentic variants without dropping the RTC state. */
+        const size_t cap=FLASH_SIZE+16u;
+        uint8_t *buf=malloc(cap);
         if(!buf){fclose(sf);return 2;}
-        int valid=fread(buf,1,FLASH_SIZE,sf)==FLASH_SIZE && fgetc(sf)==EOF;
+        size_t got=fread(buf,1,cap,sf);
+        int valid=(got==FLASH_SIZE||got==cap) && fgetc(sf)==EOF && !ferror(sf);
         fclose(sf);
         if(!valid){
-            fputs("Expected exactly 128KiB private Flash save\n",stderr);
-            free(buf);return 2;
+            fputs("Expected Flash128 or Flash128 plus mGBA RTC save\n",stderr);
+            memset(buf,0,cap);free(buf);return 2;
         }
-        struct VFile*save_vf=VFileMemChunk(buf,FLASH_SIZE);
-        memset(buf,0,FLASH_SIZE);free(buf);
+        struct VFile*save_vf=VFileMemChunk(buf,got);
+        memset(buf,0,cap);free(buf);
         if(!save_vf || !core->loadTemporarySave(core,save_vf)){
             if(save_vf)save_vf->close(save_vf);
             fputs("Temporary save load failed\n",stderr);return 2;
@@ -128,6 +144,10 @@ int main(int argc,char**argv) {
         fprintf(stderr,"Private Flash128 loaded into temporary mGBA storage\n");
     }
     core->reset(core);
+    if(qa_record && sm_qa_capture_open(&qa_capture,qa_record,qa_start,qa_every,
+                                        qa_count,W,H)!=0){
+        fputs("Refused QA capture path\n",stderr);return 2;
+    }
     size_t next=0;
     unsigned mask=0,prev_group=~0u,prev_number=~0u;
     int map_known=0;
@@ -137,6 +157,9 @@ int main(int argc,char**argv) {
         if(!script && auto_a_period)effective=((frame%auto_a_period)<5)?1:0;
         core->setKeys(core,effective);
         core->runFrame(core);
+        if(qa_record && sm_qa_capture_frame(&qa_capture,frame,pixels)!=0){
+            fputs("QA stock recording write failed\n",stderr);return 3;
+        }
         if(sample_index<nsamples&&frame==sample_frames[sample_index]){
           uint8_t rgb[W*H*3];
           for(size_t pixel=0;pixel<(size_t)W*H;pixel++)
@@ -164,8 +187,9 @@ int main(int argc,char**argv) {
         if(frame>=start_shots&&prefix&&(frame%interval==0||frame==frames))
             screenshot(prefix,frame,pixels);
     }
+    int qa_failed=sm_qa_capture_close(&qa_capture)!=0;
     printf("headless scout done frames=%u count=%u\n",frames,core->frameCounter(core));
     mCoreConfigDeinit(&core->config);core->deinit(core);
     memset(rom,0,ROM_SIZE);free(rom);free(pixels);free(events);free(sample_frames);
-    return 0;
+    return qa_failed?3:0;
 }

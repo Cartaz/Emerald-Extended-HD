@@ -64,13 +64,14 @@ int main(int argc,char**argv) {
  if(save) {
   FILE*f=fopen(save,"rb");
   if(!f)return 3;
-  uint8_t*buf=malloc(OBJECT_SAVE_SIZE);
+  uint8_t*buf=malloc(OBJECT_SAVE_SIZE+17u);
   if(!buf){fclose(f);return 3;}
-  int valid=fread(buf,1,OBJECT_SAVE_SIZE,f)==OBJECT_SAVE_SIZE&&fgetc(f)==EOF;
+  size_t save_bytes=fread(buf,1,OBJECT_SAVE_SIZE+17u,f);
+  int valid=(save_bytes==OBJECT_SAVE_SIZE||save_bytes==OBJECT_SAVE_SIZE+16u)&&fgetc(f)==EOF;
   fclose(f);
   if(!valid){free(buf);return 3;}
-  struct VFile*tmp=VFileMemChunk(buf,OBJECT_SAVE_SIZE);
-  memset(buf,0,OBJECT_SAVE_SIZE);free(buf);
+  struct VFile*tmp=VFileMemChunk(buf,save_bytes);
+  memset(buf,0,OBJECT_SAVE_SIZE+17u);free(buf);
   if(!tmp||!core->loadTemporarySave(core,tmp))return 3;
  }
  core->reset(core);

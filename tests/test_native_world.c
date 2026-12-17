@@ -38,7 +38,12 @@ int main(void){
  put32(fake,68,2);
  count=emerald_world_plan(fake,sizeof(fake),&world,0,0,60,64,
                           400,200,found,EM_WORLD_PLACEMENTS,&conflicts);
- assert(count==2 && conflicts==1);
+ assert(count==1 && conflicts==1);
+ /* Capacity exhaustion is ambiguous, never a silently truncated chart. */
+ put32(fake,68,0);
+ count=emerald_world_plan(fake,sizeof(fake),&world,0,0,60,64,
+                          400,200,found,1,&conflicts);
+ assert(count==1 && conflicts>0);
  /* Reject invalid group and viewport. */
  assert(emerald_world_lookup(&world,33,0)==-1);
  assert(emerald_world_plan(fake,sizeof(fake),&world,0,0,60,64,

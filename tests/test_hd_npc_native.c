@@ -11,6 +11,25 @@ static uint32_t fake_vram_read8(struct mCore*unused,uint32_t addr){
  return addr>=0x06010000u&&addr-0x06010000u<sizeof(simulated_vram)?
         simulated_vram[addr-0x06010000u]:0u;
 }
+/* A seamless route connection can leave player ObjectEvent.mapNum stale;
+ * the actual SaveBlock1 owns map identity. Synthetic read-only bus fixtures. */
+static uint8_t fake_player_object[36u],fake_save_block[8u];
+static uint32_t fake_save_ptr=0x020259b8u;
+static uint32_t npc_bus_read8(struct mCore*unused,uint32_t addr){
+ (void)unused;
+ if(addr>=0x02037350u&&addr<0x02037350u+sizeof(fake_player_object))
+  return fake_player_object[addr-0x02037350u];
+ if(addr>=0x020259b8u&&addr<0x020259b8u+sizeof(fake_save_block))
+  return fake_save_block[addr-0x020259b8u];
+ return 0u;
+}
+static uint32_t npc_bus_read16(struct mCore*core,uint32_t addr){
+ return npc_bus_read8(core,addr)|(npc_bus_read8(core,addr+1u)<<8u);
+}
+static uint32_t npc_bus_read32(struct mCore*core,uint32_t addr){
+ if(addr==0x03005d8cu)return fake_save_ptr;
+ return npc_bus_read16(core,addr)|(npc_bus_read16(core,addr+2u)<<16u);
+}
 static void word(uint8_t*r,size_t p,uint32_t v){
  r[p]=v&255u;r[p+1]=(v>>8)&255u;r[p+2]=(v>>16)&255u;r[p+3]=(v>>24)&255u;
 }
@@ -132,6 +151,88 @@ int main(void){
                           &frame,&pal,&w,&h,&flips));
  half(rom,0x2000u+2u,0x9999u);
  assert(!sm_npc_frame(rom,RLEN,9u,1u,&frame,&pal,&w,&h,&flip));
+ /* A cached static NPC must have an actual previously observed pose,
+  * a ROM-confirmed unconditional fixed-facing template and no spoofed state. */
+ ptr(rom,0x8000u+4u,0x8100u);
+ rom[0x8100u]=1u;
+ ptr(rom,0x8100u+4u,0x8200u);
+ rom[0x8200u]=2u;
+ rom[0x8201u]=9u;
+ rom[0x8202u]=0u;
+ half(rom,0x8204u,7u);half(rom,0x8206u,8u);
+ rom[0x8209u]=7u;half(rom,0x8214u,0u);
+ half(rom,0x2002u,0x1103u);
+ half(rom,0x3208u,1u); /* restore valid idle frame after corruption gate */
+ EmeraldWorldMap fixed_map={0};
+ fixed_map.header=0x8000u;
+ assert(sm_npc_frame(rom,RLEN,9u,2u,&frame,&pal,&w,&h,&flip));
+ assert(sm_npc_proven_stationary(rom,RLEN,&fixed_map,
+           2u,9u,7u,14,15,frame,(unsigned)flip,w,h));
+ assert(!sm_npc_proven_stationary(rom,RLEN,&fixed_map,
+           2u,9u,8u,14,15,frame,(unsigned)flip,w,h));
+ assert(!sm_npc_proven_stationary(rom,RLEN,&fixed_map,
+           2u,9u,7u,14,16,frame,(unsigned)flip,w,h));
+ assert(!sm_npc_proven_stationary(rom,RLEN,&fixed_map,
+           2u,9u,7u,14,15,frame+256u,(unsigned)flip,w,h));
+ half(rom,0x8214u,123u);
+ assert(!sm_npc_proven_stationary(rom,RLEN,&fixed_map,
+           2u,9u,7u,14,15,frame,(unsigned)flip,w,h));
+ half(rom,0x8214u,0u);
+ rom[0x8209u]=2u;
+ assert(!sm_npc_proven_stationary(rom,RLEN,&fixed_map,
+           2u,9u,7u,14,15,frame,(unsigned)flip,w,h));
+ rom[0x8209u]=7u;
+ SmHdNpcState*cache_state=calloc(1,sizeof(*cache_state));
+ assert(cache_state);
+ SmNpcDrawCommand observed={0};
+ observed.w=w;observed.h=h;observed.flips=(unsigned)flip;
+ observed.left=7*16+8-w/2;observed.top=8*16+16-h;
+ observed.priority=528u;observed.sprite_id=4u;
+ observed.live_palette[1]=0x001fu;
+ sm_npc_observe_static(cache_state,2u,9u,7u,14,15,
+                       &observed,rom+frame,3u);
+ assert(cache_state->cache[0].stable==1u);
+ sm_npc_observe_static(cache_state,2u,9u,7u,14,15,
+                       &observed,rom+frame,3u);
+ assert(cache_state->cache[0].stable==2u);
+ assert(sm_npc_cache_matches_live(&cache_state->cache[0],
+          9u,7u,14,15,1u));
+ assert(!sm_npc_cache_matches_live(&cache_state->cache[0],
+          9u,8u,14,15,1u));
+ assert(!sm_npc_cache_matches_live(&cache_state->cache[0],
+          9u,7u,14,15,1u<<13u));
+ assert(sm_npc_cache_outside_native_radius(22,21,&cache_state->cache[0]));
+ assert(!sm_npc_cache_outside_native_radius(14,15,&cache_state->cache[0]));
+ cache_state->map_valid=1;
+ sm_npc_cache_clear(cache_state);
+ assert(!cache_state->map_valid&&!cache_state->cache[0].valid);
+ free(cache_state);
+ /* BPEI Route 117: actual SaveBlock1=0:32 while player event can still
+  * report previous map 0:2; renderer must retain real offscreen actors. */
+ struct mCore npc_core={0};
+ npc_core.busRead8=npc_bus_read8;
+ npc_core.busRead16=npc_bus_read16;
+ npc_core.busRead32=npc_bus_read32;
+ fake_player_object[0]=1u;
+ fake_player_object[8]=255u;
+ fake_player_object[9]=2u;  /* intentionally stale city map number */
+ fake_player_object[10]=0u;
+ fake_player_object[0x10]=63u;  /* save x 56 + 7 */
+ fake_player_object[0x12]=15u;  /* save y 8 + 7 */
+ fake_save_block[0]=56u;
+ fake_save_block[2]=8u;
+ fake_save_block[4]=0u;
+ fake_save_block[5]=32u;
+ assert(sm_npc_live_base(&npc_core,0u,32u));
+ assert(!sm_npc_live_base(&npc_core,0u,2u));
+ fake_player_object[0x10]=64u;
+ assert(!sm_npc_live_base(&npc_core,0u,32u));
+ fake_player_object[0x10]=63u;
+ fake_player_object[8]=254u;
+ assert(!sm_npc_live_base(&npc_core,0u,32u));
+ fake_player_object[8]=255u;
+ fake_save_ptr=0x02025700u; /* unverified memory must fail closed */
+ assert(!sm_npc_live_base(&npc_core,0u,32u));
  free(canvas);free(rom);
  puts("ROM-free dynamic event sprite decode and center clipping OK");
  return 0;

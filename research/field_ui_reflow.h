@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0
  * HD presentation only, never alters mGBA video RAM or original game logic.
  * Relocates a proven standard Emerald dialogue window (real framebuffer
- * pixels) to the bottom of the 960x640 view; no font or art reconstruction.
+ * pixels) to the bottom of the 480x320 view; no font or art reconstruction.
  *
  * Conservative detection: the standard BPEI teal box and the independently
  * confirmed thin mint-rimmed item/notification dialogue are supported.
@@ -15,14 +15,14 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <string.h>
-#define SM_HD_W 960
-#define SM_HD_H 640
-#define SM_GBA_W 240
-#define SM_GBA_H 160
+#include "native/hd_viewport.h"
 #define SM_TEXTBOX_TOP 114
 
 static int sm_dialogue_teal(const uint8_t *rgb){
- return rgb[0]<=16 && rgb[1]>=240 && rgb[2]>=110 && rgb[2]<=215;
+ /* Both genuine BPEI frame palettes have green-dominant rims.
+  * Geometry + white body remain mandatory; a green pixel alone is not UI. */
+ return rgb[0]<=190 && rgb[1]>=210 && rgb[1]>rgb[0]+50 &&
+        rgb[2]>=110 && rgb[2]<=215;
 }
 static int sm_dialogue_white(const uint8_t *rgb){
  return rgb[0]>=220 && rgb[1]>=220 && rgb[2]>=220;
@@ -68,7 +68,15 @@ static int sm_notification_native_visible(const uint8_t*live){
 /* -1: no proven dialog. Otherwise the first original scanline to remove
  * from the native center and copy, without redrawing text or borders. */
 static int sm_dialogue_native_top(const uint8_t*live){
- if(sm_dialogue_native_visible(live))return SM_TEXTBOX_TOP;
+ if(sm_dialogue_native_visible(live)){
+  /* Gemma's portrait frame includes the outer rim at y112..113.
+   * Copy it too: leaving these rows centered creates a ghost border. */
+  const int columns[5]={12,60,120,180,220};
+  int outer=0;
+  for(int i=0;i<5;i++)
+   outer+=sm_dialogue_teal(live+((size_t)112*SM_GBA_W+columns[i])*4);
+  return outer>=4?112:SM_TEXTBOX_TOP;
+ }
  if(sm_notification_native_visible(live))return 118;
  return -1;
 }

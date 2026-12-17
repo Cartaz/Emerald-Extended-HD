@@ -97,6 +97,27 @@ static int sm_object_matches_template(const SmObjectTemplate*ts,
  }
  return 0;
 }
+/* Independent stock-BPEI player witness shared by both reconnaissance
+ * stages.  An ObjectEvent's map fields can lag seamless transitions,
+ * whereas SaveBlock1 map+position and player localId remain checkable. */
+static int sm_obj_authenticated_player(struct mCore*core,uint32_t base,
+ unsigned group,unsigned number){
+ if(!core||!core->busRead8||!core->busRead16||!core->busRead32)return 0;
+ unsigned flags=core->busRead32(core,base);
+ if(!(flags&1u)||!(flags&(1u<<16u))||
+    core->busRead8(core,base+8u)!=255u||
+    core->busRead8(core,base+4u)>=64u)return 0;
+ uint32_t save=core->busRead32(core,0x03005d8cu);
+ if(save<0x020259b8u||save>0x02025ab8u||
+    ((save-0x02000000u)&3u))return 0;
+ unsigned sx=core->busRead16(core,save);
+ unsigned sy=core->busRead16(core,save+2u);
+ return sx<160u&&sy<160u&&
+   core->busRead8(core,save+4u)==group&&
+   core->busRead8(core,save+5u)==number&&
+   core->busRead16(core,base+0x10u)==sx+7u&&
+   core->busRead16(core,base+0x12u)==sy+7u;
+}
 static int sm_probe_object_events(struct mCore*core,const uint8_t*rom,size_t len,
  const EmeraldWorldMap*map,SmObjectProbe*out){
  if(!core||!rom||!map||!out)return 0;
@@ -109,17 +130,8 @@ static int sm_probe_object_events(struct mCore*core,const uint8_t*rom,size_t len
  for(uint32_t base=0x02000000u;
      base+SM_OBJECT_SLOT_COUNT*SM_OBJECT_SLOT_BYTES<0x02040000u;
      base+=4u){
-  /* Player record anchors the beginning of the 16-element gObjectEvents
-   * array. This avoids treating arbitrary byte patterns as live sprites. */
-  unsigned flags=core->busRead32(core,base);
-  if(!(flags&1u)||!(flags&(1u<<16)))continue;
-  /* Real protagonist is ObjectEvent.localId 255 on verified BPEI
-   * Albanova and must anchor the slot-zero array. */
-  if(core->busRead8(core,base+8u)!=255u)continue;
-  unsigned player_id=core->busRead8(core,base+4u);
-  if(player_id>=64u)continue;
-  if(core->busRead8(core,base+9u)!=map->number ||
-     core->busRead8(core,base+10u)!=map->group)continue;
+  /* Unique slot-zero identity, anchored in the real current map. */
+  if(!sm_obj_authenticated_player(core,base,map->group,map->number))continue;
   int hits=0,graphics_matches=0;
   unsigned active_count=0;
   uint8_t seen[256]={0};

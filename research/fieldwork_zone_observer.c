@@ -8,6 +8,7 @@
 #endif
 #include <dlfcn.h>
 #include <stdint.h>
+#include "native/hd_viewport.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -74,10 +75,10 @@ void *mCoreCreate(int platform){
  return core_ptr;
 }
 static int capture(const char *name,const void *pixels,int pitch){
- const size_t bytes=960u*640u*4u;
+ const size_t bytes=SM_HD_W*SM_HD_H*4u;
  unsigned char*raw=malloc(bytes);if(!raw)return -1;
- for(unsigned y=0;y<640;y++)
-  memcpy(raw+y*960u*4u,(const unsigned char*)pixels+(size_t)y*pitch,960u*4u);
+ for(unsigned y=0;y<SM_HD_H;y++)
+  memcpy(raw+y*SM_HD_W*4u,(const unsigned char*)pixels+(size_t)y*pitch,SM_HD_W*4u);
  uLongf bound=compressBound(bytes),count=bound;
  unsigned char*packed=malloc(bound);
  if(!packed){free(raw);return -2;}
@@ -99,7 +100,7 @@ int SDL_UpdateTexture(SDL_Texture*texture,const SDL_Rect*rect,const void*pixels,
  if(!original)original=dlsym(RTLD_NEXT,"SDL_UpdateTexture");
  if(!memblock)memblock=dlsym(RTLD_DEFAULT,"mCoreGetMemoryBlock");
  frame++;load_zone();
- if(!trace||!core_ptr||!pixels||pitch<960*4||!memblock)
+ if(!trace||!core_ptr||!pixels||pitch<SM_HD_W*4||!memblock)
   return original(texture,rect,pixels,pitch);
  size_t len=0,iwlen=0;
  const unsigned char*ram=memblock(core_ptr,0x02000000u,&len);

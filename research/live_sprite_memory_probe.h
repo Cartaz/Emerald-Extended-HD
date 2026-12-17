@@ -30,9 +30,11 @@ static int sm_sprite_witnesses(struct mCore*core,const uint8_t*rom,size_t len,
  unsigned count=0,seen_ids=0;
  for(unsigned slot=0;slot<SM_OBJECT_SLOT_COUNT;slot++){
   uint32_t at=object_base+slot*SM_OBJECT_SLOT_BYTES;
-  if(!(core->busRead8(core,at)&1u) ||
-     core->busRead8(core,at+9u)!=map ||
-     core->busRead8(core,at+10u)!=group)continue;
+  if(!(core->busRead8(core,at)&1u))continue;
+  if(slot==0u){
+   if(!sm_obj_authenticated_player(core,at,group,map))continue;
+  }else if(core->busRead8(core,at+9u)!=map||
+           core->busRead8(core,at+10u)!=group)continue;
   unsigned sprite=core->busRead8(core,at+4u);
   unsigned gfx=core->busRead8(core,at+5u);
   if(sprite>=SM_SPRITE_COUNT||gfx>=284u)continue;

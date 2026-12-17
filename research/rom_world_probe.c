@@ -8,8 +8,9 @@
 #include <string.h>
 #include <stdint.h>
 #define ROM_SIZE (16u*1024u*1024u)
-#define VIEW_W 960u
-#define VIEW_H 640u
+#include "hd_viewport.h"
+#define VIEW_W SM_HD_W
+#define VIEW_H SM_HD_H
 
 int main(int argc,char**argv){
  const char*rom_path=NULL,*out_path=NULL;
