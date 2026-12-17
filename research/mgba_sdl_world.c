@@ -96,6 +96,11 @@ int main(int argc,char**argv){
   fputs("A persistent save requires its own path, a ROM, and no research seed/checkpoint/export\n",stderr);
   return 2;
  }
+ /* Fieldwork autopilots exist only in the SmeraldoHD_Fieldwork build: refuse
+  * or reject an incomplete request before any window, audio, save or output
+  * file is touched. Starting it, which truncates its report, comes later. */
+ const int autopilot_refused=sm_autopilot_check();
+ if(autopilot_refused)return autopilot_refused;
  struct Event*events=calloc(8192,sizeof(*events));
  if(!events){fputs("Out of memory\n",stderr);return 3;}
  size_t event_count=0,event_cursor=0;
@@ -253,6 +258,11 @@ int main(int argc,char**argv){
  if(!tex)return 3;
  int throttle=strcmp(SDL_GetCurrentVideoDriver(),"dummy")!=0;
  SmHostAV *host_av=sm_host_av_start(core,throttle,probe_audio);
+ /* After every ROM, save and SDL check, before any QA or trace output: a
+  * failed start must not leave truncated or half-created output behind. */
+ SmAutopilot*autopilot=NULL;
+ const int autopilot_status=sm_autopilot_start(&autopilot);
+ if(autopilot_status)return autopilot_status;
  if(qa_record && sm_qa_capture_open(&qa_capture,qa_record,qa_start,qa_every,
                                      qa_count,EW,EH)!=0){
   fputs("Refused QA capture path or invalid capture window\n",stderr);return 3;
@@ -292,12 +302,6 @@ int main(int argc,char**argv){
   else
    fprintf(stderr,"HD_INPUT_TRACE_UNAVAILABLE\n");
  }
- /* Fieldwork autopilots exist only in the SmeraldoHD_Fieldwork build. Start
-  * after every startup check: starting truncates the report, so a run that
-  * fails earlier must leave the previous report intact. */
- SmAutopilot*autopilot=NULL;
- const int autopilot_status=sm_autopilot_start(&autopilot);
- if(autopilot_status)return autopilot_status;
  while(running&&(!max_frames||frame_no<max_frames)){
   SDL_Event e;
   while(SDL_PollEvent(&e)){

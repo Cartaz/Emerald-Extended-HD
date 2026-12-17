@@ -20,25 +20,37 @@ static const char *env_value(const char *name) {
  return value && *value ? value : NULL;
 }
 
+int sm_autopilot_check(void) {
+ if (env_value("SM_ZONE_NAV_FILE")) {
+  if (!env_value("SM_ZONE_AUTONAV_REPORT")) {
+   fputs("Zone agent requires isolated report path\n", stderr);
+   return 4;
+  }
+ } else if (env_value("SM_AUTO_TARGET") && !env_value("SM_AUTO_REPORT")) {
+  fputs("Frontier agent requires SM_AUTO_REPORT\n", stderr);
+  return 4;
+ }
+ return 0;
+}
+
 int sm_autopilot_start(SmAutopilot **out) {
  *out = NULL;
  const char *zone_nav = env_value("SM_ZONE_NAV_FILE");
  const char *target = env_value("SM_AUTO_TARGET");
  if (!zone_nav && !target) return 0;
+ const int refused = sm_autopilot_check();
+ if (refused) return refused;
  /* ZoneAuto holds large static maps: heap, never the stack. */
  SmAutopilot *a = calloc(1, sizeof(*a));
  if (!a) { fputs("Out of memory\n", stderr); return 3; }
  if (zone_nav) {
-  const char *report = env_value("SM_ZONE_AUTONAV_REPORT");
   const char *activation = getenv("SM_ZONE_ACTIVATE_FRAME");
-  if (!report) { fputs("Zone agent requires isolated report path\n", stderr); free(a); return 4; }
   unsigned start = activation ? (unsigned)strtoul(activation, NULL, 10) : 300u;
-  int status = zone_init(&a->zone, zone_nav, report, start);
+  int status = zone_init(&a->zone, zone_nav, env_value("SM_ZONE_AUTONAV_REPORT"), start);
   if (status != 1) { fprintf(stderr, "ZONE_INIT_FAILED status=%d\n", status); free(a); return 4; }
  } else {
-  const char *report = env_value("SM_AUTO_REPORT");
-  if (!report) { fputs("Frontier agent requires SM_AUTO_REPORT\n", stderr); free(a); return 4; }
-  int status = sm_auto_init(&a->frontier, target, "data/fieldwork_outer_frontiers.csv", report);
+  int status = sm_auto_init(&a->frontier, target, "data/fieldwork_outer_frontiers.csv",
+                            env_value("SM_AUTO_REPORT"));
   if (status != 1) { fprintf(stderr, "AUTO_INIT_FAILED status=%d\n", status); free(a); return 4; }
  }
  *out = a;
