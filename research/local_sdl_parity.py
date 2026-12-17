@@ -19,9 +19,9 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from research.run_private_exploration import read_rom
-from research.save_recovery import validate_flash
+from research.save_recovery import validate_mgba_savedata
 
-ORIG_W, ORIG_H, HD_W, HD_H = 240, 160, 960, 640
+from research.viewport import GBA_W as ORIG_W,GBA_H as ORIG_H,HD_W,HD_H,SCENE_SCALE
 
 def main():
     parser = argparse.ArgumentParser()
@@ -32,16 +32,21 @@ def main():
     parser.add_argument("--archive-pair-dir", type=Path, help="Write a local-only stock/HD PNG pair after strict center parity")
     parser.add_argument("--report", type=Path, help="Unique local-only report path (no overwrite)")
     parser.add_argument("--expect-black-periphery", action="store_true")
+    parser.add_argument("--expect-fullscreen-original", action="store_true",
+                        help="Verify every logical HD pixel against the exact nearest-neighbor stock frame")
     parser.add_argument("--expect-extended", action="store_true")
     parser.add_argument("--expect-ui-bottom", action="store_true", help="Validate the original dialogue's lossless relocation to the bottom")
     parser.add_argument("--classic-ui", action="store_true", help="Test pure stock 240x160 center parity without HD UI repositioning")
     args = parser.parse_args()
+    if args.expect_fullscreen_original and (args.expect_extended or args.expect_ui_bottom or args.expect_black_periphery):
+        parser.error("Full original scene cannot also require extended geography, moved UI or black periphery")
     if args.frame < 1 or args.frame > 100_000:
         parser.error("frame must be between 1 and 100000")
     if args.script and not args.script.is_file():
         parser.error("replay file missing")
     if args.save:
-        validate_flash(args.save.read_bytes())
+        # Preserve the authentic RTC footer in both independent mGBA cores.
+        validate_mgba_savedata(args.save.read_bytes())
     if args.archive_pair_dir and args.archive_pair_dir.exists():
         parser.error("Refusing to overwrite or merge an existing pair directory")
     rom = read_rom(ROOT / "Pokemon - Versione Smeraldo.gba")
@@ -113,7 +118,7 @@ def main():
                 # When HD presentation lifts a genuine dialogue, only the
                 # original 114-row world portion can remain byte-identical.
                 # Its original bottom UI pixels must appear losslessly at the
-                # bottom of the 960x640 image, not duplicated in the center.
+                # bottom of the logical HD image, not duplicated in the center.
                 top_end=114*ORIG_W*4
                 top_diff=sum(1 for i in range(0,top_end,4)
                              if src[i:i+3]!=mid[i:i+3])
@@ -149,6 +154,19 @@ def main():
                     b"".join(mid[i:i+3] for i in range(0,len(mid),4))
                 ).hexdigest()
                 report["center_pixels"]=ORIG_W*ORIG_H
+                if args.expect_fullscreen_original:
+                    full_diff=0
+                    for y in range(HD_H):
+                        src_y=(y//SCENE_SCALE)*ORIG_W*4
+                        dst_y=y*HD_W*4
+                        for x in range(HD_W):
+                            a=src_y+(x//SCENE_SCALE)*4
+                            b=dst_y+x*4
+                            if src[a:a+3]!=dst[b:b+3]:
+                                full_diff+=1
+                    report["fullscreen_original_mismatches"]=full_diff
+                    report["fullscreen_original_pixels"]=HD_W*HD_H
+                report["expected_fullscreen_original"]=args.expect_fullscreen_original
                 left, top = (HD_W-ORIG_W)//2, (HD_H-ORIG_H)//2
                 nonblack = 0
                 for y in range(HD_H):
@@ -161,10 +179,23 @@ def main():
                 report["offscreen_nonblack_pixels"] = nonblack
                 report["offscreen_pixels"] = HD_W*HD_H-ORIG_W*ORIG_H
                 report["expected_black_periphery"] = args.expect_black_periphery
+                if args.expect_fullscreen_original:
+                    # A magnified 240x160 image is not identical to the
+                    # old 240x160 center crop. Suppress meaningless fields;
+                    # the exact full-viewport check is the authority.
+                    report["center_mismatches"]=None
+                    report["same_rgb"]=None
+                    report["native_comparison_mode"]="exact_fullscreen_integer"
+                else:
+                    report["native_comparison_mode"]="native_center_or_relocated_ui"
         if args.save:
             report["save_sha256"] = hashlib.sha256(args.save.read_bytes()).hexdigest()
-        frame_ok = (report["ui_bottom_parity"] if args.expect_ui_bottom
-                    else report["same_rgb"]) if report.get("center_pixels") else False
+        frame_ok = (
+            report.get("fullscreen_original_mismatches")==0
+            if args.expect_fullscreen_original
+            else (report["ui_bottom_parity"] if args.expect_ui_bottom
+                  else report["same_rgb"])
+        ) if report.get("center_pixels") else False
         if (args.archive_pair_dir and frame_ok
                 and (not args.expect_black_periphery or report.get("offscreen_nonblack_pixels") == 0)
                 and (not args.expect_extended or report.get("extension_active") is True)):

@@ -15,12 +15,12 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from research.run_private_exploration import read_rom
-from research.save_recovery import validate_flash
+from research.save_recovery import validate_mgba_savedata
 
 
 def boot(save: Path, output: Path, frames: int = 3600) -> dict:
     data = save.read_bytes()
-    validate_flash(data)
+    validate_mgba_savedata(data)
     rom = read_rom(ROOT / "Pokemon - Versione Smeraldo.gba")
     output.mkdir(parents=True, exist_ok=True)
     prefix = output / "original-stock"
@@ -58,7 +58,7 @@ def boot(save: Path, output: Path, frames: int = 3600) -> dict:
 
 def main():
     a = argparse.ArgumentParser()
-    a.add_argument("--save", type=Path, default=ROOT/"Salvataggi_privati/recuperati/user_complete_flash128.sav")
+    a.add_argument("--save", type=Path, default=ROOT/"Salvataggi_privati/zone-seeds/Lega_Completa_ITA.sav")
     a.add_argument("--output", type=Path, default=ROOT/"local-output/complete-save-boot")
     a.add_argument("--frames", type=int, default=3600)
     x = a.parse_args()

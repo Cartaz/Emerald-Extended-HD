@@ -8,11 +8,17 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import ARCHIVED_HD_SIZES,native_box
 from PIL import Image, ImageChops, ImageStat
 
 ROOT=Path("osservazioni sul campo/albanova")
-ROIS={"north":(0,0,960,240),"south":(0,400,960,640),
-      "west":(0,240,360,400),"east":(600,240,960,400)}
+def margin_rois(size):
+    width,height=size
+    left,top,right,bottom=native_box(size)
+    return {"north":(0,0,width,top),"south":(0,bottom,width,height),
+            "west":(0,top,left,bottom),"east":(right,top,width,bottom)}
 
 def nonblack_fraction(im:Image.Image,roi:tuple[int,int,int,int])->float:
     channels=im.crop(roi).convert("RGB").split()
@@ -22,7 +28,7 @@ def nonblack_fraction(im:Image.Image,roi:tuple[int,int,int,int])->float:
 
 def audit():
     data={"method":"actual_private_BPEI_screenshot_HD_margins","not_independent_stock_fidelity":True,
-          "center_crop":(360,240,600,400),"maps":[]}
+          "center_crop":"centered original 240x160, derived per archived image","maps":[]}
     for mid in ("0-9","0-16"):
         folder=ROOT/mid
         if not (folder/"manifest.json").exists():continue
@@ -32,12 +38,12 @@ def audit():
             filename=folder/"hd"/f"step_{int(n):05d}.png"
             if not filename.exists():raise RuntimeError(f"Missing archived HD perimeter photo {filename}")
             with Image.open(filename) as pic:
-                if pic.size!=(960,640):raise RuntimeError("Unexpected HD capture dimensions")
+                ROIS=margin_rois(pic.size)
                 record={"step":n,**{name:nonblack_fraction(pic,roi) for name,roi in ROIS.items()}}
             records.append(record)
         summary={"map_id":mid,"same_frame_hd_pairs":len(records),"areas":{},
                  "not_a_map_completion_or_parity_claim":True}
-        for name in ROIS:
+        for name in ("north","south","west","east"):
             vals=[row[name] for row in records]
             summary["areas"][name]={
                 "min_nonblack_fraction":min(vals) if vals else None,

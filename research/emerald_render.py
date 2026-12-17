@@ -13,6 +13,9 @@ import zlib
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import HD_W,HD_H,GBA_W,GBA_H
 
 from rom_audit import ITALIAN_SHA1, ROM, load_rom, read_maps
 
@@ -121,7 +124,7 @@ class EmeraldRenderer:
             out.append(tuple(self._rgb555(struct.unpack_from('<H',self.data,base+2*i)[0]) for i in range(16)))
         return tuple(out)
 
-    def render(self, layout: Layout, *, width: int = 480, height: int = 320,
+    def render(self, layout: Layout, *, width: int = HD_W, height: int = HD_H,
                center_x: int | None = None, center_y: int | None = None,
                border: str = 'black', border_radius_metatiles: int = 7) -> bytes:
         """Return a tightly packed RGBA framebuffer (alpha 255 everywhere).
@@ -231,8 +234,8 @@ def main(argv=None) -> int:
     p.add_argument('--rom',type=Path,required=True)
     p.add_argument('--group',type=int,required=True)
     p.add_argument('--map',type=int,required=True,dest='map_number')
-    p.add_argument('--width',type=int,choices=(240,480,960),default=480)
-    p.add_argument('--height',type=int,choices=(160,320,640),default=320)
+    p.add_argument('--width',type=int,choices=(GBA_W,HD_W),default=HD_W)
+    p.add_argument('--height',type=int,choices=(GBA_H,HD_H),default=HD_H)
     p.add_argument('--center-x',type=int)
     p.add_argument('--center-y',type=int)
     p.add_argument('--border',choices=('black','rom'),default='black')

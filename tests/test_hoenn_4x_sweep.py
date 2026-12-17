@@ -44,11 +44,11 @@ class TestHoennGeometry(unittest.TestCase):
 
     def test_outer_band_and_connected_map(self):
         mask,w,h,places,issues=mask_for_map(scene(),(0,0))
-        self.assertEqual((w,h),(70,48))
+        self.assertEqual((w,h),(10+VIEW_W,8+VIEW_H))
         self.assertEqual(len(places),2)
-        self.assertEqual(mask[20*w+30],2)       # original map
-        self.assertEqual(mask[20*w+40],2)       # genuine east neighbor
-        self.assertEqual(mask[20*w+52],1)       # neighbor's ROM border
+        self.assertEqual(mask[(VIEW_H//2)*w+VIEW_W//2],2)       # original map
+        self.assertEqual(mask[(VIEW_H//2)*w+VIEW_W//2+10],2)       # genuine east neighbor
+        self.assertEqual(mask[(VIEW_H//2)*w+VIEW_W//2+22],1)       # neighbor's ROM border
         self.assertEqual(mask[0],0)             # beyond original ROM border
 
     def test_all_tile_aligned_centers(self):
@@ -66,7 +66,7 @@ class TestHoennGeometry(unittest.TestCase):
         summary=main_atlas(single)
         self.assertEqual(summary["layout_metatiles"],80)
         self.assertEqual(summary["rom_border_metatiles"],(10+2*BORDER)*(8+2*BORDER)-80)
-        self.assertEqual(summary["envelope_metatiles"],(10+60)*(8+40))
+        self.assertEqual(summary["envelope_metatiles"],(10+VIEW_W)*(8+VIEW_H))
         self.assertEqual(
           summary["layout_metatiles"]+
           summary["rom_border_metatiles"]+

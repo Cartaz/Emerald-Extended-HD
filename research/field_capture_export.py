@@ -17,13 +17,15 @@ import json
 from pathlib import Path
 from PIL import Image
 
-W,H=960,640
-LEFT,TOP=360,240
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import HD_W as W,HD_H as H,CENTER
+LEFT,TOP=CENTER
 
 def export(raw:bytes, root:Path, number:int, *,
            step=None, x=None,y=None,command="",verified_move=False,kind="ricognizione"):
     if len(raw)!=W*H*4:
-        raise ValueError("expected 960x640 RGBA8888")
+        raise ValueError(f"expected {W}x{H} RGBA8888")
     if kind=="passo" and (step is None or x is None or y is None or not verified_move):
         raise ValueError("cannot label unverified frame as tile step")
     hi=Image.frombytes("RGBA",(W,H),raw)

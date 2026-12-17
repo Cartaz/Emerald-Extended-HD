@@ -29,7 +29,8 @@ from research.zone_fieldwork_runner import parse_replay
 
 SHA1_BPEI = "1692db322400c3141c5de2db38469913ceb1f4d4"
 FRAME_SIZE_STOCK = 240 * 160 * 4
-FRAME_SIZE_HD = 960 * 640 * 4
+from research.viewport import HD_W,HD_H,CENTER,HD_SIZE
+FRAME_SIZE_HD = HD_W * HD_H * 4
 
 
 def run(scene: str, directory: Path, hd_bin: Path | None = None) -> dict:
@@ -92,7 +93,7 @@ def run(scene: str, directory: Path, hd_bin: Path | None = None) -> dict:
             raise ValueError("Wrong source screenshot dimensions")
         pixels = sum(
             src[((y * 240 + x) * 4):((y * 240 + x) * 4 + 3)] !=
-            dst[(((y + 240) * 960 + x + 360) * 4):(((y + 240) * 960 + x + 360) * 4 + 3)]
+            dst[(((y + CENTER[1]) * HD_W + x + CENTER[0]) * 4):(((y + CENTER[1]) * HD_W + x + CENTER[0]) * 4 + 3)]
             for y in range(160) for x in range(240))
         log = exp.stderr.decode("utf-8", "replace")
         snapshot = re.search(
@@ -123,7 +124,7 @@ def run(scene: str, directory: Path, hd_bin: Path | None = None) -> dict:
         }
         if passed:
             Image.frombytes("RGBA", (240,160), src).save(directory / "originale.png")
-            Image.frombytes("RGBA", (960,640), dst).save(directory / "hd.png")
+            Image.frombytes("RGBA", HD_SIZE, dst).save(directory / "hd.png")
         (directory / "report.json").write_text(json.dumps(report, indent=2)+"\n",encoding="utf-8")
         return report
 

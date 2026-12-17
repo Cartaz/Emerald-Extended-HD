@@ -10,6 +10,9 @@ import argparse
 from collections import deque
 from dataclasses import asdict, dataclass
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import HD_W,HD_H
 
 from emerald_render import EmeraldRenderer, save_png_rgba
 from rom_audit import connection_delta, load_rom, read_connections, read_maps
@@ -75,7 +78,7 @@ class ConnectedRenderer:
         # Farther maps behind nearer maps, active last.
         return sorted(placed.values(),key=lambda p:(-p.depth,p.group,p.number)),conflicts
 
-    def render(self,group:int,number:int,*,width:int=960,height:int=640,
+    def render(self,group:int,number:int,*,width:int=HD_W,height:int=HD_H,
                center_x:int|None=None,center_y:int|None=None,max_depth:int=6,
                border:str='black') -> tuple[bytes,list[Placement],list[dict]]:
         active=self.maps[(group,number)]
@@ -113,8 +116,8 @@ def main(argv=None):
     p.add_argument('--rom',type=Path,required=True)
     p.add_argument('--group',type=int,required=True)
     p.add_argument('--map',type=int,required=True,dest='number')
-    p.add_argument('--width',type=int,default=960)
-    p.add_argument('--height',type=int,default=640)
+    p.add_argument('--width',type=int,default=HD_W)
+    p.add_argument('--height',type=int,default=HD_H)
     p.add_argument('--center-x',type=int)
     p.add_argument('--center-y',type=int)
     p.add_argument('--border',choices=('black','rom'),default='black')

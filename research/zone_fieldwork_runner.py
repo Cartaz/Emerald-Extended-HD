@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROM_FILE = ROOT / "encrypted-data/emerald_bpei_romzip_v1.aesgcm"
 SHARED_SAVE = ROOT / "fieldwork-inbox/secure-session/transported_save.enc.b64"
 BIN_DIR = ROOT / "fieldwork-bin"
+from research.viewport import HD_W,HD_H,HD_SIZE,CENTER
 MAX_FRAMES = 300000
 ROM_SHA1 = "1692db322400c3141c5de2db38469913ceb1f4d4"
 TRACE_FIELDS = [
@@ -156,10 +157,10 @@ def image_evidence(capture: dict, raw_dir: Path, folder: Path,
     if not name.endswith(".rgba.z"):
         name += ".rgba.z"
     raw = zlib.decompress((raw_dir / name).read_bytes())
-    if len(raw) != 960 * 640 * 4:
+    if len(raw) != HD_W * HD_H * 4:
         raise ValueError("Invalid captured RGBA frame byte count")
-    hd = Image.frombytes("RGBA", (960, 640), raw)
-    original = hd.crop((360, 240, 600, 400))
+    hd = Image.frombytes("RGBA", HD_SIZE, raw)
+    original = hd.crop((CENTER[0],CENTER[1],CENTER[0]+240,CENTER[1]+160))
     if original.size != (240, 160):
         raise ValueError("Original crop dimensions mismatch")
     hashes = []
