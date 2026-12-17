@@ -24,7 +24,7 @@ Controlli: frecce, Z=A, X=B, Invio=START, Backspace=SELECT. Esc chiude, F11 alte
 - NPC: `.venv\Scripts\python.exe research\verify_hd_npc_local.py --scene albanova`.
 - Transizioni: `research/qa_transition_torture.py`, default 480×320, con replay e seed autentici.
 
-I frontend prototipo, le vecchie cartelle HD compilate e la build separata del test 480 non sono più percorsi di avvio. Non ricrearli. Le definizioni dei workflow storici sono state allineate ai sorgenti rimasti, senza eseguire workflow o sincronizzazioni remote.
+I frontend prototipo, le vecchie cartelle HD compilate e la build separata del test 480 non sono più percorsi di avvio. Non ricrearli. Il repository GitHub è pubblico: i workflow storici con ROM cifrata o screenshot restano solo nell'archivio privato, e `osservazioni sul campo/`, `Salvataggi_privati/`, `local-output/` e `local-build/` non vengono mai committati.
 
 ## Salvataggi e riferimento originale
 

@@ -21,7 +21,7 @@ Non dichiarare mai «100% fedele», «518 mappe validate in gioco» o «bug riso
 - Non alterare la ROM, il core emulativo per cambiarne la logica, collisioni, warp, script, NPC, RNG, timing, memoria del gioco, SRAM o salvataggi per facilitare rendering o sopralluoghi.
 - Non generare, inventare, interpolare o riciclare pixel, mappe, oggetti, NPC, animazioni o screenshot spacciandoli per originali. Pixel periferici senza provenienza verificata: **neri** (`UNKNOWN_BLACK`).
 - Mantenere sempre disponibile la riproduzione originale 240×160. Qualsiasi differenza introdotta volontariamente nella sola visualizzazione HD deve essere esplicitata, reversibile e testata.
-- Non distribuire, committare, pubblicare o caricare ROM, BIOS, chiavi, salvataggi o altri asset proprietari. Sono ammessi **solo nel repository privato** gli screenshot di osservazione acquisiti dalla ROM personale dell'utente, con metadata di autenticità e secondo il protocollo; non pubblicarli.
+- Non distribuire, committare, pubblicare o caricare ROM, BIOS, chiavi, salvataggi o altri asset proprietari. Il repository GitHub è **pubblico**: gli screenshot di osservazione acquisiti dalla ROM personale dell'utente, con metadata di autenticità e secondo il protocollo, restano solo in locale (`osservazioni sul campo/`, ignorata da Git) e non vanno mai committati né pubblicati.
 - Un fallback conservativo non prova che tutto il rendering sia corretto. Se una scena resta incompleta, descrivere con precisione il limite e conservarne la riproduzione.
 
 ## 2. Strategic Programming — metodo obbligatorio
@@ -131,7 +131,7 @@ Una modifica è completa solo quando:
 
 - Avvio locale e stato operativo: `README_LOCALE.md`; roadmap e rapporti: `docs/ROADMAP.md`, `docs/STATUS.md`.
 - BPEI cifrata della *precedente* CI: `docs/ROM_BOOTSTRAP_BPEI.md`. L'envelope GitHub AES-256-GCM non è un `.gba`. Non chiedere, stampare, recuperare o includere nei log `EMERALD_ROM_AES256_KEY_B64`, dump in chiaro o salvataggi privati.
-- Ex coordinatore GitHub 20 zone: `docs/HOENN_20_JOB_COORDINATOR.md` e `docs/fieldwork-zones/INDEX.md`. Gli Actions storici non vanno riavviati senza esplicita richiesta; nessun job spinge automaticamente su `main`; vecchi worker specializzati Albanova/101 non sono universali.
+- Ex coordinatore GitHub 20 zone: `docs/HOENN_20_JOB_COORDINATOR.md` e `docs/fieldwork-zones/INDEX.md`. I workflow storici con ROM cifrata o screenshot non esistono nel repository pubblico: sono conservati, disabilitati, solo nell'archivio privato `Emerald-Extended-HD-archivio`; la CI pubblica è il solo `research.yml`, senza ROM né segreti. Non riattivarli senza esplicita richiesta; nessun job spinge automaticamente su `main`; vecchi worker specializzati Albanova/101 non sono universali.
 - Strumenti statici `research/rom_audit.py`, `research/emerald_render.py`, `research/native/emerald_map.c`, `research/connected_render.py` e `research/compare_native.py` dimostrano proprietà di decodifica/consistenza, non per definizione una schermata stock in gioco. Le discrepanze cicliche tra connessioni impediscono di assumere un unico atlante rettilineo di Hoenn.
 - Fonti primarie originali pertinenti: `pret/pokeemerald/src/fieldmap.c`, `src/field_camera.c`, `src/sprite.c`, `src/tileset_anims.c` e dati **BPEI verificati**. Citare funzione, revisione e corrispondenza con la ROM italiana; le pagine web o la decompilazione da sole non certificano frame runtime.
 

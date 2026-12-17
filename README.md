@@ -1,17 +1,23 @@
-# Pokémon Emerald Extended HD — Research
+# Emerald Extended HD
 
-Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game Boy Advance), versione italiana `BPEI`**, mantenendo **mGBA** come emulatore e conservando le dimensioni native degli sprite, le palette, i tile e le meccaniche.
+Fork di ricerca di **mGBA 0.10.5** che mostra la ROM italiana originale di **Pokémon Versione Smeraldo (`BPEI`)** in una visuale ampliata **480×320**, senza modificare il gioco emulato. Il core resta quello stock: grafica, logica, temporizzazione, audio e salvataggi sono quelli dell'originale; solo la presentazione aggiunge, attorno ai 240×160 pixel GBA, terreno e personaggi letti dalla ROM e dalla RAM del gioco. Ciò che non è dimostrabile resta nero.
 
-> **Stato:** ricerca, decoder grafici offline e prove su ROM italiana; **non esiste ancora una build mGBA completamente giocabile con la vista estesa**. Non confondere render statici con screenshot emulati.
+> **Stato:** renderer 480×320 giocabile su Windows (hub `EmeraldHD.exe`), presentazione nearest-neighbor proporzionale (6,75× su 4K). Il centro GBA è confrontato pixel per pixel con mGBA stock sui replay di verifica; la periferia **non** è certificata su tutta Hoenn. Stato operativo e comandi: [README_LOCALE.md](README_LOCALE.md); regole di sviluppo: [AGENTS.md](AGENTS.md); ultimo audit: [docs/AUDIT_2026_12_17.md](docs/AUDIT_2026_12_17.md).
+
+## Cosa non contiene questo repository
+
+Il repository è pubblico e contiene solo codice, test sintetici e documentazione. **Non** contiene e non accetta ROM, BIOS, salvataggi, stati, chiavi, screenshot o asset estratti dal gioco. Per usarlo serve un dump personale e legittimo della cartuccia italiana (SHA-1 `1692db322400c3141c5de2db38469913ceb1f4d4`), che resta sul proprio computer. Le prove visive dei sopralluoghi restano locali (`osservazioni sul campo/`, ignorata da Git).
+
+Pokémon è un marchio di Nintendo, Creatures Inc. e GAME FREAK inc.; questo progetto non è affiliato né approvato da loro. Codice sotto licenza [MPL-2.0](LICENSE), come mGBA.
 
 ## Obiettivo visivo
 
-- Framebuffer GBA: **240 × 160 px**.
-- Prima espansione: **480 × 320 px** (2× per asse, 4× di superficie).
-- Espansione attualmente analizzata per lo sweep: **960 × 640 px** (4× per asse, 16× di superficie).
-- Su display 3840 × 2160, 960 × 640 con nearest-neighbor **3×** = 2880 × 1920, centrato e senza deformazioni.
+- Framebuffer GBA: **240 × 160 px**, invariato nel core.
+- Viewport logica: **480 × 320 px** (2× per asse); geometria in `research/native/hd_viewport.h`.
+- Su display 3840 × 2160: scala nearest-neighbor **6,75×** = 3240 × 2160, centrata, bande laterali nere da 300 px.
 - Sprite e tile restano di dimensione nativa; niente upscale «HD» delle texture.
-- Battaglie, menu e scene non-overworld possono continuare a usare il viewport GBA originale finché non esiste una soluzione verificata.
+- Intro, menu e lotte usano i pixel originali replicati; F1 mostra il riferimento GBA centrato.
+- La visuale 960 × 640 descritta in alcuni report storici è stata abbandonata il 17 novembre 2026.
 
 ## Principi non negoziabili
 
@@ -52,22 +58,21 @@ Progetto di ricerca per estendere il campo visivo di **Pokémon Smeraldo (Game B
 - [Sweep Hoenn 4×: 518 mappe e 16 zone dopo il bordo ROM](docs/HOENN_COMPLETE_4X_POST_BORDER_SWEEP.md)
 - [Audit runtime: transizione esterno/interno, allineamento e regressioni](docs/QA_AUDIT_2026_11_01.md)
 - [Renderer generalizzato: 518 mappe e audit dei raccordi](docs/WORLD_RENDERER_MILESTONE.md)
-- [Sviluppare da telefono con GitHub Actions (Linux e Windows)](docs/REMOTE_DEVELOPMENT.md)
-- [Verifica privata AES-256-GCM della ROM BPEI](docs/PRIVATE_ROM_TEST_SETUP.md)
+- [Sviluppare da telefono con GitHub Actions (storico: workflow rimossi)](docs/REMOTE_DEVELOPMENT.md)
+- [Verifica privata AES-256-GCM della ROM BPEI (storico: workflow rimossi)](docs/PRIVATE_ROM_TEST_SETUP.md)
 - [Riferimenti tecnici](docs/SOURCES.md)
 - [Inventario numerico machine-readable](docs/AUDIT_SUMMARY.json)
 
 ## Struttura di lavoro
 
-`docs/` per decisioni e prove, `research/` per strumenti riproducibili, `tests/` per test automatizzati. I file generati da ROM e gli screenshot fedeli al gioco rimangono **locali** e non vanno considerati inclusi finché non sono caricati e verificati esplicitamente.
+`docs/` per decisioni e prove, `research/` per strumenti riproducibili, `tests/` per test automatizzati. I file generati da ROM e gli screenshot fedeli al gioco rimangono **locali** e non vengono mai caricati.
 
 Ultima ricognizione iniziale: **2026-11-01**.
 
-## Avvio ROM cifrata e sopralluoghi paralleli (20 agenti)
+## Sopralluoghi Hoenn
 
-- [Istruzioni canoniche per avviare il payload AES-GCM BPEI da una nuova chat](docs/ROM_BOOTSTRAP_BPEI.md)
-- [20 microzone, 518 ID assegnati una sola volta, prompt per ogni agente](docs/fieldwork-zones/INDEX.md)
-- [Protocollo comune, criteri di completamento e sicurezza dei branch](docs/fieldwork-zones/PROTOCOLLO.md)
-- [Coordinatore 20 job da una sola chat e limiti dei salvataggi](docs/HOENN_20_JOB_COORDINATOR.md)
+- [20 microzone, 518 ID assegnati una sola volta](docs/fieldwork-zones/INDEX.md)
+- [Protocollo comune e criteri di completamento](docs/fieldwork-zones/PROTOCOLLO.md)
+- [Runner locale delle 20 zone](docs/LOCAL_HOENN_20_RUNNER.md)
 
-L'attuale CI di sopralluogo è specializzata su Albanova/Percorso 101; i 20 prompt sono pronti per l'assegnazione, **non** attestano 20 sopralluoghi già avviati. La parametrizzazione sicura del runner per zona resta una precondizione tecnica.
+I vecchi workflow GitHub con ROM cifrata e screenshot privati non fanno parte di questo repository pubblico; i documenti che li citano sono storici. La CI pubblica (`.github/workflows/research.yml`) esegue solo test sintetici e compilazioni, senza ROM né segreti.

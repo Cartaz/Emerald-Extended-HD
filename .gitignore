@@ -36,9 +36,9 @@ EMERALD_ROM_AES256_KEY_B64.txt
 *.key
 *.secret
 
-# Authorized in-game screenshots are research evidence in this PRIVATE repo.
-# Only PNGs under the controlled fieldwork directory may be committed.
-!osservazioni sul campo/**/*.png
+# Fieldwork screenshots and traces come from the user's personal ROM and saves:
+# they stay local (the repository is public) and are never committed.
+osservazioni sul campo/
 
 # Windows-only migrated environment and personal research runtime
 mGBA_stock/
