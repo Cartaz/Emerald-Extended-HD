@@ -411,7 +411,7 @@ def run_live(zone: str, frames: int, output: Path, items: list[dict], *,
     activation = max(300, (boot[-1][0] + 300) if boot else 300)
     if frames < activation + 600:
         raise ValueError("Frame budget cannot reach zone activation / access preflight")
-    bin_world = BIN_DIR / "mgba_sdl_world"
+    bin_world = BIN_DIR / "mgba_sdl_fieldwork"  # autopilot build
     bin_scout = BIN_DIR / "mgba_local_scout"
     bin_hook = BIN_DIR / "libfieldwork_zone_observer.so"
     if not all(f.is_file() for f in (bin_world, bin_scout, bin_hook)):

@@ -117,7 +117,7 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
   const uint8_t *ram=memblock(core_ptr,0x02000000u,&len);
   const uint8_t *iwram=memblock(core_ptr,0x03000000u,&iwlen);
   uint32_t ptr=0;
-  if(iwram&&iwlen>0x5d8fu)
+  if(iwram&&iwlen>=BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u+4u)
     ptr=sm_load_le32(iwram+(BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u));
   /* Fail closed unless the BPEI pointer stays inside the 128-byte
    * relocation window verified live in the source ROM. */

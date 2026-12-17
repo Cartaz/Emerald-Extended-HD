@@ -107,7 +107,7 @@ int SDL_UpdateTexture(SDL_Texture*texture,const SDL_Rect*rect,const void*pixels,
  const unsigned char*ram=memblock(core_ptr,0x02000000u,&len);
  const unsigned char*iwram=memblock(core_ptr,0x03000000u,&iwlen);
  uint32_t ptr=0;
- if(iwram&&iwlen>0x5d8fu)ptr=rd32(iwram+(BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u));
+ if(iwram&&iwlen>=BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u+4u)ptr=rd32(iwram+(BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u));
  if(ram&&len>0x25b00u&&bpei_saveblock1_valid(ptr)){
   size_t off=(size_t)(ptr-0x02000000u);
   if(prev_ptr!=ptr){

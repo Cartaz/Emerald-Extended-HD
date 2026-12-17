@@ -24,12 +24,17 @@
 #define BPEI_SAVEBLOCK1_MAP_NUMBER 0x05u
 /* SaveBlock1.objectEventTemplates[64]: the copy TrySpawnObjectEvents respawns
  * culled actors from, which scripts may move or retype at runtime. Entries are
- * ROM ObjectEventTemplates (localId +0, graphicsId +1, x +4, y +6,
- * movementType +9, flagId +0x14). On 17 December 2026 the copies on maps 4:5
+ * ROM ObjectEventTemplates (fields below). On 17 December 2026 the copies on maps 4:5
  * (Z08 seed) and 10:5 (league seed) equalled the ROM bytes, 9/9 entries. */
 #define BPEI_SAVEBLOCK1_OBJECT_TEMPLATES 0xC70u
 #define BPEI_OBJECT_TEMPLATE_SIZE 0x18u
 #define BPEI_OBJECT_TEMPLATE_COUNT 64u
+#define BPEI_OBJECT_TEMPLATE_LOCAL_ID 0x00u
+#define BPEI_OBJECT_TEMPLATE_GRAPHICS_ID 0x01u
+#define BPEI_OBJECT_TEMPLATE_X 0x04u
+#define BPEI_OBJECT_TEMPLATE_Y 0x06u
+#define BPEI_OBJECT_TEMPLATE_MOVEMENT_TYPE 0x09u
+#define BPEI_OBJECT_TEMPLATE_FLAG_ID 0x14u
 
 /* gObjectEvents[16] and gSprites[64]. */
 #define BPEI_OBJECT_EVENTS 0x02037350u

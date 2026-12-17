@@ -102,16 +102,12 @@ static int sm_npc_live_base(struct mCore*core,unsigned g,unsigned n){
  /* On seamless map connections the player ObjectEvent may retain the
   * previous map ID even after all new-map NPCs are active. Trust the
   * independently verified SaveBlock1 map + coordinates instead. */
- const uint32_t save=bpei_live_saveblock1(core);
- if(!save)return 0;
- const unsigned sg=core->busRead8(core,save+4u);
- const unsigned sn=core->busRead8(core,save+5u);
- const unsigned sx=core->busRead16(core,save);
- const unsigned sy=core->busRead16(core,save+2u);
- if(sx>=160u||sy>=160u||sg!=g||sn!=n)return 0;
+ int sg,sn,sx,sy;
+ if(!bpei_live_player_location(core,&sg,&sn,&sx,&sy)||
+    (unsigned)sg!=g||(unsigned)sn!=n)return 0;
  return player==255u && (core->busRead8(core,base)&1u) &&
-        core->busRead16(core,base+0x10u)==sx+7u &&
-        core->busRead16(core,base+0x12u)==sy+7u;
+        core->busRead16(core,base+0x10u)==(unsigned)sx+7u &&
+        core->busRead16(core,base+0x12u)==(unsigned)sy+7u;
 }
 static int sm_npc_color(const uint8_t*rom,size_t len,size_t pal,unsigned idx,
                         unsigned char out[3]){
@@ -389,12 +385,13 @@ static int sm_npc_spawn_template_matches(struct mCore*core,
  for(unsigned i=0;i<BPEI_OBJECT_TEMPLATE_COUNT;i++){
   const uint32_t t=save+BPEI_SAVEBLOCK1_OBJECT_TEMPLATES+
                    i*BPEI_OBJECT_TEMPLATE_SIZE;
-  if(core->busRead8(core,t)!=c->local)continue;
-  return core->busRead8(core,t+1u)==c->gfx &&
-         core->busRead8(core,t+9u)==c->movement_type &&
-         (int16_t)bpei_live_u16(core,t+4u)+7==c->event_x &&
-         (int16_t)bpei_live_u16(core,t+6u)+7==c->event_y &&
-         bpei_live_u16(core,t+0x14u)==0u;
+  if(core->busRead8(core,t+BPEI_OBJECT_TEMPLATE_LOCAL_ID)!=c->local)continue;
+  return core->busRead8(core,t+BPEI_OBJECT_TEMPLATE_GRAPHICS_ID)==c->gfx &&
+         core->busRead8(core,t+BPEI_OBJECT_TEMPLATE_MOVEMENT_TYPE)==
+          c->movement_type &&
+         (int16_t)bpei_live_u16(core,t+BPEI_OBJECT_TEMPLATE_X)+7==c->event_x &&
+         (int16_t)bpei_live_u16(core,t+BPEI_OBJECT_TEMPLATE_Y)+7==c->event_y &&
+         bpei_live_u16(core,t+BPEI_OBJECT_TEMPLATE_FLAG_ID)==0u;
  }
  return 0;
 }
@@ -431,7 +428,7 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
  const uint32_t ob=BPEI_OBJECT_EVENTS,sb=BPEI_SPRITES;
  unsigned player_id=core->busRead8(core,ob+4u);
  unsigned player_gfx=core->busRead8(core,ob+5u);
- if(player_id>=64u){sm_npc_cache_clear(state);return 0;}
+ if(player_id>=BPEI_SPRITE_COUNT){sm_npc_cache_clear(state);return 0;}
  uint32_t ps=sb+player_id*BPEI_SPRITE_SIZE;
  if(!sm_npc_runtime_pointer_match(core,rom,len,player_gfx,ps,0u)||
     (core->busRead16(core,ps+0x3eu)&4u)){
@@ -476,7 +473,7 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
    prior->valid=0; /* real state changed, not a camera interpolation error */
   if((flags>>13u)&1u)continue;
   unsigned sprite_id=core->busRead8(core,obj+4u);
-  if(sprite_id>=64u){if(prior)prior->valid=0;continue;}
+  if(sprite_id>=BPEI_SPRITE_COUNT){if(prior)prior->valid=0;continue;}
   uint32_t sprite=sb+sprite_id*BPEI_SPRITE_SIZE;
   if(!sm_npc_runtime_pointer_match(core,rom,len,gfx,sprite,k)){
    if(prior)prior->valid=0;

@@ -96,11 +96,6 @@ int main(int argc,char**argv){
   fputs("A persistent save requires its own path, a ROM, and no research seed/checkpoint/export\n",stderr);
   return 2;
  }
- /* Fieldwork autopilots exist only in the SmeraldoHD_Fieldwork build;
-  * refuse before any window, audio or emulation starts. */
- SmAutopilot*autopilot=NULL;
- const int autopilot_status=sm_autopilot_start(&autopilot);
- if(autopilot_status)return autopilot_status;
  struct Event*events=calloc(8192,sizeof(*events));
  if(!events){fputs("Out of memory\n",stderr);return 3;}
  size_t event_count=0,event_cursor=0;
@@ -297,6 +292,12 @@ int main(int argc,char**argv){
   else
    fprintf(stderr,"HD_INPUT_TRACE_UNAVAILABLE\n");
  }
+ /* Fieldwork autopilots exist only in the SmeraldoHD_Fieldwork build. Start
+  * after every startup check: starting truncates the report, so a run that
+  * fails earlier must leave the previous report intact. */
+ SmAutopilot*autopilot=NULL;
+ const int autopilot_status=sm_autopilot_start(&autopilot);
+ if(autopilot_status)return autopilot_status;
  while(running&&(!max_frames||frame_no<max_frames)){
   SDL_Event e;
   while(SDL_PollEvent(&e)){

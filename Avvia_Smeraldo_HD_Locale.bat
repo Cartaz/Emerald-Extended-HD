@@ -31,7 +31,9 @@ goto end
 :readonly
 rem Non-validated live VRAM graphics must not write any saved progress.
 echo [SPERIMENTALE] Seed aperto in SOLA LETTURA: i progressi NON vengono salvati.
-if exist "%SEED%" (
+if /I "%~1"=="nuovo" (
+ "%EXE%" --fullscreen --rom "%ROM%" 2>"%LOG%"
+) else if exist "%SEED%" (
  "%EXE%" --fullscreen --rom "%ROM%" --save "%SEED%" 2>"%LOG%"
 ) else (
  "%EXE%" --fullscreen --rom "%ROM%" 2>"%LOG%"

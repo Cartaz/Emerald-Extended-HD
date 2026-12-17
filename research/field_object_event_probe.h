@@ -107,16 +107,12 @@ static int sm_obj_authenticated_player(struct mCore*core,uint32_t base,
  unsigned flags=core->busRead32(core,base);
  if(!(flags&1u)||!(flags&(1u<<16u))||
     core->busRead8(core,base+8u)!=255u||
-    core->busRead8(core,base+4u)>=64u)return 0;
- uint32_t save=bpei_live_saveblock1(core);
- if(!save)return 0;
- unsigned sx=core->busRead16(core,save);
- unsigned sy=core->busRead16(core,save+2u);
- return sx<160u&&sy<160u&&
-   core->busRead8(core,save+4u)==group&&
-   core->busRead8(core,save+5u)==number&&
-   core->busRead16(core,base+0x10u)==sx+7u&&
-   core->busRead16(core,base+0x12u)==sy+7u;
+    core->busRead8(core,base+4u)>=BPEI_SPRITE_COUNT)return 0;
+ int sg,sn,sx,sy;
+ return bpei_live_player_location(core,&sg,&sn,&sx,&sy)&&
+   (unsigned)sg==group&&(unsigned)sn==number&&
+   core->busRead16(core,base+0x10u)==(unsigned)sx+7u&&
+   core->busRead16(core,base+0x12u)==(unsigned)sy+7u;
 }
 static int sm_probe_object_events(struct mCore*core,const uint8_t*rom,size_t len,
  const EmeraldWorldMap*map,SmObjectProbe*out){
@@ -147,7 +143,7 @@ static int sm_probe_object_events(struct mCore*core,const uint8_t*rom,size_t len
    unsigned sprite=core->busRead8(core,addr+4u);
    int x=(int16_t)core->busRead16(core,addr+0x10u);
    int y=(int16_t)core->busRead16(core,addr+0x12u);
-   if(sprite>=64u||mg!=map->group||mn!=map->number)continue;
+   if(sprite>=BPEI_SPRITE_COUNT||mg!=map->group||mn!=map->number)continue;
    unsigned player=!!(core->busRead8(core,addr+2u)&1u);
    if(!player){
     int gfx_eq=0;

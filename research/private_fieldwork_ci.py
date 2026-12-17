@@ -31,7 +31,7 @@ TRACE_HEADERS=["global_step","session","step","frame","group","number","x","y",
 MAPS={(0,9),(0,16),(0,10),(1,0),(1,1),(1,2),(1,3),(1,4)}
 ROM_ENCRYPTED=Path("encrypted-data/emerald_bpei_romzip_v1.aesgcm")
 SCRIPT=Path(os.environ.get("SM_FIELDWORK_SCRIPT","research/replays/2026-11-02_albanova_ci_perimeter.txt"))
-RUNNER=Path("build/mgba_sdl_world")
+RUNNER=Path("build/mgba_sdl_fieldwork")  # autopilot build
 HOOK=Path("build/libfieldwork_observer.so")
 
 def load_inventory():
