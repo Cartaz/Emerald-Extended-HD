@@ -12,6 +12,7 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdint.h>
+#include "native/hd_viewport.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,9 +26,9 @@ int SDL_UpdateTexture(SDL_Texture *texture, const SDL_Rect *rect,
     captured_frame++;
     const char *dir=getenv("SM_HD_CAPTURE_DIR");
     const char *selection=getenv("SM_HD_CAPTURE_FRAMES");
-    if (dir && selection && pixels && pitch>=960*4 &&
+    if (dir && selection && pixels && pitch>=SM_HD_W*4 &&
         (!rect || (rect->x==0 && rect->y==0 &&
-                    rect->w==960 && rect->h==640))) {
+                    rect->w==SM_HD_W && rect->h==SM_HD_H))) {
         const char *pos=selection;
         while (*pos) {
             char *end;
@@ -40,9 +41,9 @@ int SDL_UpdateTexture(SDL_Texture *texture, const SDL_Rect *rect,
                 if(n>0 && n<(int)sizeof(path)){
                     FILE *f=fopen(path,"wb");
                     if(f){
-                        for(int y=0;y<640;y++)
+                        for(int y=0;y<SM_HD_H;y++)
                             fwrite((const uint8_t*)pixels+(size_t)y*pitch,
-                                   1,960*4,f);
+                                   1,SM_HD_W*4,f);
                         fclose(f);
                         fprintf(stderr,"field-capture frame=%lu\n",captured_frame);
                     }

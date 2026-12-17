@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROM-only conservative 960x640 coverage sweep of all 518 Italian Emerald maps.
+"""ROM-only conservative 480x320 coverage sweep of all 518 Italian Emerald maps.
 
 Requires personal verified BPEI ROM, never writes graphics, ROM data or saves.
 Uses standard library only. Includes impassable tile centers; this is an UPPER
@@ -15,11 +15,14 @@ import csv
 import json
 from collections import Counter, deque
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import HD_W,HD_H
 
 from rom_audit import ROM, audit_graph, connection_delta, load_rom, read_connections, read_maps
 
-VIEW_W, VIEW_H = 60, 40        # 960×640, tile size = 16px
-HALF_W, HALF_H = 30, 20
+VIEW_W, VIEW_H = HD_W//16, HD_H//16
+HALF_W, HALF_H = VIEW_W//2, VIEW_H//2
 BORDER = 7                     # original decorative pattern (finite policy)
 TYPE_OUTDOOR = {"CITY", "TOWN", "ROUTE", "OCEAN_ROUTE"}
 ZONE_NAMES = {
@@ -208,7 +211,7 @@ def sweep(rom: ROM):
             sum(x["camera_centers_checked"] for x in rr),2)
         }
     result={
-      "method":"960x640, 60x40 metatiles, every tile-aligned center including inaccessible tiles",
+      "method":f"{HD_W}x{HD_H}, {VIEW_W}x{VIEW_H} metatiles, every tile-aligned center including inaccessible tiles",
       "interpretation":"CONSERVATIVE UPPER BOUND, NOT camera-reachable or walkable tiles",
       "rom_border_metatiles":BORDER,
       "total_maps":len(individual),

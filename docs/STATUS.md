@@ -1,4 +1,11 @@
-# Stato del progetto — 2026-11-01
+# Stato del progetto — archivio storico 2026-11-01
+
+> **Stato corrente al 17 dicembre 2026:** questo file resta un archivio storico. Lo stato operativo è in [`README_LOCALE.md`](../README_LOCALE.md); gli interventi dell'ultimo audit (salvataggi del launcher, test nativi obbligatori, `bpei_ram.h`, binario di gioco senza autopilota, cache NPC legata ai template di SaveBlock1) sono in [`AUDIT_2026_12_17.md`](AUDIT_2026_12_17.md). Suite 201/201, parità stock/HD PASS su 5 campioni.
+
+> **Aggiornamento verificato all'11 novembre 2026:** la ROM BPEI su mGBA stock ha consentito **tre ingressi autentici in lotta contro Allenatori nella Palestra di Cuordilava**, con confronti HD indipendenti (180 frame ciascuno, zero mismatch RGB). Il primo incontro è stato anche completato con due Slugma sconfitti e **ritorno all'overworld al frame 19440**; il video di ritorno passa 180/180 campioni. Hub GUI con **14 preset QA**, suite **186 test totali, nessuno saltato e nessun fallimento**, preflight 8/8. **La camera della Palestra resta UNVERIFIED**: l'immagine FULL 4× è fedele ma non equivale all'estensione della mappa. Lotte doppie e perimetri completi restano aperti. [Rapporto aggiornato](HD_TRAINER_BATTLE_QA_2026_11_11.md).
+
+> **Stato operativo aggiornato al 7 novembre 2026:** questo file conserva le evidenze storiche di novembre, non descrive l'attuale build. La baseline locale corrente è in [`README_LOCALE.md`](../README_LOCALE.md) e l'ultimo controllo originale-first audio/salvataggi/ROM è in [`HD_AUDIO_SAVE_SHA1_GATE_2026_11_07.md`](HD_AUDIO_SAVE_SHA1_GATE_2026_11_07.md). Suite attuale **183/183 test PASS**, oltre alle 360 verifiche frame original-first per Borsa, 360 per Squadra e **360 per PokéNav** [rapporto PokéNav](HD_POKENAV_AND_TRAINER_QA_2026_11_07.md) [rapporto Squadra e seed trainer](HD_SCENE_PARTY_TRAINER_SEED_AUDIT_2026_11_07.md) e [rapporto Borsa](HD_SCENE_BAG_MENU_QA_2026_11_07.md); lotta autentica Numel e fuga con ritorno al mondo HD verificati tramite callback BPEI, zero riattivazioni premature della mappa [rapporto scene fisse](HD_FULLSCREEN_FIXED_SCENES_2026_11_07.md); avvio dal menu alla prima stanza ora verificato anche con ObjectEvent autentico e fallback solo sul fade [rapporto scene fisse](HD_FULLSCREEN_FIXED_SCENES_2026_11_07.md); intro/titolo/menu originali ora riempiono la vista 960×640 con ingrandimento 4× esatto [rapporto scene fisse](HD_FULLSCREEN_FIXED_SCENES_2026_11_07.md); bridge runtime mappa/camera centralizzato e dissolvenze verificate senza anticipare la grafica HD: [rapporto F03/F05](HD_RUNTIME_BRIDGE_F03_F05_2026_11_07.md); audio originale mGBA ora emesso tramite SDL (non ancora ascoltato su hardware fisico); salvataggio Flash128+16 RTC realmente effettuato in gioco e ricaricato da stock con 38.400/38.400 pixel originali identici. Inventario 518/518 statico, **0/518 perimetri fisici completi certificati**, 20 zone, non 16. Il renderer HD fuori dal centro originale resta parzialmente non verificato.
+
 
 ## Cosa è effettivamente verificato
 
@@ -44,7 +51,7 @@
 3. **Composizione GBA:** parte centrale deve essere uguale al frame mGBA in condizioni comparabili; in ROM statica mancano OAM, eventi, palette in tempo reale, animazioni e stato degli script.
 4. **Mappe dinamiche:** basi segrete, Torre Miraggio, Piramide Lotta, modifiche di metatile e oggetti richiedono cache invalidabile e segnali emulati.
 5. **Mappe con confini intenzionali:** per gli interni non è una mancanza di dati da riempire. `mapLayout.border` definisce già cosa mostrare fuori dalla stanza.
-6. **Risoluzione e monitor:** 960×640 a 3× riempie 2880×1920 su 3840×2160; attenzione a menu/battaglie in 240×160.
+6. **Risoluzione e monitor:** 960×640 a 3× riempie 2880×1920 su 3840×2160; scene fisse e battaglie ora usano il framebuffer stock a 4× per coprire 960×640 quando la mappa non è autenticata; QA di una lotta completa ancora da eseguire.
 
 ## Distinzione fra prove
 

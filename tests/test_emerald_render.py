@@ -1,6 +1,5 @@
 """No commercial GBA data: generated synthetic tile and palette fixtures."""
 import ctypes
-import shutil
 import struct
 import subprocess
 import sys
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT / 'research'))
 from emerald_render import EmeraldRenderer, save_png_rgba
 from rom_audit import BASE
+from native_toolchain import require_gcc
 
 
 def fake_rom():
@@ -114,8 +114,7 @@ class TestEmeraldRender(unittest.TestCase):
             self.assertEqual(b''.join(raw[y*(1+80*4)+1:(y+1)*(1+80*4)] for y in range(64)),pixels)
 
     def test_native_renderer_pixel_parity_on_synthetic_rom(self):
-        if not shutil.which('gcc'):
-            self.skipTest('gcc is unavailable')
+        require_gcc(self)
         with tempfile.TemporaryDirectory() as t:
             so=Path(t)/'lib.so'
             subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-O2','-fPIC','-shared',
@@ -132,6 +131,13 @@ class TestEmeraldRender(unittest.TestCase):
                 self.assertEqual(c(inp,len(self.data),0x300,cx,cy,target,w*4,w,h),0)
                 py=self.renderer.render(self.layout,width=w,height=h,center_x=cx,center_y=cy)
                 self.assertEqual(bytes(target),py)
+            if sys.platform == 'win32':
+                # On Windows a loaded DLL cannot be deleted by TemporaryDirectory.
+                # The test is finished, so release the native test fixture now.
+                free_library = ctypes.windll.kernel32.FreeLibrary
+                free_library.argtypes = [ctypes.c_void_p]
+                free_library.restype = ctypes.c_int
+                self.assertTrue(free_library(library._handle))
 
 
 if __name__ == '__main__': unittest.main()

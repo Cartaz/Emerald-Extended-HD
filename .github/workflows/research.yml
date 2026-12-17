@@ -1,0 +1,132 @@
+name: Research checks
+
+# ROM-free checks only: no ROM, save, screenshot or secret is available here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-rom-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mgba-emu/mgba
+          ref: 0.10.5
+          path: upstream/mgba
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc cmake ninja-build zlib1g-dev
+          python -m pip install 'Pillow>=11,<14' 'cryptography>=42'
+      - name: Configure libmGBA 0.10.5 headers (native tests need flags.h)
+        run: |
+          cmake -S upstream/mgba -B local-build/mgba -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_QT=OFF -DBUILD_SDL=OFF \
+            -DBUILD_SHARED=ON -DBUILD_STATIC=OFF -DBUILD_LTO=OFF \
+            -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF \
+            -DUSE_FFMPEG=OFF -DUSE_LUA=OFF -DENABLE_SCRIPTING=OFF \
+            -DUSE_EDITLINE=OFF -DUSE_LIBZIP=OFF -DUSE_SQLITE3=OFF \
+            -DUSE_ELF=OFF -DUSE_LZMA=OFF -DUSE_DISCORD_RPC=OFF \
+            -DBUILD_TEST=OFF -DBUILD_SUITE=OFF -DBUILD_ROM_TEST=OFF
+      - name: Run synthetic tests (Python and native C)
+        run: python -m unittest discover -s tests -v
+      - name: Syntax-check raw-memory observers
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only research/fieldwork_ewram_capture.c
+          gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Werror -fsyntax-only research/fieldwork_zone_observer.c
+      - name: Validate research CSV tables
+        run: python research/validate_catalog.py
+
+  hd-frontend-compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: mgba-emu/mgba
+          ref: 0.10.5
+          path: upstream/mgba
+          persist-credentials: false
+      - name: Install mGBA C toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc cmake ninja-build pkg-config zlib1g-dev libsdl2-dev
+      - name: Build libmGBA 0.10.5, both HD binaries and the stock scout
+        run: |
+          set -euo pipefail
+          cmake -S upstream/mgba -B build/mgba -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_LTO=OFF \
+            -DBUILD_QT=OFF -DBUILD_SDL=OFF -DBUILD_SHARED=ON -DBUILD_STATIC=OFF \
+            -DBUILD_GL=OFF -DBUILD_GLES2=OFF -DBUILD_GLES3=OFF \
+            -DUSE_FFMPEG=OFF -DUSE_LUA=OFF -DENABLE_SCRIPTING=OFF \
+            -DUSE_EDITLINE=OFF -DUSE_LIBZIP=OFF -DUSE_SQLITE3=OFF \
+            -DUSE_ELF=OFF -DUSE_LZMA=OFF -DUSE_DISCORD_RPC=OFF \
+            -DBUILD_TEST=OFF -DBUILD_SUITE=OFF -DBUILD_ROM_TEST=OFF
+          cmake --build build/mgba --target mgba --parallel 3
+          hd_sources="research/mgba_sdl_world.c research/native/emerald_map.c research/native/emerald_world.c
+            research/native/hd_host_av.c research/native/bpei_identity.c"
+          for variant in "mgba_sdl_world:research/hd_autopilot_none.c" \
+                         "mgba_sdl_fieldwork:research/hd_autopilot_fieldwork.c"; do
+            gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -Wno-unused-function \
+              -Iupstream/mgba/include -Ibuild/mgba/include -Iresearch/native \
+              $(pkg-config --cflags sdl2) $hd_sources "${variant#*:}" \
+              -Lbuild/mgba '-Wl,-rpath,$ORIGIN/mgba' -lmgba \
+              $(pkg-config --libs sdl2) -o "build/${variant%%:*}"
+          done
+          gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror -shared -fPIC \
+            research/fieldwork_zone_observer.c -ldl -lz -o build/libfieldwork_zone_observer.so
+          gcc -std=c11 -D_GNU_SOURCE -O2 -Wall -Wextra -Werror \
+            -Iupstream/mgba/include -Ibuild/mgba/include \
+            research/mgba_local_scout.c -Lbuild/mgba \
+            '-Wl,-rpath,$ORIGIN/mgba' -lmgba -lz -o build/mgba_local_scout
+          test -x build/mgba_sdl_world
+          test -x build/mgba_sdl_fieldwork
+          test -x build/mgba_local_scout
+          test -f build/libfieldwork_zone_observer.so
+      - name: Every binary resolves the libmGBA it was built against
+        run: |
+          for bin in build/mgba_sdl_world build/mgba_sdl_fieldwork build/mgba_local_scout; do
+            ldd "$bin" | grep -q "build/mgba/libmgba" || { ldd "$bin"; exit 1; }
+          done
+      - name: Game binary refuses autopilot requests
+        run: |
+          # The refusal comes before the ROM is read, so no ROM is needed.
+          set +e
+          SM_AUTO_TARGET=0:9 SDL_VIDEODRIVER=dummy build/mgba_sdl_world --frames 1 2> refusal.log
+          status=$?
+          set -e
+          cat refusal.log
+          test "$status" -eq 4
+          grep -q "this is the game binary" refusal.log
+      - name: Only the fieldwork binary carries the autopilot code
+        run: |
+          if grep -q "ZONE_INIT_FAILED" build/mgba_sdl_world; then exit 1; fi
+          grep -q "ZONE_INIT_FAILED" build/mgba_sdl_fieldwork
+      - name: Fieldwork binary rejects a frontier request without a report
+        run: |
+          set +e
+          SM_AUTO_TARGET=0:9 SDL_VIDEODRIVER=dummy build/mgba_sdl_fieldwork --frames 1 2> fieldwork.log
+          status=$?
+          set -e
+          cat fieldwork.log
+          test "$status" -eq 4
+          grep -q "requires SM_AUTO_REPORT" fieldwork.log

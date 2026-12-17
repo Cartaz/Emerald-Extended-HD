@@ -29,10 +29,13 @@ static int lz77(struct Src s,size_t pos,uint8_t *out,size_t max_len,size_t *writ
  }
  *written=total;return 1;
 }
-struct Tileset {size_t pal,meta;uint8_t*tiles;size_t tiles_length;};
+struct Tileset {size_t pal,meta,attrs;uint8_t*tiles;size_t tiles_length;};
 static int load_tileset(struct Src s,size_t pos,struct Tileset *out){
  if(pos>s.len||s.len-pos<24||s.b[pos]>1||s.b[pos+1]>1)return 0;
  size_t tiles;if(!ptr(s,pos+4,&tiles)||!ptr(s,pos+8,&out->pal)||!ptr(s,pos+12,&out->meta))return 0;
+ /* Layer attributes are an optional diagnostic resource for the
+  * background renderer, but mandatory for its exact BG1 mask. */
+ if(!ptr(s,pos+16,&out->attrs))out->attrs=0;
  out->tiles=calloc(MAX_TILES,TILE_BYTES);if(!out->tiles)return 0;
  if(s.b[pos]){
    if(!lz77(s,tiles,out->tiles,MAX_TILES*TILE_BYTES,&out->tiles_length))return 0;
@@ -63,7 +66,7 @@ static void tile8(uint8_t* out,size_t pitch,unsigned width,unsigned height,
 static int emerald_map_render_internal(const uint8_t*rom,size_t len,size_t layout,
  size_t tileset_layout,int cx,int cy,
  uint8_t*out,size_t pitch,unsigned w,unsigned h,unsigned border_radius_metatiles,
- unsigned extra_east_metatiles){
+ unsigned extra_east_metatiles,int foreground_only){
  if(!rom||!out||len<0xC0||memcmp(rom+0xAC,"BPEI",4)!=0||!w||!h||w>4096||h>4096||
     pitch<(size_t)w*4 || pitch>SIZE_MAX/h || border_radius_metatiles>7 || extra_east_metatiles>1)return -1;
  struct Src s={rom,len};uint32_t lw,lh;size_t blocks,p,s2,border=0;
@@ -84,7 +87,7 @@ static int emerald_map_render_internal(const uint8_t*rom,size_t len,size_t layou
  }
  for(unsigned y=0;y<h;y++){
   uint8_t *row=out+(size_t)y*pitch;
-  for(unsigned x=0;x<w;x++){memset(row+4*x,0,3);row[4*x+3]=255;}
+  for(unsigned x=0;x<w;x++){memset(row+4*x,0,4);if(!foreground_only)row[4*x+3]=255;}
  }
  int left=cx-(int)w/2,top=cy-(int)h/2;
  int first_x=(left>=0?left:left-15)/16,first_y=(top>=0?top:top-15)/16;
@@ -111,12 +114,22 @@ static int emerald_map_render_internal(const uint8_t*rom,size_t len,size_t layou
   int base_x=mx*16-left,base_y=my*16-top;
   for(int by=0;by<16;by++)for(int bx=0;bx<16;bx++){
     int px=base_x+bx,py=base_y+by;
-    if(px>=0&&py>=0&&px<(int)w&&py<(int)h){
+    if(!foreground_only&&px>=0&&py>=0&&px<(int)w&&py<(int)h){
       uint8_t *dst=out+(size_t)py*pitch+(size_t)px*4;
       memcpy(dst,pal[0][0],3);dst[3]=255;
     }
   }
-  for(unsigned layer=0;layer<2;layer++)for(unsigned k=0;k<4;k++){
+  if(foreground_only){
+   const struct Tileset*which=mid<512?&primary:&secondary;
+   size_t idx=mid<512?mid:mid-512;
+   uint16_t attr;
+   if(!which->attrs||!u16(s,which->attrs+idx*2u,&attr))goto done;
+   unsigned kind=(attr>>12u)&15u;
+   /* field_camera.c: NORMAL and SPLIT use tiles[4..7] as BG1.
+    * COVERED uses BG2 and leaves BG1 transparent. */
+   if(kind!=0u&&kind!=2u)continue;
+  }
+  for(unsigned layer=foreground_only?1u:0u;layer<2;layer++)for(unsigned k=0;k<4;k++){
    uint16_t entry;if(!u16(s,maddr+(layer*4+k)*2,&entry))goto done;
    int tile_x=base_x+(int)(k%2)*8,tile_y=base_y+(int)(k/2)*8;
    // Clip partially visible 8x8 tile by rendering in a temporary buffer.
@@ -153,14 +166,14 @@ int emerald_map_render_in_active_tileset(const uint8_t*rom,size_t len,
  size_t connected_layout,size_t active_layout,int cx,int cy,
  uint8_t*out,size_t pitch,unsigned w,unsigned h){
  return emerald_map_render_internal(rom,len,connected_layout,active_layout,
-                                   cx,cy,out,pitch,w,h,0,0);
+                                   cx,cy,out,pitch,w,h,0,0,0);
 }
 
 int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,
  int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h,
  unsigned border_radius_metatiles){
  return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
-                                   out,pitch,w,h,border_radius_metatiles,0);
+                                   out,pitch,w,h,border_radius_metatiles,0,0);
 }
 
 /* The stock active map backup is width+15, height+14:
@@ -169,7 +182,30 @@ int emerald_map_render_with_border(const uint8_t*rom,size_t len,size_t layout,
 int emerald_map_render_active_backup_border(const uint8_t*rom,size_t len,
  size_t layout,int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h){
  return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
-                                   out,pitch,w,h,7,1);
+                                   out,pitch,w,h,7,1,0);
+}
+
+/* Transparent alpha mask of BG1 from the active map's genuine ROM
+ * metatile attributes; only NORMAL and SPLIT top tiles cover sprites.
+ * No border/connection inference; unresolved terrain remains transparent. */
+int emerald_map_render_bg1_mask(const uint8_t*rom,size_t len,size_t layout,
+ int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h){
+ return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
+                                   out,pitch,w,h,0,0,1);
+}
+
+/* Foreground alpha: faithfully reuse the stock finite backup/connection
+ * metatile placements. It has transparent pixels when vanilla BG1 is absent. */
+int emerald_map_render_bg1_active_backup_mask(const uint8_t*rom,size_t len,
+ size_t layout,int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h){
+ return emerald_map_render_internal(rom,len,layout,layout,cx,cy,
+                                    out,pitch,w,h,7,1,1);
+}
+int emerald_map_render_bg1_in_active_tileset(const uint8_t*rom,size_t len,
+ size_t linked_layout,size_t active_layout,int cx,int cy,
+ uint8_t*out,size_t pitch,unsigned w,unsigned h){
+ return emerald_map_render_internal(rom,len,linked_layout,active_layout,
+                                    cx,cy,out,pitch,w,h,0,0,1);
 }
 
 /* Preserve the historical black-outside API for all existing callers. */

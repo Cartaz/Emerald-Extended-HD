@@ -1,20 +1,18 @@
 """Compile and run ROM-free regression tests against the actual C contour planner."""
 from __future__ import annotations
 
-import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from native_toolchain import require_gcc
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class NativeContourPlannerTests(unittest.TestCase):
     def test_compiled_contour_follower_and_real_edge_rules(self):
-        compiler = shutil.which("cc") or shutil.which("gcc") or shutil.which("clang")
-        if compiler is None:
-            self.skipTest("No C compiler available on this test host")
+        compiler = require_gcc(self)
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "contour-native"
             compile_result = subprocess.run(

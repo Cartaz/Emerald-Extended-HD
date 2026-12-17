@@ -11,6 +11,9 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import ARCHIVED_HD_SIZES,native_box
 
 
 def load_inventory(path: Path) -> dict[tuple[int, int], tuple[int, int]]:
@@ -161,9 +164,9 @@ def audit(root: Path, inventory: dict, *, pixel_check: bool = False) -> dict:
                         raise ValueError(f"SHA-256 mismatch {kind}: {stem}")
                 if pixel_check:
                     with Image.open(original) as lo, Image.open(hd) as hi:
-                        if lo.size != (240, 160) or hi.size != (960, 640):
+                        if lo.size != (240, 160) or hi.size not in ARCHIVED_HD_SIZES:
                             raise ValueError(f"unexpected screenshot dimensions: {stem}")
-                        if lo.convert("RGBA").tobytes() != hi.crop((360, 240, 600, 400)).convert("RGBA").tobytes():
+                        if lo.convert("RGBA").tobytes() != hi.crop(native_box(hi.size)).convert("RGBA").tobytes():
                             raise ValueError(f"HD center differs from original: {stem}")
                 result["totals"]["pairs_checked"] += 1
             except (KeyError, ValueError, OSError) as exc:

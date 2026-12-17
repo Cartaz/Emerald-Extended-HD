@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "native/bpei_live.h"
 enum { SM_AUTO_W=20,SM_AUTO_CELLS=400,SM_AUTO_DIRS=4 };
 typedef struct {
  int enabled,started,done,group,number,width,height;
@@ -29,21 +30,6 @@ static const int sm_dx[4]={0,0,-1,1},sm_dy[4]={-1,1,0,0},sm_mask[4]={64,128,32,1
 static int sm_menu_key(int pulse){
  static const int seq[]={2,16,128,1,1,1,1,1};
  return seq[(unsigned)pulse%8u];
-}
-static int sm_auto_pos(struct mCore *core,int *g,int *n,int *x,int *y){
- if(!core||!core->busRead8||!core->busRead32)return 0;
- /* Verified on original Italian BPEI, November 2 2026:
-  * gSaveBlock1Ptr is stored at IWRAM 0x03005D8C. The referred EWRAM
-  * SaveBlock1 structure moves during a real wild encounter (offsets
-  * 0, -12, +40 observed). Never trust the old physical RAM address. */
- const uint32_t base=core->busRead32(core,0x03005d8cu);
- if(base<0x020259b8u||base>0x02025ab8u||((base-0x02000000u)&3u))return 0;
- unsigned px=core->busRead8(core,base)|((unsigned)core->busRead8(core,base+1)<<8);
- unsigned py=core->busRead8(core,base+2)|((unsigned)core->busRead8(core,base+3)<<8);
- unsigned pg=core->busRead8(core,base+4),pn=core->busRead8(core,base+5);
- if(px>=160||py>=160||pg>=34||pn>=80)return 0;
- *g=(int)pg;*n=(int)pn;*x=(int)px;*y=(int)py;
- return 1;
 }
 static int sm_auto_init(SmAuto *a,const char*target,const char *csv,const char*logfile){
  memset(a,0,sizeof(*a));
@@ -79,7 +65,7 @@ static int sm_auto_init(SmAuto *a,const char*target,const char *csv,const char*l
 }
 static int sm_auto_target_live(const SmAuto*a,struct mCore *core){
  int g,n,x,y;
- return a->enabled && sm_auto_pos(core,&g,&n,&x,&y) &&
+ return a->enabled && bpei_live_player_location(core,&g,&n,&x,&y) &&
         g==a->group && n==a->number;
 }
 static void sm_auto_finish(SmAuto*a,const char*reason,unsigned frame,int x,int y){
@@ -151,7 +137,7 @@ static void sm_auto_press(SmAuto*a,int dir,int x,int y,int frames,unsigned frame
 static void sm_auto_tick(SmAuto*a,struct mCore *core,unsigned frame){
  if(!a->enabled||a->done)return;
  int g=0,n=0,x=-1,y=-1;
- int valid=sm_auto_pos(core,&g,&n,&x,&y);
+ int valid=bpei_live_player_location(core,&g,&n,&x,&y);
  a->frames++;
  if(!valid){
     if(!a->started){a->seen_frames=0;return;}

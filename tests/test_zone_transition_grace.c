@@ -242,7 +242,13 @@ static void test_original_arrow_warp_departure_needs_real_map_id(void) {
  agent.maps[0].group=7;agent.maps[0].number=6;
  agent.maps[0].width=10;agent.maps[0].height=9;
  agent.maps[1].group=0;agent.maps[1].number=15;
- char path[]="/tmp/smeraldo-arrow-warp-XXXXXX";
+ /* Portable temporary file: MinGW has no /tmp, Linux may set TMPDIR. */
+ const char*tmpdir=getenv("TMPDIR");
+ if(!tmpdir||!*tmpdir)tmpdir=getenv("TEMP");
+ if(!tmpdir||!*tmpdir)tmpdir="/tmp";
+ char path[1024];
+ int written=snprintf(path,sizeof path,"%s/smeraldo-arrow-warp-XXXXXX",tmpdir);
+ assert(written>0&&written<(int)sizeof path);
  int fd=mkstemp(path);assert(fd>=0);
  FILE*f=fdopen(fd,"w");assert(f);
  fputs("group,number,dest_group,dest_number,warp_index,x,y,approach_x,approach_y,direction,elevation\n",f);

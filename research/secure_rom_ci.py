@@ -69,7 +69,7 @@ def audit(encrypted: Path) -> dict:
             and main['maps'] == 49
             and main['layout_metatiles'] == 122580
             and main['rom_border_metatiles'] == 41818
-            and main['unresolved_metatiles'] == 89462):
+            and main['unresolved_metatiles'] == 28972):
         raise ValueError('Hoenn 4x geometric coverage regression')
     from fieldmap_518_reference_audit import run as reference_fieldmap_sweep
     _, fieldmap_check = reference_fieldmap_sweep(raw)

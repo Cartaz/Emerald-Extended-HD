@@ -74,7 +74,7 @@ def secure_probe(raw: bytes, save: Path, temp: Path, zone: str, label: str, *,
                  frames: int, activation: int, script: Path | None = None,
                  export: Path | None = None) -> tuple[int, int, int, int]:
     report = temp / f"{label}_events.csv"
-    args = [str(BIN_DIR / "mgba_sdl_world"), "--save", str(save), "--frames", str(frames)]
+    args = [str(BIN_DIR / "mgba_sdl_fieldwork"), "--save", str(save), "--frames", str(frames)]
     if script:
         args += ["--script", str(script)]
     if export:
@@ -105,7 +105,7 @@ def authenticate(zone: str, output: Path, max_frames: int) -> dict:
         raise ValueError("Insufficient frame budget for authentic seed proof")
     if not ROM_FILE.is_file() or not SHARED_SAVE.is_file():
         raise RuntimeError("Missing authorized encrypted input")
-    if not (BIN_DIR / "mgba_sdl_world").is_file():
+    if not (BIN_DIR / "mgba_sdl_fieldwork").is_file():
         raise RuntimeError("Pinned original mGBA worker not compiled")
     with tempfile.TemporaryDirectory(prefix="bpei_seed_verify_") as tmp:
         temp = Path(tmp)

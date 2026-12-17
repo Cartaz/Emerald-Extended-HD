@@ -21,6 +21,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 from research.private_fieldwork_transport import decrypt_save
+from research.viewport import HD_W,HD_H,HD_SIZE,CENTER,native_box
 from research.secure_mgba_boot import verified_rom
 
 ROOT=Path("osservazioni sul campo/albanova")
@@ -30,7 +31,7 @@ TRACE_HEADERS=["global_step","session","step","frame","group","number","x","y",
 MAPS={(0,9),(0,16),(0,10),(1,0),(1,1),(1,2),(1,3),(1,4)}
 ROM_ENCRYPTED=Path("encrypted-data/emerald_bpei_romzip_v1.aesgcm")
 SCRIPT=Path(os.environ.get("SM_FIELDWORK_SCRIPT","research/replays/2026-11-02_albanova_ci_perimeter.txt"))
-RUNNER=Path("build/mgba_sdl_world")
+RUNNER=Path("build/mgba_sdl_fieldwork")  # autopilot build
 HOOK=Path("build/libfieldwork_observer.so")
 
 def load_inventory():
@@ -118,7 +119,7 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
             manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
             kept=set(manifest.get("screenshot_global_steps",[]))
         else:
-            manifest={"mapid":mapid,"complete":False,"sessions":[],"screenshot_sizes":{"originale":[240,160],"hd":[960,640]},
+            manifest={"mapid":mapid,"complete":False,"sessions":[],"screenshot_sizes":{"originale":[240,160],"hd":list(HD_SIZE)},
                       "source":"live original mGBA center; experimental HD same frame","independent_stock_cross_process_parity":"NOT_DONE"}
             kept=set()
         prior_coords={(int(r["x"]),int(r["y"])) for r in old if int(r["global_step"]) in kept}
@@ -152,9 +153,9 @@ def import_fieldwork(raw_dir:Path,log:list[str],report_path:Path):
                         file+=".rgba.z"
                     binary=(raw_dir/file).read_bytes()
                     rgba=zlib.decompress(binary)
-                    if len(rgba)!=960*640*4:raise RuntimeError("Captured frame byte count mismatch")
-                    hd=Image.frombytes("RGBA",(960,640),rgba)
-                    original=hd.crop((360,240,600,400))
+                    if len(rgba)!=HD_W*HD_H*4:raise RuntimeError("Captured frame byte count mismatch")
+                    hd=Image.frombytes("RGBA",HD_SIZE,rgba)
+                    original=hd.crop(native_box(HD_SIZE))
                     for kind,im in (("originale",original),("hd",hd)):
                         path=folder/kind/name
                         path.parent.mkdir(parents=True,exist_ok=True)
@@ -282,8 +283,8 @@ def run_independent_stock_comparison(raw_dir:Path,save:Path):
         stem=cap["rgba_z_file"]
         if not stem.endswith(".rgba.z"):stem+=".rgba.z"
         rgba=zlib.decompress((raw_dir/stem).read_bytes())
-        if len(rgba)!=960*640*4:raise RuntimeError("Invalid HD capture for stock sample")
-        original=Image.frombytes("RGBA",(960,640),rgba).crop((360,240,600,400)).convert("RGB").tobytes()
+        if len(rgba)!=HD_W*HD_H*4:raise RuntimeError("Invalid HD capture for stock sample")
+        original=Image.frombytes("RGBA",HD_SIZE,rgba).crop(native_box(HD_SIZE)).convert("RGB").tobytes()
         checked.append((int(cap["frame"]),zlib.crc32(original)&0xffffffff))
     checked=sorted(set(checked))
     if not checked:return {"status":"UNAVAILABLE_NO_FRAME_SAMPLES"}
@@ -331,9 +332,9 @@ def main():
                 raw=photos/f"private-debug_{int(diagnostic_frame):06d}.rgba"
                 if raw.is_file():
                     pixels=raw.read_bytes()
-                    if len(pixels)!=960*640*4:raise RuntimeError("Unexpected diagnostic RGB frame")
+                    if len(pixels)!=HD_W*HD_H*4:raise RuntimeError("Unexpected diagnostic RGB frame")
                     dest=Path(os.environ["RUNNER_TEMP"])/"route-101-temporary-diagnostic.png"
-                    Image.frombytes("RGBA",(960,640),pixels).crop((360,240,600,400)).save(dest)
+                    Image.frombytes("RGBA",HD_SIZE,pixels).crop(native_box(HD_SIZE)).save(dest)
                     print("Private temporary in-emulator diagnostic frame captured (not committed)")
             report_path=Path("docs/QA_NEW_PRIVATE_FIELDWORK_2026_11_02.json")
             summary=import_fieldwork(photos,result,report_path)

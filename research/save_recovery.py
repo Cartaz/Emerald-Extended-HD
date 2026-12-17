@@ -31,6 +31,7 @@ def sections(buf):
     return rows
 
 def validate_flash(data,min_generations=1):
+    """Validate raw 128 KiB Gen III Flash; recovery exports remain pure Flash."""
     if len(data)!=FLASH: raise ValueError("expected exactly 128KiB")
     rows=sections(data)
     counts={}
@@ -38,6 +39,18 @@ def validate_flash(data,min_generations=1):
     complete=sorted((n for n,s in counts.items() if s==set(range(14))),reverse=True)
     if len(complete)<min_generations: raise ValueError("missing complete Gen III save generations")
     return dict(valid_sectors=len(rows),complete_generations=complete)
+
+
+def validate_mgba_savedata(data,min_generations=1):
+    """Validate original mGBA Flash128, with optional 16-byte RTC footer.
+
+    mGBA 0.10.5's GBASavedataRTCWrite appends 7 bytes of time,
+    1 control byte and an 8-byte latch. Do not strip this data when loading.
+    """
+    if len(data) not in (FLASH, FLASH + 16):
+        raise ValueError("expected Flash128 or Flash128 with 16-byte mGBA RTC")
+    result=validate_flash(data[:FLASH],min_generations)
+    return dict(result,rtc_footer_bytes=len(data)-FLASH)
 
 def recover_state(path):
     with gzip.open(path,"rb") as f: data=f.read(2*1024*1024+1)

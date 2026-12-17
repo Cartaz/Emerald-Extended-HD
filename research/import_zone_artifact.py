@@ -13,6 +13,9 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import ARCHIVED_HD_SIZES,native_box
 import re
 import shutil
 
@@ -108,7 +111,7 @@ def audit_and_install(source: Path, repo: Path, zone: str, run_id: int, *,
             seen.add((x, y))
             for mode, sha, dimensions in (
                 ("originale", orig_hash, (240, 160)),
-                ("hd", hd_hash, (960, 640))
+                ("hd", hd_hash, ARCHIVED_HD_SIZES)
             ):
                 if not HEX.fullmatch(sha):
                     raise ValueError("Invalid screenshot hash")
@@ -120,11 +123,11 @@ def audit_and_install(source: Path, repo: Path, zone: str, run_id: int, *,
                 if hashlib.sha256(data).hexdigest() != sha:
                     raise ValueError("Original PNG SHA-256 differs from trace")
                 im = Image.open(io.BytesIO(data))
-                if im.format != "PNG" or im.size != dimensions:
+                if im.format != "PNG" or (im.size not in dimensions if mode=="hd" else im.size != dimensions):
                     raise ValueError("Invalid lossless original PNG dimensions")
                 im.load()
                 expected_png[(mode, name)] = im.convert("RGBA")
-            if (expected_png[("hd", name)].crop((360, 240, 600, 400)).tobytes()
+            if (expected_png[("hd", name)].crop(native_box(expected_png[("hd", name)].size)).tobytes()
                 != expected_png[("originale", name)].tobytes()):
                 raise ValueError("Pixel-perfect original viewport mismatch")
         real_png = {p.relative_to(prefix).as_posix()

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import struct
 from pathlib import Path
 import tempfile
@@ -336,7 +337,9 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(stock.read_bytes(), b"A" * 131072)
             primary.write_bytes(b"B" * 131072)
             self.assertEqual(stock.read_bytes(), b"A" * 131072)
-            self.assertEqual(stock.stat().st_mode & 0o777, 0o600)
+            # Windows NTFS does not expose POSIX chmod permission bits via stat().
+            if os.name != "nt":
+                self.assertEqual(stock.stat().st_mode & 0o777, 0o600)
 
     def test_independent_stock_compares_every_retained_frontier_frame(self):
         # Synthetic CRCs only: no ROM, save, emulator, or commercial assets.

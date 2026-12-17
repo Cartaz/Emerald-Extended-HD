@@ -53,9 +53,17 @@ def compare(rom_path:Path, w:int=240,h:int=160, dx:int=3,dy:int=7, compiler:str=
                 else:verified+=1
             except Exception as exc:
                 errors.append({'map':[group,number],'error':str(exc)})
-        return {'maps':len(renderer.maps()),'identical':verified,'mismatches':mismatches,
-                'errors':errors,'viewport':[w,h],'camera_offset_px':[dx,dy],
-                'note':'Offline static decoder comparison; not mGBA gameplay validation'}
+        result = {'maps':len(renderer.maps()),'identical':verified,'mismatches':mismatches,
+                  'errors':errors,'viewport':[w,h],'camera_offset_px':[dx,dy],
+                  'note':'Offline static decoder comparison; not mGBA gameplay validation'}
+        if platform.system() == 'Windows':
+            # Windows locks loaded DLLs: release the test fixture before temp cleanup.
+            free_library = ctypes.windll.kernel32.FreeLibrary
+            free_library.argtypes = [ctypes.c_void_p]
+            free_library.restype = ctypes.c_int
+            if not free_library(lib._handle):
+                raise OSError('Cannot unload temporary native renderer DLL')
+        return result
 
 
 def main(argv=None):

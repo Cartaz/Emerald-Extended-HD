@@ -22,6 +22,8 @@ import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from research.viewport import ARCHIVED_HD_SIZES,native_box
 from zipfile import ZipFile
 
 ROOT_DIR = "osservazioni sul campo"
@@ -31,7 +33,7 @@ STEP_RE = re.compile(r"^step_(\d{5})\.png$")
 META = {"tracciato.csv","manifest.json","README.md"}
 MAX_SIZE = 5 * 1024 * 1024
 MAX_TOTAL = 20 * 1024 * 1024 * 1024
-EXPECTED_IMAGES = {"originale":(240,160),"hd":(960,640)}
+EXPECTED_IMAGES = {"originale":(240,160),"hd":ARCHIVED_HD_SIZES}
 OWNER_REPO = "Cartaz/Pokemon-emerald-extended-HD-research"
 
 
@@ -93,7 +95,7 @@ def validate_archive(path):
             manifest[item.filename]=digest
             if mode is not None:
                 im=Image.open(io.BytesIO(raw))
-                if im.format!="PNG" or im.size!=EXPECTED_IMAGES[mode]:
+                if im.format!="PNG" or (im.size not in EXPECTED_IMAGES[mode] if mode=="hd" else im.size!=EXPECTED_IMAGES[mode]):
                     raise ValueError(f"Wrong PNG format/size: {item.filename}")
                 im.load()
                 rgb=im.convert("RGBA")
@@ -106,7 +108,7 @@ def validate_archive(path):
         for key,modes in pairs.items():
             if modes.keys() != EXPECTED_IMAGES.keys():
                 raise ValueError(f"Incomplete original/HD pair: {key}")
-            center=modes["hd"].crop((360,240,600,400))
+            center=modes["hd"].crop(native_box(modes["hd"].size))
             if center.tobytes()!=modes["originale"].tobytes():
                 raise ValueError(f"Center pixel mismatch at {key}")
     return content,{"pairs":len(pairs),"files":len(manifest),

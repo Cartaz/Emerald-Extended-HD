@@ -16,7 +16,7 @@ from research.fieldwork_zone_plan import zone_inventory
 
 
 class ZoneEvidenceImportTests(unittest.TestCase):
-    def setup_fixture(self, root: Path):
+    def setup_fixture(self, root: Path, dimensions=(960,640)):
         src = root / "src"
         dst = root / "repo"
         d = src / "maps" / "26-31"
@@ -25,8 +25,8 @@ class ZoneEvidenceImportTests(unittest.TestCase):
         dst.mkdir()
         filename = "step_00001.png"
         orig = Image.new("RGBA", (240, 160), (42, 61, 83, 255))
-        hd = Image.new("RGBA", (960, 640), (0, 0, 0, 255))
-        hd.paste(orig, (360, 240))
+        hd = Image.new("RGBA", dimensions, (0, 0, 0, 255))
+        hd.paste(orig, ((dimensions[0]-240)//2,(dimensions[1]-160)//2))
         orig.save(d / "originale" / filename)
         hd.save(d / "hd" / filename)
         def digest(p):
@@ -59,6 +59,19 @@ class ZoneEvidenceImportTests(unittest.TestCase):
             "stock_independent_parity": {"status": "PASS"},
         }))
         return src, dst
+
+    def test_current_and_historical_viewports_share_exact_native_gate(self):
+        for dimensions in ((480,320),(960,640)):
+            with self.subTest(dimensions=dimensions), tempfile.TemporaryDirectory() as tmp:
+                src,dst=self.setup_fixture(Path(tmp),dimensions)
+                manifest=src/"maps/26-31/manifest.json"
+                data=json.loads(manifest.read_text());data["status"]="IN_PROGRESS"
+                manifest.write_text(json.dumps(data))
+                report=audit_and_install(src,dst,"Z19",123)
+                self.assertEqual(report["perimeter_pairs"],1)
+                checked=audit(dst/"osservazioni sul campo",{(26,31):(10,12)},pixel_check=True)
+                self.assertFalse(checked["errors"],checked["errors"])
+                self.assertEqual(checked["totals"]["pairs_checked"],1)
 
     def test_import_and_never_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:

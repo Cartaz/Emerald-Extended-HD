@@ -30,6 +30,21 @@ int emerald_map_render_active_backup_border(const uint8_t* rom,size_t rom_size,
  size_t layout_offset,int center_x,int center_y,uint8_t* output,
  size_t output_stride,unsigned width,unsigned height);
 
+/* Top BG1 foreground pixels: transparent RGBA mask from the source ROM.
+ * NORMAL and SPLIT metatiles use their second layer on BG1; COVERED does
+ * not. Unknown/unsupported graphics cause a nonzero return, never guesses.
+ */
+int emerald_map_render_bg1_mask(const uint8_t*rom,size_t len,size_t layout,
+ int center_x,int center_y,uint8_t*out,size_t pitch,unsigned w,unsigned h);
+
+/* Alpha-transparent original BG1 for active 7/8-metatile backup and
+ * direct connection strips, using the active map's tilesets. */
+int emerald_map_render_bg1_active_backup_mask(const uint8_t*rom,size_t len,
+ size_t layout,int cx,int cy,uint8_t*out,size_t pitch,unsigned w,unsigned h);
+int emerald_map_render_bg1_in_active_tileset(const uint8_t*rom,size_t len,
+ size_t linked_layout,size_t active_layout,int cx,int cy,
+ uint8_t*out,size_t pitch,unsigned w,unsigned h);
+
 /* Draw original 2x2 MapLayout.border metatiles in a finite band outside
  * a map. border_radius_metatiles = 0 gives the original black-outside
  * behavior. 7 is the vanilla MAP_OFFSET, the maximum supported band here.

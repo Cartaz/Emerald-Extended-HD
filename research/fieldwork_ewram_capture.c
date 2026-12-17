@@ -18,6 +18,8 @@
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <stdint.h>
+#include "native/hd_viewport.h"
+#include "native/bpei_ram.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -71,14 +73,14 @@ void *mCoreCreate(int platform) {
   return core_ptr;
 }
 static int capture(const char *name,const void *pixels,size_t pitch) {
-  uint8_t *raw=malloc(960u*640u*4u);
+  uint8_t *raw=malloc(SM_HD_W*SM_HD_H*4u);
   if(!raw)return -1;
-  for(unsigned y=0;y<640;y++)
-    memcpy(raw+y*960u*4u,(const uint8_t*)pixels+y*pitch,960u*4u);
-  uLongf bound=compressBound(960u*640u*4u),encoded=bound;
+  for(unsigned y=0;y<SM_HD_H;y++)
+    memcpy(raw+y*SM_HD_W*4u,(const uint8_t*)pixels+y*pitch,SM_HD_W*4u);
+  uLongf bound=compressBound(SM_HD_W*SM_HD_H*4u),encoded=bound;
   uint8_t *out=malloc(bound);
   if(!out){free(raw);return -2;}
-  int status=compress2(out,&encoded,raw,960u*640u*4u,Z_BEST_SPEED);
+  int status=compress2(out,&encoded,raw,SM_HD_W*SM_HD_H*4u,Z_BEST_SPEED);
   free(raw);
   if(status!=Z_OK){free(out);return -3;}
   char path[1024];
@@ -109,18 +111,17 @@ int SDL_UpdateTexture(SDL_Texture *texture,const SDL_Rect *rect,
       }
     }
   }
-  if(!directory||!trace||!core_ptr||!pixels||pitch<960*4)
+  if(!directory||!trace||!core_ptr||!pixels||pitch<SM_HD_W*4)
     return original(texture,rect,pixels,pitch);
   size_t len=0,iwlen=0;
   const uint8_t *ram=memblock(core_ptr,0x02000000u,&len);
   const uint8_t *iwram=memblock(core_ptr,0x03000000u,&iwlen);
   uint32_t ptr=0;
-  if(iwram&&iwlen>0x5d8fu)
-    ptr=sm_load_le32(iwram+0x5d8cu);
+  if(iwram&&iwlen>=BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u+4u)
+    ptr=sm_load_le32(iwram+(BPEI_SAVEBLOCK1_PTR_SLOT-0x03000000u));
   /* Fail closed unless the BPEI pointer stays inside the 128-byte
    * relocation window verified live in the source ROM. */
-  if(ram&&len>0x25b00u&&ptr>=0x020259b8u&&ptr<=0x02025ab8u
-      &&((ptr-0x02000000u)&3u)==0){
+  if(ram&&len>0x25b00u&&bpei_saveblock1_valid(ptr)){
     size_t offset=(size_t)(ptr-0x02000000u);
     if(prev_saveblock_pointer!=ptr){
       prevg=-1;prevn=-1;prev_saveblock_pointer=ptr;
