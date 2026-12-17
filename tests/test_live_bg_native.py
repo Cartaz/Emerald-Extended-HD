@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from native_toolchain import require_gcc, mgba_include_args
+from native_toolchain import C_FLAGS, require_gcc, mgba_include_args
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,8 +13,7 @@ class NativeLiveBG(unittest.TestCase):
         require_gcc(self)
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / "live-bg-test.exe"
-            cmd = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra",
-                   "-Werror", "-Wno-unused-function",
+            cmd = ["gcc", *C_FLAGS, "-O2", "-Wno-unused-function",
                    "-I", str(ROOT / "research/native"),
                    *mgba_include_args(self),
                    str(ROOT / "tests/test_live_bg_native.c"),

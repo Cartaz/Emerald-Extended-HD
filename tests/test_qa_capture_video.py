@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from PIL import Image
-from native_toolchain import require_gcc
+from native_toolchain import C_FLAGS, require_gcc
 
 ROOT=Path(__file__).resolve().parents[1]
 from research.qa_capture_video import (compare_images, parse_args,
@@ -246,7 +246,7 @@ class QaVideoBehaviorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             exe=Path(folder)/"qa_capture_test.exe"
             source=ROOT/"tests/test_qa_capture_header.c"
-            subprocess.run([gcc,"-std=c11","-O2","-Wall","-Wextra","-Werror",
+            subprocess.run([gcc,*C_FLAGS,"-O2",
                             str(source),"-o",str(exe)],check=True,capture_output=True)
             out=Path(folder)/"record.rgba"
             test=subprocess.run([str(exe),str(out)],check=True,capture_output=True,text=True)

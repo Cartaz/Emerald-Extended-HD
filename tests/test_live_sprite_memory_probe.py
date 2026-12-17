@@ -4,7 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
-from native_toolchain import require_gcc, mgba_include_args
+from native_toolchain import C_FLAGS, require_gcc, mgba_include_args
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -14,8 +14,7 @@ class TestLiveSpriteMemoryProbe(unittest.TestCase):
         require_gcc(self)
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "sprite-mem-test.exe"
-            command = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra",
-                       "-Werror", "-Wno-unused-function",
+            command = ["gcc", *C_FLAGS, "-O2", "-Wno-unused-function",
                        "-I", str(ROOT / "research"),
                        "-I", str(ROOT / "research/native"),
                        *mgba_include_args(self),
