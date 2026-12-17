@@ -1,10 +1,10 @@
 """ROM-free targeted-video capture tests. No commercial data is opened."""
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
 from PIL import Image
+from native_toolchain import require_gcc
 
 ROOT=Path(__file__).resolve().parents[1]
 from research.qa_capture_video import (compare_images, parse_args,
@@ -242,8 +242,7 @@ class QaVideoBehaviorTests(unittest.TestCase):
         self.assertLess(GBA_FPS,59.8)
 
     def test_native_capture_never_overwrites_file(self):
-        gcc=shutil.which("gcc")
-        if not gcc:self.skipTest("GCC unavailable")
+        gcc=require_gcc(self)
         with tempfile.TemporaryDirectory() as folder:
             exe=Path(folder)/"qa_capture_test.exe"
             source=ROOT/"tests/test_qa_capture_header.c"

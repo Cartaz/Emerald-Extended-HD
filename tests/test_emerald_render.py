@@ -1,6 +1,5 @@
 """No commercial GBA data: generated synthetic tile and palette fixtures."""
 import ctypes
-import shutil
 import struct
 import subprocess
 import sys
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT / 'research'))
 from emerald_render import EmeraldRenderer, save_png_rgba
 from rom_audit import BASE
+from native_toolchain import require_gcc
 
 
 def fake_rom():
@@ -114,8 +114,7 @@ class TestEmeraldRender(unittest.TestCase):
             self.assertEqual(b''.join(raw[y*(1+80*4)+1:(y+1)*(1+80*4)] for y in range(64)),pixels)
 
     def test_native_renderer_pixel_parity_on_synthetic_rom(self):
-        if not shutil.which('gcc'):
-            self.skipTest('gcc is unavailable')
+        require_gcc(self)
         with tempfile.TemporaryDirectory() as t:
             so=Path(t)/'lib.so'
             subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-O2','-fPIC','-shared',

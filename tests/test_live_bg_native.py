@@ -1,24 +1,22 @@
 """ROM-free original VRAM tileset source and palette compositor tests."""
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from native_toolchain import require_gcc, mgba_include_args
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class NativeLiveBG(unittest.TestCase):
     def test_live_tileset_palette_and_foreground_gate(self):
-        if not shutil.which("gcc"):
-            self.skipTest("GCC unavailable")
+        require_gcc(self)
         with tempfile.TemporaryDirectory() as td:
             exe = Path(td) / "live-bg-test.exe"
             cmd = ["gcc", "-std=c11", "-O2", "-Wall", "-Wextra",
                    "-Werror", "-Wno-unused-function",
                    "-I", str(ROOT / "research/native"),
-                   "-I", str(ROOT / "upstream/mgba/include"),
-                   "-I", str(ROOT / "local-build/mgba/include"),
+                   *mgba_include_args(self),
                    str(ROOT / "tests/test_live_bg_native.c"),
                    "-o", str(exe)]
             subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True, text=True)

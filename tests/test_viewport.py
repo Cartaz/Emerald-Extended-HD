@@ -1,14 +1,14 @@
 """Geometry and geographic QA contracts, without proprietary game data."""
 from pathlib import Path
-import os,shutil,subprocess,tempfile,unittest
+import os,subprocess,tempfile,unittest
 from PIL import Image
 from research.qa_transition_torture import compare_terrain,parse_hd_states
 from research.qa_capture_video import compare_images
+from native_toolchain import require_gcc
 ROOT=Path(__file__).resolve().parents[1]
 class ViewportTests(unittest.TestCase):
  def test_native_geometry_of_current_viewport(self):
-  gcc=shutil.which("gcc")
-  if not gcc:self.skipTest("GCC missing")
+  gcc=require_gcc(self)
   with tempfile.TemporaryDirectory() as folder:
    exe=Path(folder)/"viewport-check.exe"
    subprocess.run([gcc,"-std=c11","-O2","-Wall","-Wextra","-Werror","-Wno-unused-function",

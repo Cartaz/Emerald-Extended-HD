@@ -1,16 +1,15 @@
 """Compiler-backed ROM-free SHA-1/identity regression, including padding edges."""
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+from native_toolchain import require_gcc
 
 ROOT=Path(__file__).resolve().parents[1]
 
 class BpeiIdentityTests(unittest.TestCase):
     def test_hash_vectors_and_reject_unknown_bpei(self):
-        if not shutil.which("gcc"):
-            self.skipTest("GCC not installed")
+        require_gcc(self)
         with tempfile.TemporaryDirectory() as temp:
             exe=Path(temp)/"bpei_identity_test.exe"
             command=["gcc","-std=c11","-O2","-Wall","-Wextra","-Werror",

@@ -1,8 +1,9 @@
 """Behavior contract: a black fade must not authenticate an HD camera."""
 from pathlib import Path
-import shutil,subprocess,tempfile,unittest
+import subprocess,tempfile,unittest
 from PIL import Image
 from research.qa_capture_video import outside_has_artwork
+from native_toolchain import require_gcc
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -17,8 +18,7 @@ class CameraEvidenceTests(unittest.TestCase):
         self.assertFalse(outside_has_artwork(hd))
 
     def test_roma_free_colored_witness(self):
-        cc=shutil.which("gcc")
-        if not cc:self.skipTest("GCC unavailable")
+        cc=require_gcc(self)
         with tempfile.TemporaryDirectory() as td:
             exe=Path(td)/"camera_witness.exe"
             subprocess.run([cc,"-std=c11","-Wall","-Wextra","-Werror",
