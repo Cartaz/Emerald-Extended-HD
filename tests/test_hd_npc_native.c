@@ -13,7 +13,7 @@ static uint32_t fake_vram_read8(struct mCore*unused,uint32_t addr){
 }
 /* A seamless route connection can leave player ObjectEvent.mapNum stale;
  * the actual SaveBlock1 owns map identity. Synthetic read-only bus fixtures. */
-static uint8_t fake_player_object[36u],fake_save_block[8u];
+static uint8_t fake_player_object[36u],fake_save_block[0x1270u];
 static uint32_t fake_save_ptr=0x020259b8u;
 static uint32_t npc_bus_read8(struct mCore*unused,uint32_t addr){
  (void)unused;
@@ -231,7 +231,28 @@ int main(void){
  fake_player_object[8]=254u;
  assert(!sm_npc_live_base(&npc_core,0u,32u));
  fake_player_object[8]=255u;
+ /* Stock respawns culled actors from SaveBlock1's template copy: a witness
+  * survives only while that copy still describes it. Index 3 is arbitrary;
+  * the game looks a template up by localId. */
+ SmNpcStaticWitness spawned={0};
+ spawned.valid=1;spawned.local=2u;spawned.gfx=9u;spawned.movement_type=7u;
+ spawned.event_x=14;spawned.event_y=15;
+ uint8_t*tpl=fake_save_block+BPEI_SAVEBLOCK1_OBJECT_TEMPLATES+3u*BPEI_OBJECT_TEMPLATE_SIZE;
+ assert(!sm_npc_spawn_template_matches(&npc_core,&spawned)); /* no template */
+ tpl[0]=2u;tpl[1]=9u;half(tpl,4u,7u);half(tpl,6u,8u);tpl[9]=7u;
+ assert(sm_npc_spawn_template_matches(&npc_core,&spawned));
+ half(tpl,4u,12u); /* setobjectxyperm while the actor is culled */
+ assert(!sm_npc_spawn_template_matches(&npc_core,&spawned));
+ half(tpl,4u,7u);tpl[9]=2u; /* setobjectmovementtype */
+ assert(!sm_npc_spawn_template_matches(&npc_core,&spawned));
+ tpl[9]=7u;half(tpl,0x14u,0x4b0u); /* a hide flag is not a static witness */
+ assert(!sm_npc_spawn_template_matches(&npc_core,&spawned));
+ half(tpl,0x14u,0u);tpl[1]=10u;
+ assert(!sm_npc_spawn_template_matches(&npc_core,&spawned));
+ tpl[1]=9u;
+ assert(sm_npc_spawn_template_matches(&npc_core,&spawned));
  fake_save_ptr=0x02025700u; /* unverified memory must fail closed */
+ assert(!sm_npc_spawn_template_matches(&npc_core,&spawned));
  assert(!sm_npc_live_base(&npc_core,0u,32u));
  free(canvas);free(rom);
  puts("ROM-free dynamic event sprite decode and center clipping OK");

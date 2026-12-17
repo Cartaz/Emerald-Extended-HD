@@ -57,7 +57,7 @@ Log di distribuzione `local-output/npc-next/deployment.json`. La staging build h
 
 - NPC **mai caricati** dal GBA in quella sessione: il renderer non conosce presenza, posa o animazioni autentiche e non li genera da template statici.
 - NPC che camminano, girano, seguono script, vengono nascosti da eventi, cambiano grafica, sono sovrapposti a meteo/riflessi o dipendono da scene speciali: rimangono fuori da questa cache; necessitano di witness runtime specifici.
-- Una rimozione script avvenuta mentre l'attore è già fuori dal raggio GBA può risultare indistinguibile dalla normale rimozione per distanza: il caso richiede ulteriori prove sul runtime; **non dichiarare parità universale**.
+- ~~Una rimozione script avvenuta mentre l'attore è già fuori dal raggio GBA può risultare indistinguibile dalla normale rimozione per distanza.~~ **Chiarito il 17 dicembre 2026** ([audit](AUDIT_2026_12_17.md#fase-6)): in pokeemerald `removeobject` su un attore già fuori vista è un no-op e i template con flag non diventano mai witness; l'unico stato persistente rimasto, la copia dei template in SaveBlock1 modificata da `setobjectxyperm`/`setobjectmovementtype`, ora invalida il witness. Verifica solo sintetica per il caso di modifica script; **non dichiarare parità universale**.
 - I test non coprono automaticamente tutti i 2.941 template delle 518 mappe, né tutti i perimetri. L'esito positivo è circoscritto a queste scene/replay.
 
 Prossimi controlli necessari per ampliare la copertura senza falsificare il gioco: provenienza flag runtime degli eventi non caricati, meccanismo di rimozione/riattivazione per script, camera/posizione per NPC mobili e animazione oltre il limite GBA, test di attraversamento A↔B con disegno e rimozione esattamente quando verificati.

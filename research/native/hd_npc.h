@@ -376,6 +376,28 @@ static void sm_npc_observe_static(SmHdNpcState*state,
  memcpy(c->tiles,tiles,bytes);
  memcpy(c->palette,item->live_palette,sizeof(c->palette));
 }
+/* Stock respawns a culled actor from SaveBlock1's template copy, not from the
+ * ROM. Scripts change that copy (setobjectxyperm, setobjectmovementtype) even
+ * while the actor is culled, so a witness stays drawable only while its spawn
+ * source still describes the same unflagged actor at the witnessed tile.
+ * (A removeobject on a culled actor is a no-op in stock; hide flags never
+ * qualify for a witness, see sm_npc_proven_stationary.) */
+static int sm_npc_spawn_template_matches(struct mCore*core,
+                                         const SmNpcStaticWitness*c){
+ const uint32_t save=bpei_live_saveblock1(core);
+ if(!save)return 0;
+ for(unsigned i=0;i<BPEI_OBJECT_TEMPLATE_COUNT;i++){
+  const uint32_t t=save+BPEI_SAVEBLOCK1_OBJECT_TEMPLATES+
+                   i*BPEI_OBJECT_TEMPLATE_SIZE;
+  if(core->busRead8(core,t)!=c->local)continue;
+  return core->busRead8(core,t+1u)==c->gfx &&
+         core->busRead8(core,t+9u)==c->movement_type &&
+         (int16_t)bpei_live_u16(core,t+4u)+7==c->event_x &&
+         (int16_t)bpei_live_u16(core,t+6u)+7==c->event_y &&
+         bpei_live_u16(core,t+0x14u)==0u;
+ }
+ return 0;
+}
 static int sm_npc_cache_outside_native_radius(int player_x,int player_y,
                                               const SmNpcStaticWitness*c){
  const int dx=player_x-c->event_x,dy=player_y-c->event_y;
@@ -539,7 +561,8 @@ static int sm_hd_draw_live_npcs(struct mCore*core,const uint8_t*rom,size_t len,
    * live identity: while loaded, the live Sprite always takes precedence. */
   if(live_local[c->local])continue;
   if(c->stable<2u)continue;
-  if(!sm_npc_cache_outside_native_radius(player_tile_x,player_tile_y,c)){
+  if(!sm_npc_cache_outside_native_radius(player_tile_x,player_tile_y,c)||
+     !sm_npc_spawn_template_matches(core,c)){
    c->valid=0;continue;
   }
   int palette_ok=1;
