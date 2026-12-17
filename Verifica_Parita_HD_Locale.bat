@@ -5,8 +5,8 @@ set "PY=%~dp0.venv\Scripts\python.exe"
 if not exist "%PY%" (echo ERRORE: Python virtuale non disponibile.& exit /b 1)
 if not exist "local-build\bin\SmeraldoHD_World.exe" (echo ERRORE: compila prima con Compila_Smeraldo_HD_Locale.bat.& exit /b 1)
 if not exist "_migration" mkdir "_migration"
-echo === FRAME 420: inizio gioco, periferia nera ===
-"%PY%" research\local_sdl_parity.py --frame 420 --expect-black-periphery
+echo === FRAME 420: intro originale a tutto schermo 4x ===
+"%PY%" research\local_sdl_parity.py --frame 420 --expect-fullscreen-original
 if errorlevel 1 goto :error
 echo === FRAME 7000: Albanova 0:9, estensione attiva ===
 "%PY%" research\intro_input.py --output "_migration\intro_italian_replay.txt"

@@ -3,7 +3,7 @@ setlocal
 set "ROOT=%~dp0"
 set "ROM=%ROOT%Pokemon - Versione Smeraldo.gba"
 set "EXE=%ROOT%local-build\bin\SmeraldoHD_World_HD.exe"
-set "SAVE=%ROOT%Salvataggi_privati\recuperati\public-github-emerald\011020251345-flash128.sav"
+set "SAVE=%ROOT%Salvataggi_privati\zone-seeds\Lega_Completa_ITA.sav"
 set "LOG=%ROOT%local-output\last-live-session.log"
 set "SM_INPUT_REPLAY_OUTPUT=%ROOT%local-output\last-live-inputs.txt"
 if not exist "%EXE%" (echo ERRORE: compila prima con Compila_Smeraldo_HD_Locale.bat.& pause & exit /b 1)
@@ -20,13 +20,13 @@ echo Animazioni complesse e NPC non caricati restano da validare; nessun persona
 echo ROM e salvataggi originali rimangono inalterati.
 if /I "%~1"=="nuovo" goto fresh
 if exist "%SAVE%" (
- echo Salvataggio di ricerca pubblico validato: Centro Pokemon di Cuordilava.
- "%EXE%" --rom "%ROM%" --save "%SAVE%" 2>"%LOG%"
+ echo Salvataggio di ricerca con Lega completata e 8 MN: Centro Pokemon di Ciclamipoli.
+ "%EXE%" --fullscreen --rom "%ROM%" --save "%SAVE%" 2>"%LOG%"
  goto end
 )
 :fresh
 echo Avvio nuova partita senza salvataggio.
-"%EXE%" --rom "%ROM%" 2>"%LOG%"
+"%EXE%" --fullscreen --rom "%ROM%" 2>"%LOG%"
 :end
 if errorlevel 1 pause
 exit /b %ERRORLEVEL%
