@@ -47,11 +47,17 @@ int sm_autopilot_start(SmAutopilot **out) {
   const char *activation = getenv("SM_ZONE_ACTIVATE_FRAME");
   unsigned start = activation ? (unsigned)strtoul(activation, NULL, 10) : 300u;
   int status = zone_init(&a->zone, zone_nav, env_value("SM_ZONE_AUTONAV_REPORT"), start);
-  if (status != 1) { fprintf(stderr, "ZONE_INIT_FAILED status=%d\n", status); free(a); return 4; }
+  if (status != 1) {
+   fprintf(stderr, "ZONE_INIT_FAILED status=%d\n", status);
+   zone_close(&a->zone); free(a); return 4;
+  }
  } else {
   int status = sm_auto_init(&a->frontier, target, "data/fieldwork_outer_frontiers.csv",
                             env_value("SM_AUTO_REPORT"));
-  if (status != 1) { fprintf(stderr, "AUTO_INIT_FAILED status=%d\n", status); free(a); return 4; }
+  if (status != 1) {
+   fprintf(stderr, "AUTO_INIT_FAILED status=%d\n", status);
+   sm_auto_close(&a->frontier); free(a); return 4;
+  }
  }
  *out = a;
  return 0;

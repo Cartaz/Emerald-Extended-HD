@@ -35,6 +35,21 @@ int main(int argc,char**argv) {
  assert(sm_qa_capture_open(&cap,path,0,2,2,2,1)==-1);
  assert(sm_qa_capture_open(&cap,path,10,0,2,2,1)==-1);
  assert(sm_qa_capture_open(&cap,path,10,2,181,2,1)==-1);
+ /* A later startup failure discards a freshly created capture so the same
+  * path can be reused; discarding a capture never opened is a no-op. */
+ char other[1024];
+ assert(snprintf(other,sizeof other,"%s.discard",path)<(int)sizeof other);
+ assert(sm_qa_capture_open(&cap,other,10,2,2,2,1)==0);
+ sm_qa_capture_discard(&cap,other);
+ assert(!cap.stream);
+ assert(!fopen(other,"rb"));
+ assert(sm_qa_capture_open(&cap,other,10,2,2,2,1)==0);
+ sm_qa_capture_discard(&cap,other);
+ SmQaFrameCapture never={0};
+ sm_qa_capture_discard(&never,path);
+ f=fopen(path,"rb");
+ assert(f);
+ fclose(f);
  puts("QA_CAPTURE_ROM_FREE_PASS");
  return 0;
 }

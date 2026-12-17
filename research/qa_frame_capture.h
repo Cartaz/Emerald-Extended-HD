@@ -69,6 +69,15 @@ static int sm_qa_capture_frame(SmQaFrameCapture *cap, unsigned frame, const void
     cap->written++;
     return 0;
 }
+/* Undo sm_qa_capture_open after a later startup failure: the file is one this
+ * run created exclusively and has not written to, so removing it restores the
+ * previous state and lets a retry reuse the path. */
+static inline void sm_qa_capture_discard(SmQaFrameCapture *cap, const char *path) {
+    if (!cap || !cap->stream) return;
+    fclose(cap->stream);
+    cap->stream = NULL;
+    remove(path);
+}
 static int sm_qa_capture_close(SmQaFrameCapture *cap) {
     if (!cap || !cap->stream) return 0;
     int err = fclose(cap->stream);

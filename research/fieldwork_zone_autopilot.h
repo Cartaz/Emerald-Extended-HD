@@ -310,8 +310,6 @@ static void zone_finish(ZoneAuto*a,const char*reason,unsigned frame,int x,int y)
 static int zone_init(ZoneAuto*a,const char*nav,const char*path,unsigned activation){
  memset(a,0,sizeof(*a));
  int loaded=zone_load(a,nav);if(loaded!=1)return loaded;
- a->log=fopen(path,"w");if(!a->log)return -10;
- fputs("frame,event,group,number,x,y,direction,attempt,detail\n",a->log);
  a->activation=activation;a->enabled=1;
  a->pending_link=-1;a->pending_warp=-1;
  const char*links=getenv("SM_ZONE_CONNECTION_FILE");
@@ -326,6 +324,10 @@ static int zone_init(ZoneAuto*a,const char*nav,const char*path,unsigned activati
   int warps_ok=zone_load_warps(a,warps);
   if(warps_ok!=1)return warps_ok;
  }
+ /* Open (and truncate) the report only once every input has loaded, so a
+  * rejected request leaves the previous report intact. */
+ a->log=fopen(path,"w");if(!a->log)return -10;
+ fputs("frame,event,group,number,x,y,direction,attempt,detail\n",a->log);
  a->candidate_g=a->candidate_n=a->candidate_x=a->candidate_y=-1;
  /* A read-only start probe used only while validating an authentic game save.
   * Prevent all automatic zone movement when verification is requested. */

@@ -258,11 +258,6 @@ int main(int argc,char**argv){
  if(!tex)return 3;
  int throttle=strcmp(SDL_GetCurrentVideoDriver(),"dummy")!=0;
  SmHostAV *host_av=sm_host_av_start(core,throttle,probe_audio);
- /* After every ROM, save and SDL check, before any QA or trace output: a
-  * failed start must not leave truncated or half-created output behind. */
- SmAutopilot*autopilot=NULL;
- const int autopilot_status=sm_autopilot_start(&autopilot);
- if(autopilot_status)return autopilot_status;
  if(qa_record && sm_qa_capture_open(&qa_capture,qa_record,qa_start,qa_every,
                                      qa_count,EW,EH)!=0){
   fputs("Refused QA capture path or invalid capture window\n",stderr);return 3;
@@ -272,8 +267,19 @@ int main(int argc,char**argv){
   qa_stage_frame=malloc((size_t)EW*EH*4u);
   if(!qa_stage_frame || sm_qa_capture_open(&qa_stage,qa_stage_path,
       qa_start,qa_every,qa_count,EW,EH)!=0){
+   sm_qa_capture_discard(&qa_capture,qa_record);
    fputs("Refused private terrain stage capture\n",stderr);return 3;
   }
+ }
+ /* Last fallible startup step, so no early exit can follow a started
+  * autopilot (starting truncates its report). If it fails, the new QA files
+  * are discarded and the input trace is not yet opened. */
+ SmAutopilot*autopilot=NULL;
+ const int autopilot_status=sm_autopilot_start(&autopilot);
+ if(autopilot_status){
+  sm_qa_capture_discard(&qa_capture,qa_record);
+  sm_qa_capture_discard(&qa_stage,qa_stage_path);
+  return autopilot_status;
  }
  SmHdRuntimeView view;
  sm_hd_runtime_init(&view);
